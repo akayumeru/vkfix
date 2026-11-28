@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-DqiI3JrW.js"(exports$1, module) {
+    "index-1upl22oC.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -11758,6 +11758,23 @@ sortAndLimitResults(results, limit) {
       }
       const UNMUTE_LABEL = "Включить звук";
       const PROCESSED_ATTR = "data-vkfix-unmuted";
+      function isClipOpenedFullscreen() {
+        const url = new URL(window.location.href);
+        if (url.pathname.startsWith("/im") || url.pathname.startsWith("/clip")) {
+          return true;
+        }
+        return (url.searchParams.get("z") || "").startsWith("clip-");
+      }
+      function isTopmost(buttonEl) {
+        const rect = buttonEl.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        if (!rect.width || !rect.height || x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) {
+          return false;
+        }
+        const top = document.elementFromPoint(x, y);
+        return !!top && (top === buttonEl || buttonEl.contains(top) || top.contains(buttonEl));
+      }
       function findUnmuteButtons() {
         return [...document.querySelectorAll("button")].filter((buttonEl) => {
           const name = (buttonEl.getAttribute("aria-label") || buttonEl.textContent || "").replace(/\u00a0/g, " ").trim();
@@ -11769,8 +11786,11 @@ sortAndLimitResults(results, limit) {
           return;
         }
         const unmuteAll = throttle(() => {
+          if (!isClipOpenedFullscreen()) {
+            return;
+          }
           for (const buttonEl of findUnmuteButtons()) {
-            if (buttonEl.hasAttribute(PROCESSED_ATTR)) {
+            if (buttonEl.hasAttribute(PROCESSED_ATTR) || !isTopmost(buttonEl)) {
               continue;
             }
             buttonEl.setAttribute(PROCESSED_ATTR, "");
@@ -34360,7 +34380,7 @@ as: {
           label: "Включать звук при открытии клипов",
           type: "checkbox",
           icon: "🔊",
-          description: "Если звук выключен вручную, обратно он не включается"
+          description: "Только для клипов, открытых на весь экран. Если звук выключен вручную, обратно он не включается"
         },
         groupInfoTeleport: {
           key: "groupInfoTeleport",

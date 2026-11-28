@@ -160,7 +160,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Включать звук при открытии клипов',
     type: 'checkbox',
     icon: '🔊',
-    description: 'Если звук выключен вручную, обратно он не включается'
+    description: 'Только для клипов, открытых на весь экран. Если звук выключен вручную, обратно он не включается'
   },
   groupInfoTeleport: {
     key: 'groupInfoTeleport',
