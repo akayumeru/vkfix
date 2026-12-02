@@ -229,38 +229,66 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
 /**
  * Подменяет navigationService.next - источник следующего фото для всех органов
  * управления вьюера (колесо, стрелки, клики по краям, наш обработчик). Когда пользователь
- * уже смотрит последнее фото записи, первая же попытка листнуть вперёд подключает альбом
- * и сразу переключает на первое не просмотренное фото. Назад при этом остаётся листание
- * фотографий записи.
+ * уже смотрит последнее фото записи (одиночная запись - с любого её фото), первая же попытка
+ * листнуть вперёд подключает альбом и сразу переключает на первое не просмотренное фото.
+ * Назад при этом остаётся листание фотографий записи.
+ * Возвращает expectAlbumAttachedOnOpen - им помечаем случай, когда альбом подключается сразу
+ * при открытии одиночной записи: тогда первый же лист должен пропустить её просмотренное фото.
  */
 function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Element) {
     const {listService, navigationService} = services;
 
     /** Попытка за конец записи уже была - альбом подключаем один раз за открытие вьюера. */
     let postEndHandled = false;
+    /** Альбом подключили при открытии, но первый лист ещё должен пропустить фото записи. */
+    let skipPending = false;
 
     const isAtPostEnd = (): boolean => {
         try {
             const {type} = listService.context;
-            if (type !== 'wall' && type !== 'single') {
-                return false;
+            if (type === 'single') {
+                // в записи одно фото - вперёд листать нечего, первая попытка уже за конец
+                return true;
             }
-            return listService.total > 1 && listService.index === listService.total - 1;
+            return type === 'wall' && listService.total >= 1 && listService.index === listService.total - 1;
         } catch {
             return false;
         }
     };
 
+    /** Фотографии записи, которые пользователь пролистал; если списка нет (контекст single) - открытое фото. */
+    const collectSeenPhotoIds = (): Set<number> => {
+        const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
+        if (!seenPhotoIds.size && services.photoService.photo) {
+            seenPhotoIds.add(services.photoService.photo.id);
+        }
+        return seenPhotoIds;
+    };
+
+    const logSwitchError = (e: unknown) => {
+        Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
+    };
+
     const originalNext = navigationService.next;
 
     navigationService.next = (...args: unknown[]) => {
+        // альбом подключили заранее при открытии одиночной записи - первый лист по альбому
+        // пропускает его фото; пока список не готов, пропускаем обычное переключение
+        if (skipPending && listService.context.type === 'album' && !listService.isLoading) {
+            skipPending = false;
+            // списока записи уже нет - просмотренным считаем открытое фото
+            const seenPhotoIds = new Set(services.photoService.photo ? [services.photoService.photo.id] : []);
+            void skipSeenPostPhotos(services, seenPhotoIds).catch(logSwitchError);
+            return undefined;
+        }
+
         const passedPostEnd = !postEndHandled && isAtPostEnd();
         const result = originalNext.apply(navigationService, args);
 
         if (passedPostEnd) {
             postEndHandled = true;
             // запоминаем фотографии записи - их пользователь уже видел, в альбоме пропускаем
-            const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
+            const seenPhotoIds = collectSeenPhotoIds();
             Logger.info('newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом', listService.context);
             switchToPhotoAlbumAndLoad(services, viewerElement)
                 // та же попытка должна и переключить фото: как только альбом готов, уходим на первое
@@ -270,13 +298,19 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
                         return skipSeenPostPhotos(services, seenPhotoIds);
                     }
                 })
-                .catch((e) => {
-                    Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
-                });
+                .catch(logSwitchError);
         }
 
         return result;
     };
+
+    /** Альбом подключается сразу при открытии записи - первый лист пропустит её фото. */
+    function expectAlbumAttachedOnOpen() {
+        postEndHandled = true;
+        skipPending = true;
+    }
+
+    return {expectAlbumAttachedOnOpen};
 }
 
 /**
@@ -465,12 +499,14 @@ export async function initNewPhotoViewer() {
     }
 
     // Перехват попытки листнуть за последнее фото - общий для колеса, стрелок и кликов
-    if (albumAtPostEnd && !isMessenger) {
-        enableAlbumAtPostEnd(services, backdrop);
-    }
+    const postEndHook = (albumAtPostEnd && !isMessenger)
+        ? enableAlbumAtPostEnd(services, backdrop)
+        : undefined;
 
     if (albumForSinglePost && !isMessenger) {
         if (isSinglePhotoPost(services.listService)) {
+            // альбом подключится сразу при открытии - первый лист должен пропустить фото записи
+            postEndHook?.expectAlbumAttachedOnOpen();
             switchSinglePostToAlbum(services, backdrop).catch((e) => {
                 Logger.warn('newPhotoViewer: не удалось переключиться на альбом', { e });
             });

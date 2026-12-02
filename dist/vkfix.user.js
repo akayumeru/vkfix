@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-ztKK0Y5R.js"(exports$1, module) {
+    "index-Q5Svp8Km.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8808,35 +8808,55 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       function enableAlbumAtPostEnd(services, viewerElement) {
         const { listService, navigationService } = services;
         let postEndHandled = false;
+        let skipPending = false;
         const isAtPostEnd = () => {
           try {
             const { type } = listService.context;
-            if (type !== "wall" && type !== "single") {
-              return false;
+            if (type === "single") {
+              return true;
             }
-            return listService.total > 1 && listService.index === listService.total - 1;
+            return type === "wall" && listService.total >= 1 && listService.index === listService.total - 1;
           } catch {
             return false;
           }
         };
+        const collectSeenPhotoIds = () => {
+          const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
+          if (!seenPhotoIds.size && services.photoService.photo) {
+            seenPhotoIds.add(services.photoService.photo.id);
+          }
+          return seenPhotoIds;
+        };
+        const logSwitchError = (e) => {
+          Logger.warn("newPhotoViewer: не удалось переключиться на альбом после конца записи", { e });
+        };
         const originalNext = navigationService.next;
         navigationService.next = (...args) => {
+          if (skipPending && listService.context.type === "album" && !listService.isLoading) {
+            skipPending = false;
+            const seenPhotoIds = new Set(services.photoService.photo ? [services.photoService.photo.id] : []);
+            void skipSeenPostPhotos(services, seenPhotoIds).catch(logSwitchError);
+            return void 0;
+          }
           const passedPostEnd = !postEndHandled && isAtPostEnd();
           const result = originalNext.apply(navigationService, args);
           if (passedPostEnd) {
             postEndHandled = true;
-            const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
+            const seenPhotoIds = collectSeenPhotoIds();
             Logger.info("newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом", listService.context);
             switchToPhotoAlbumAndLoad(services, viewerElement).then((switched) => {
               if (switched && viewerElement.isConnected) {
                 return skipSeenPostPhotos(services, seenPhotoIds);
               }
-            }).catch((e) => {
-              Logger.warn("newPhotoViewer: не удалось переключиться на альбом после конца записи", { e });
-            });
+            }).catch(logSwitchError);
           }
           return result;
         };
+        function expectAlbumAttachedOnOpen() {
+          postEndHandled = true;
+          skipPending = true;
+        }
+        return { expectAlbumAttachedOnOpen };
       }
       async function skipSeenPostPhotos(services, seenPhotoIds) {
         const { listService, navigationService } = services;
@@ -8960,11 +8980,10 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         if (wheelEnabled) {
           attachPhotoSwitchWheel(modalRoot, backdrop, services);
         }
-        if (albumAtPostEnd && !isMessenger) {
-          enableAlbumAtPostEnd(services, backdrop);
-        }
+        const postEndHook = albumAtPostEnd && !isMessenger ? enableAlbumAtPostEnd(services, backdrop) : void 0;
         if (albumForSinglePost && !isMessenger) {
           if (isSinglePhotoPost(services.listService)) {
+            postEndHook?.expectAlbumAttachedOnOpen();
             switchSinglePostToAlbum(services, backdrop).catch((e) => {
               Logger.warn("newPhotoViewer: не удалось переключиться на альбом", { e });
             });
