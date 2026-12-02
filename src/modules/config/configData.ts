@@ -120,7 +120,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Листать альбом после последней фотографии в записи',
     type: 'checkbox',
     icon: '📚',
-    description: 'Когда пролистали все фотографии записи, следующее переключение сразу открывает фото из её альбома - работает и колесом, и стрелками, и кликами'
+    description: 'Когда пролистали все фотографии записи, следующее переключение открывает первую ещё не просмотренную фотографию её альбома - работает и колесом, и стрелками, и кликами'
   },
   pvPhotoMoreActCommunityKeeper: {
     key: 'pvPhotoMoreActCommunityKeeper',

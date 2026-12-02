@@ -20,12 +20,16 @@ interface PhotoViewerServices {
         index: number;
         total: number;
         isLoading: boolean;
+        /** Загруженная часть списка фото. */
+        photos?: Array<{ id: number }>;
         switchToPhotoAlbum: () => Promise<boolean>;
         load: () => Promise<void>;
     };
     /** Разделяемый сервис навигации вьюера: next/previous читают у него при каждом листании. */
     navigationService: {
         next: (...args: unknown[]) => unknown;
+        /** Переход к фото с индексом index в списке; за краем загруженной части подгружает список. */
+        goTo: (index: number) => Promise<void> | void;
     };
     showNext: () => void;
     showPrevious: () => void;
@@ -225,9 +229,9 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
 /**
  * Подменяет navigationService.next - источник следующего фото для всех органов
  * управления вьюера (колесо, стрелки, клики по краям, наш обработчик). Когда пользователь
- * уже смотрит последнее фото записи, первая же попытка листнуть вперёд подключает альбом:
- * список переключается и перечитывается, и как только он готов - попытка доходит до следующего
- * фото уже в альбоме. Назад при этом остаётся листание фотографий записи.
+ * уже смотрит последнее фото записи, первая же попытка листнуть вперёд подключает альбом
+ * и сразу переключает на первое не просмотренное фото. Назад при этом остаётся листание
+ * фотографий записи.
  */
 function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Element) {
     const {listService, navigationService} = services;
@@ -255,13 +259,15 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
 
         if (passedPostEnd) {
             postEndHandled = true;
+            // запоминаем фотографии записи - их пользователь уже видел, в альбоме пропускаем
+            const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
             Logger.info('newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом', listService.context);
             switchToPhotoAlbumAndLoad(services, viewerElement)
-                // та же попытка должна не только подгрузить альбом, но и переключить фото:
-                // как только список альбома готов - уходим на следующее фото
+                // та же попытка должна и переключить фото: как только альбом готов, уходим на первое
+                // не просмотренное фото, а не на соседние снимки этой же записи
                 .then((switched) => {
                     if (switched && viewerElement.isConnected) {
-                        services.showNext();
+                        return skipSeenPostPhotos(services, seenPhotoIds);
                     }
                 })
                 .catch((e) => {
@@ -271,6 +277,22 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
 
         return result;
     };
+}
+
+/**
+ * После подключения альбома текущее фото стоит внутри блока тех же фото записи: листание
+ * «вперёд» упёрлось бы в уже просмотренные. Прыгаем к первому не просмотренному фото с начала
+ * альбома: для последней записи это фото сразу за её блоком, для записи не первой - фото более
+ * свежей записи над её блоком.
+ */
+async function skipSeenPostPhotos(services: PhotoViewerServices, seenPhotoIds: Set<number>) {
+    const {listService, navigationService} = services;
+    const photos = listService.photos || [];
+    const unseenIndex = photos.findIndex((photo) => !seenPhotoIds.has(photo.id));
+
+    // вся загруженная часть - фото просмотренной записи, уходим за её край: goTo подгрузит список
+    await navigationService.goTo(unseenIndex < 0 ? photos.length : unseenIndex);
+    Logger.info('newPhotoViewer: перескочили просмотренные фото записи', {unseenIndex, total: listService.total});
 }
 
 /**

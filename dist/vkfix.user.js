@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-YJX4ZI52.js"(exports$1, module) {
+    "index-ztKK0Y5R.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8825,10 +8825,11 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           const result = originalNext.apply(navigationService, args);
           if (passedPostEnd) {
             postEndHandled = true;
+            const seenPhotoIds = new Set((listService.photos || []).map((photo) => photo.id));
             Logger.info("newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом", listService.context);
             switchToPhotoAlbumAndLoad(services, viewerElement).then((switched) => {
               if (switched && viewerElement.isConnected) {
-                services.showNext();
+                return skipSeenPostPhotos(services, seenPhotoIds);
               }
             }).catch((e) => {
               Logger.warn("newPhotoViewer: не удалось переключиться на альбом после конца записи", { e });
@@ -8836,6 +8837,13 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           }
           return result;
         };
+      }
+      async function skipSeenPostPhotos(services, seenPhotoIds) {
+        const { listService, navigationService } = services;
+        const photos = listService.photos || [];
+        const unseenIndex = photos.findIndex((photo) => !seenPhotoIds.has(photo.id));
+        await navigationService.goTo(unseenIndex < 0 ? photos.length : unseenIndex);
+        Logger.info("newPhotoViewer: перескочили просмотренные фото записи", { unseenIndex, total: listService.total });
       }
       async function switchToPhotoAlbumAndLoad(services, viewerElement) {
         const listService = services.listService;
@@ -34398,7 +34406,7 @@ as: {
           label: "Листать альбом после последней фотографии в записи",
           type: "checkbox",
           icon: "📚",
-          description: "Когда пролистали все фотографии записи, следующее переключение сразу открывает фото из её альбома - работает и колесом, и стрелками, и кликами"
+          description: "Когда пролистали все фотографии записи, следующее переключение открывает первую ещё не просмотренную фотографию её альбома - работает и колесом, и стрелками, и кликами"
         },
         pvPhotoMoreActCommunityKeeper: {
           key: "pvPhotoMoreActCommunityKeeper",
