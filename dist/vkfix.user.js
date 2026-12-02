@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-Q5Svp8Km.js"(exports$1, module) {
+    "index-CIfIr8rk.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8861,9 +8861,19 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       async function skipSeenPostPhotos(services, seenPhotoIds) {
         const { listService, navigationService } = services;
         const photos = listService.photos || [];
-        const unseenIndex = photos.findIndex((photo) => !seenPhotoIds.has(photo.id));
-        await navigationService.goTo(unseenIndex < 0 ? photos.length : unseenIndex);
-        Logger.info("newPhotoViewer: перескочили просмотренные фото записи", { unseenIndex, total: listService.total });
+        let blockEnd = -1;
+        for (let i = 0; i < photos.length; i++) {
+          if (seenPhotoIds.has(photos[i].id)) {
+            blockEnd = i;
+          }
+        }
+        if (blockEnd < 0) {
+          await navigationService.goTo(listService.index + 1);
+          Logger.info("newPhotoViewer: фото записи вне загруженной части, продолжаем от текущего фото", { index: listService.index });
+          return;
+        }
+        await navigationService.goTo(blockEnd + 1);
+        Logger.info("newPhotoViewer: перескочили блок просмотренной записи", { blockEnd, total: listService.total });
       }
       async function switchToPhotoAlbumAndLoad(services, viewerElement) {
         const listService = services.listService;
@@ -34425,7 +34435,7 @@ as: {
           label: "Листать альбом после последней фотографии в записи",
           type: "checkbox",
           icon: "📚",
-          description: "Когда пролистали все фотографии записи, следующее переключение открывает первую ещё не просмотренную фотографию её альбома - работает и колесом, и стрелками, и кликами"
+          description: "Когда пролистали все фотографии записи, следующее переключение продолжает альбом сразу после её блока, пропуская просмотренные фото - работает и колесом, и стрелками, и кликами"
         },
         pvPhotoMoreActCommunityKeeper: {
           key: "pvPhotoMoreActCommunityKeeper",

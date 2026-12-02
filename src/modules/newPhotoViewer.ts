@@ -315,18 +315,31 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
 
 /**
  * После подключения альбома текущее фото стоит внутри блока тех же фото записи: листание
- * «вперёд» упёрлось бы в уже просмотренные. Прыгаем к первому не просмотренному фото с начала
- * альбома: для последней записи это фото сразу за её блоком, для записи не первой - фото более
- * свежей записи над её блоком.
+ * «вперёд» упёрлось бы в уже просмотренные. Продолжаем с конца блока - сразу за последним
+ * фото записи в списке альбома. У записи на первом месте это «фото 7», у записи не первой -
+ * фото следующей (более старой) записи после её блока. Фото более свежих записей над блоком
+ * остаются доступны возвратом назад.
  */
 async function skipSeenPostPhotos(services: PhotoViewerServices, seenPhotoIds: Set<number>) {
     const {listService, navigationService} = services;
     const photos = listService.photos || [];
-    const unseenIndex = photos.findIndex((photo) => !seenPhotoIds.has(photo.id));
 
-    // вся загруженная часть - фото просмотренной записи, уходим за её край: goTo подгрузит список
-    await navigationService.goTo(unseenIndex < 0 ? photos.length : unseenIndex);
-    Logger.info('newPhotoViewer: перескочили просмотренные фото записи', {unseenIndex, total: listService.total});
+    let blockEnd = -1;
+    for (let i = 0; i < photos.length; i++) {
+        if (seenPhotoIds.has(photos[i].id)) {
+            blockEnd = i;
+        }
+    }
+
+    if (blockEnd < 0) {
+        // фото записи не попали в загруженную часть альбома (очень старая запись) - продолжаем от текущего
+        await navigationService.goTo(listService.index + 1);
+        Logger.info('newPhotoViewer: фото записи вне загруженной части, продолжаем от текущего фото', {index: listService.index});
+        return;
+    }
+
+    await navigationService.goTo(blockEnd + 1);
+    Logger.info('newPhotoViewer: перескочили блок просмотренной записи', {blockEnd, total: listService.total});
 }
 
 /**
