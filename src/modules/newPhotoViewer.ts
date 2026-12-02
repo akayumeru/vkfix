@@ -16,10 +16,16 @@ interface PhotoViewerServices {
     };
     listService: {
         context: { type: string; params: string[] };
+        /** Позиция текущего фото в списке, 0-based. */
+        index: number;
         total: number;
         isLoading: boolean;
         switchToPhotoAlbum: () => Promise<boolean>;
         load: () => Promise<void>;
+    };
+    /** Разделяемый сервис навигации вьюера: next/previous читают у него при каждом листании. */
+    navigationService: {
+        next: (...args: unknown[]) => unknown;
     };
     showNext: () => void;
     showPrevious: () => void;
@@ -58,8 +64,6 @@ const WHEEL_MIN_DELTA = 20;
 const WHEEL_MIN_DELTA_LINES = 1;
 /** Ограничение частоты: guarded только от событий-дублей тачпада, мышке листаем на каждом щелчке. */
 const WHEEL_THROTTLE_MS = 60;
-/** Сколько времени даём VK на смену фото, прежде чем счесть, что уперлись в конец записи. */
-const POST_END_WAIT_ATTEMPTS = 6;
 
 /**
  * Ищем сервисы вьюера, поднимаясь по React-файберам от подложки.
@@ -111,17 +115,8 @@ function isInsideScrollableArea(target: EventTarget | null, boundary: Element): 
     return false;
 }
 
-function attachPhotoSwitchWheel(
-    listenerTarget: Element,
-    backdrop: Element,
-    services: PhotoViewerServices,
-    albumAtPostEnd: boolean,
-) {
+function attachPhotoSwitchWheel(listenerTarget: Element, backdrop: Element, services: PhotoViewerServices) {
     let lastSwitchTime = 0;
-    /** Проверка конца записи уже идёт - следующий щелчок колеса не должен запускать вторую. */
-    let postEndCheckActive = false;
-    /** До конца записи уже доходили: альбом подключен или его нет - проверять больше незачем. */
-    let postEndHandled = false;
 
     // capture - на случай обработчиков VK внутри модалки, чтобы не зависеть от stopPropagation.
     // passive: false обязателен: у body и document колесо по умолчанию пассивное, и preventDefault там игнорируется
@@ -157,22 +152,7 @@ function attachPhotoSwitchWheel(
 
         try {
             if (event.deltaY > 0) {
-                const photoIdBefore = services.photoService.photo?.id;
                 services.showNext();
-
-                if (albumAtPostEnd && !postEndHandled && !postEndCheckActive && photoIdBefore !== undefined) {
-                    postEndCheckActive = true;
-                    switchToAlbumIfPassedPostEnd(services, backdrop, photoIdBefore)
-                        .then((passedPostEnd) => {
-                            postEndHandled = passedPostEnd;
-                        })
-                        .catch((e) => {
-                            Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
-                        })
-                        .finally(() => {
-                            postEndCheckActive = false;
-                        });
-                }
             } else {
                 services.showPrevious();
             }
@@ -243,31 +223,46 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
 }
 
 /**
- * Пролистали последнее фото записи, и VK не переключил фото - подключаем альбом,
- * как для записи с одним фото: сначала пользователь листает фотографии поста,
- * а после последней - весь альбом. Встроенный откат VK (switchToPhotoAlbum внутри
- * load) срабатывает только когда фото не найдено в списке, поэтому делаем сами.
- * Возвращает true, если дошли до конца записи, - повторять проверку на каждом
- * щелчке колеса смысла нет, даже если альбома не оказалось.
+ * Подменяет navigationService.next - источник следующего фото для всех органов
+ * управления вьюера (колесо, стрелки, клики по краям, наш обработчик). Когда пользователь
+ * уже смотрит последнее фото записи, первая же попытка листнуть вперёд подключает альбом:
+ * список переключается и перечитывается, и следующая попытка уходит в альбом без задержки.
+ * Назад при этом остаётся листание фотографий записи.
  */
-async function switchToAlbumIfPassedPostEnd(
-    services: PhotoViewerServices,
-    viewerElement: Element,
-    photoIdBefore: number | undefined,
-): Promise<boolean> {
-    const isViewerAlive = () => viewerElement.isConnected;
+function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Element) {
+    const {listService, navigationService} = services;
 
-    // VK меняет фото не мгновенно: id сменился - значит до конца записи ещё далеко
-    if (!await waitWhile(() => services.photoService.photo?.id === photoIdBefore, isViewerAlive, POST_END_WAIT_ATTEMPTS)) {
-        return false;
-    }
-    if (services.photoService.photo?.id !== photoIdBefore) {
-        return false;
-    }
+    /** Попытка за конец записи уже была - альбом подключаем один раз за открытие вьюера. */
+    let postEndHandled = false;
 
-    Logger.info('newPhotoViewer: пролистали последнее фото записи, подключаем альбом', services.listService.context);
-    await switchToPhotoAlbumAndLoad(services, viewerElement);
-    return true;
+    const isAtPostEnd = (): boolean => {
+        try {
+            const {type} = listService.context;
+            if (type !== 'wall' && type !== 'single') {
+                return false;
+            }
+            return listService.total > 1 && listService.index === listService.total - 1;
+        } catch {
+            return false;
+        }
+    };
+
+    const originalNext = navigationService.next;
+
+    navigationService.next = (...args: unknown[]) => {
+        const passedPostEnd = !postEndHandled && isAtPostEnd();
+        const result = originalNext.apply(navigationService, args);
+
+        if (passedPostEnd) {
+            postEndHandled = true;
+            Logger.info('newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом', listService.context);
+            switchToPhotoAlbumAndLoad(services, viewerElement).catch((e) => {
+                Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
+            });
+        }
+
+        return result;
+    };
 }
 
 /**
@@ -393,9 +388,8 @@ export async function initNewPhotoViewer() {
     const wheelEnabled = GlobalConfig.Config.get('pvPhotoSwitchWheel') as boolean;
     const albumForSinglePost = GlobalConfig.Config.get('pvPhotoAlbumForSinglePost') as boolean;
     const keeperActEnabled = GlobalConfig.Config.get('pvPhotoMoreActCommunityKeeper') as boolean;
-    // уход в альбом после последнего фото записи - часть листания колесом
-    const albumAtPostEnd = wheelEnabled && (GlobalConfig.Config.get('pvPhotoAlbumAtPostEnd') as boolean);
-    if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled) {
+    const albumAtPostEnd = GlobalConfig.Config.get('pvPhotoAlbumAtPostEnd') as boolean;
+    if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled && !albumAtPostEnd) {
         return;
     }
 
@@ -437,7 +431,12 @@ export async function initNewPhotoViewer() {
     const isMessenger = window.location.pathname.startsWith('/im');
 
     if (wheelEnabled) {
-        attachPhotoSwitchWheel(modalRoot, backdrop, services, albumAtPostEnd && !isMessenger);
+        attachPhotoSwitchWheel(modalRoot, backdrop, services);
+    }
+
+    // Перехват попытки листнуть за последнее фото - общий для колеса, стрелок и кликов
+    if (albumAtPostEnd && !isMessenger) {
+        enableAlbumAtPostEnd(services, backdrop);
     }
 
     if (albumForSinglePost && !isMessenger) {
