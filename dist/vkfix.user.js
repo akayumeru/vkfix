@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.3.1
+// @version      2.4
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-1upl22oC.js"(exports$1, module) {
+    "index-CUT8Q-o8.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -34,6 +34,7 @@
         pvExpandLeftMonitorDefault: false,
         pvPhotoSwitchWheel: true,
         pvPhotoAlbumForSinglePost: true,
+        pvPhotoAlbumAtPostEnd: true,
         pvPhotoMoreActCommunityKeeper: true,
         pvPhotoMoreActAlbum: true,
         exportCommunityKeeperBtn: false,
@@ -8701,6 +8702,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       const WHEEL_MIN_DELTA = 20;
       const WHEEL_MIN_DELTA_LINES = 1;
       const WHEEL_THROTTLE_MS = 60;
+      const POST_END_WAIT_ATTEMPTS = 6;
       function findServices(backdrop) {
         const fiberKey = Object.keys(backdrop).find((key) => key.startsWith("__reactFiber$"));
         if (!fiberKey) {
@@ -8733,9 +8735,14 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         }
         return false;
       }
-      function attachPhotoSwitchWheel(listenerTarget, services) {
+      function attachPhotoSwitchWheel(listenerTarget, backdrop, services, albumAtPostEnd) {
         let lastSwitchTime = 0;
+        let postEndCheckActive = false;
+        let postEndHandled = false;
         listenerTarget.addEventListener("wheel", (event) => {
+          if (!backdrop.isConnected) {
+            return;
+          }
           if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
             return;
           }
@@ -8754,14 +8761,34 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           lastSwitchTime = now;
           try {
             if (event.deltaY > 0) {
+              const photoIdBefore = services.photoService.photo?.id;
               services.showNext();
+              if (albumAtPostEnd && !postEndHandled && !postEndCheckActive && photoIdBefore !== void 0) {
+                postEndCheckActive = true;
+                switchToAlbumIfPassedPostEnd(services, backdrop, photoIdBefore).then((passedPostEnd) => {
+                  postEndHandled = passedPostEnd;
+                }).catch((e) => {
+                  Logger.warn("newPhotoViewer: не удалось переключиться на альбом после конца записи", { e });
+                }).finally(() => {
+                  postEndCheckActive = false;
+                });
+              }
             } else {
               services.showPrevious();
             }
           } catch (e) {
             Logger.warn("newPhotoViewer: сервисы вьюера отказались переключать фото", { e });
           }
-        }, { capture: true });
+        }, { capture: true, passive: false });
+      }
+      async function waitWhile(condition, isViewerAlive, attempts = 50) {
+        for (let attempt = 0; condition() && attempt < attempts; attempt++) {
+          await sleep(100);
+          if (!isViewerAlive()) {
+            return false;
+          }
+        }
+        return true;
       }
       function isSinglePhotoPost(listService) {
         try {
@@ -8777,58 +8804,75 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       async function switchSinglePostToAlbum(services, viewerElement) {
         const listService = services.listService;
         const isViewerAlive = () => viewerElement.isConnected;
-        for (let attempt = 0; !services.photoService.photo && attempt < 50; attempt++) {
-          await sleep(100);
-          if (!isViewerAlive()) {
-            return;
-          }
+        if (!await waitWhile(() => !services.photoService.photo, isViewerAlive)) {
+          return;
         }
         if (!services.photoService.photo) {
           Logger.info("newPhotoViewer: фото не загрузилось, альбом не подключаем");
           return;
         }
+        if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
+          return;
+        }
         if (!isSinglePhotoPost(listService)) {
           return;
         }
+        await switchToPhotoAlbumAndLoad(services, viewerElement);
+      }
+      async function switchToAlbumIfPassedPostEnd(services, viewerElement, photoIdBefore) {
+        const isViewerAlive = () => viewerElement.isConnected;
+        if (!await waitWhile(() => services.photoService.photo?.id === photoIdBefore, isViewerAlive, POST_END_WAIT_ATTEMPTS)) {
+          return false;
+        }
+        if (services.photoService.photo?.id !== photoIdBefore) {
+          return false;
+        }
+        Logger.info("newPhotoViewer: пролистали последнее фото записи, подключаем альбом", services.listService.context);
+        await switchToPhotoAlbumAndLoad(services, viewerElement);
+        return true;
+      }
+      async function switchToPhotoAlbumAndLoad(services, viewerElement) {
+        const listService = services.listService;
+        const isViewerAlive = () => viewerElement.isConnected;
         let switched = false;
         for (let attempt = 0; !switched && attempt < 3; attempt++) {
           if (attempt > 0) {
             await sleep(200);
             if (!isViewerAlive()) {
-              return;
+              return false;
             }
           }
           switched = await listService.switchToPhotoAlbum();
         }
         if (!switched) {
           Logger.info("newPhotoViewer: switchToPhotoAlbum отказал (альбома нет или контекст сменился)");
-          return;
+          return false;
         }
-        for (let attempt = 0; listService.isLoading && attempt < 50; attempt++) {
-          await sleep(100);
-          if (!isViewerAlive()) {
-            return;
-          }
+        if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
+          return false;
         }
         await listService.load();
         Logger.info("newPhotoViewer: переключились на альбом фотографии", listService.context);
+        return true;
       }
       let lastViewerServices;
+      let lastViewerBackdrop;
       let keeperMenuWatcherStarted = false;
       const normalizeText$1 = (text) => (text || "").replace(/\u00a0/g, " ").trim();
-      function findLeafByLabel(label) {
-        const leaves = [...document.querySelectorAll("span, div")].filter(
-          (el) => !el.children.length && normalizeText$1(el.textContent) === label
+      function findMenuByLabel(label) {
+        const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+        return dialogs.findLast(
+          (dialog) => [...dialog.querySelectorAll("span, div")].some(
+            (el) => !el.children.length && normalizeText$1(el.textContent) === label
+          )
         );
-        return leaves[leaves.length - 1];
       }
       function injectCommunityKeeperAct() {
         const photo = lastViewerServices?.photoService.photo;
-        if (!photo || photo.owner_id >= 0) {
+        if (!photo || photo.owner_id >= 0 || !lastViewerBackdrop?.isConnected) {
           return;
         }
-        const marker = findLeafByLabel(MENU_MARKER_LABEL);
-        const menu = marker?.closest('[role="dialog"]');
+        const menu = findMenuByLabel(MENU_MARKER_LABEL);
         if (!menu || menu.querySelector(`[${COMMUNITY_KEEPER_ATTR}]`)) {
           return;
         }
@@ -8855,7 +8899,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           actIcon.replaceWith(albumIcon.cloneNode(true));
         }
         originalRow.parentElement?.append(act);
-        Logger.info("newPhotoViewer: добавили пункт «" + COMMUNITY_KEEPER_LABEL + "» в меню «Ещё»");
+        Logger.info(`newPhotoViewer: добавили пункт «${COMMUNITY_KEEPER_LABEL}» в меню «Ещё»`);
       }
       function watchCommunityKeeperMenu() {
         if (keeperMenuWatcherStarted) {
@@ -8869,7 +8913,9 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       async function initNewPhotoViewer() {
         const wheelEnabled = GlobalConfig.Config.get("pvPhotoSwitchWheel");
         const albumForSinglePost = GlobalConfig.Config.get("pvPhotoAlbumForSinglePost");
-        if (!wheelEnabled && !albumForSinglePost) {
+        const keeperActEnabled = GlobalConfig.Config.get("pvPhotoMoreActCommunityKeeper");
+        const albumAtPostEnd = wheelEnabled && GlobalConfig.Config.get("pvPhotoAlbumAtPostEnd");
+        if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled) {
           return;
         }
         const isDirectPhotoPage = window.location.pathname.startsWith("/photo");
@@ -8891,14 +8937,16 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         }
         backdrop.setAttribute(PROCESSED_ATTR$2, "true");
         lastViewerServices = services;
-        if (GlobalConfig.Config.get("pvPhotoMoreActCommunityKeeper")) {
+        lastViewerBackdrop = backdrop;
+        if (keeperActEnabled) {
           watchCommunityKeeperMenu();
         }
         const modalRoot = backdrop.parentElement ?? backdrop;
+        const isMessenger = window.location.pathname.startsWith("/im");
         if (wheelEnabled) {
-          attachPhotoSwitchWheel(modalRoot, services);
+          attachPhotoSwitchWheel(modalRoot, backdrop, services, albumAtPostEnd && !isMessenger);
         }
-        if (albumForSinglePost && !window.location.pathname.startsWith("/im")) {
+        if (albumForSinglePost && !isMessenger) {
           if (isSinglePhotoPost(services.listService)) {
             switchSinglePostToAlbum(services, backdrop).catch((e) => {
               Logger.warn("newPhotoViewer: не удалось переключиться на альбом", { e });
@@ -34267,6 +34315,7 @@ as: {
             "pvExpandLeftMonitorDefault",
             "pvPhotoSwitchWheel",
             "pvPhotoAlbumForSinglePost",
+            "pvPhotoAlbumAtPostEnd",
             "pvPhotoMoreActCommunityKeeper",
             "pvPhotoMoreActAlbum"
           ]
@@ -34334,6 +34383,13 @@ as: {
           type: "checkbox",
           icon: "📷",
           description: "Открывает все фотографии альбома вместо одной фотографии из записи"
+        },
+        pvPhotoAlbumAtPostEnd: {
+          key: "pvPhotoAlbumAtPostEnd",
+          label: "Листать альбом после последней фотографии в записи",
+          type: "checkbox",
+          icon: "📚",
+          description: "Когда пролистали все фотографии записи, колёсико переключает на её альбом"
         },
         pvPhotoMoreActCommunityKeeper: {
           key: "pvPhotoMoreActCommunityKeeper",
