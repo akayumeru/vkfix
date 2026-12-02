@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-BUKQAThh.js"(exports$1, module) {
+    "index-YJX4ZI52.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -34,7 +34,7 @@
         pvExpandLeftMonitorDefault: false,
         pvPhotoSwitchWheel: true,
         pvPhotoAlbumForSinglePost: true,
-        pvPhotoAlbumAtPostEnd: true,
+        pvPhotoAlbumAtPostEnd: false,
         pvPhotoMoreActCommunityKeeper: true,
         pvPhotoMoreActAlbum: true,
         exportCommunityKeeperBtn: false,
@@ -8826,7 +8826,11 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           if (passedPostEnd) {
             postEndHandled = true;
             Logger.info("newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом", listService.context);
-            switchToPhotoAlbumAndLoad(services, viewerElement).catch((e) => {
+            switchToPhotoAlbumAndLoad(services, viewerElement).then((switched) => {
+              if (switched && viewerElement.isConnected) {
+                services.showNext();
+              }
+            }).catch((e) => {
               Logger.warn("newPhotoViewer: не удалось переключиться на альбом после конца записи", { e });
             });
           }
@@ -34394,7 +34398,7 @@ as: {
           label: "Листать альбом после последней фотографии в записи",
           type: "checkbox",
           icon: "📚",
-          description: "Когда пролистали все фотографии записи, просмотр сразу переключается на её альбом - без задержки, работает и колесом, и стрелками, и кликами"
+          description: "Когда пролистали все фотографии записи, следующее переключение сразу открывает фото из её альбома - работает и колесом, и стрелками, и кликами"
         },
         pvPhotoMoreActCommunityKeeper: {
           key: "pvPhotoMoreActCommunityKeeper",

@@ -226,8 +226,8 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
  * Подменяет navigationService.next - источник следующего фото для всех органов
  * управления вьюера (колесо, стрелки, клики по краям, наш обработчик). Когда пользователь
  * уже смотрит последнее фото записи, первая же попытка листнуть вперёд подключает альбом:
- * список переключается и перечитывается, и следующая попытка уходит в альбом без задержки.
- * Назад при этом остаётся листание фотографий записи.
+ * список переключается и перечитывается, и как только он готов - попытка доходит до следующего
+ * фото уже в альбоме. Назад при этом остаётся листание фотографий записи.
  */
 function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Element) {
     const {listService, navigationService} = services;
@@ -256,9 +256,17 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
         if (passedPostEnd) {
             postEndHandled = true;
             Logger.info('newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом', listService.context);
-            switchToPhotoAlbumAndLoad(services, viewerElement).catch((e) => {
-                Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
-            });
+            switchToPhotoAlbumAndLoad(services, viewerElement)
+                // та же попытка должна не только подгрузить альбом, но и переключить фото:
+                // как только список альбома готов - уходим на следующее фото
+                .then((switched) => {
+                    if (switched && viewerElement.isConnected) {
+                        services.showNext();
+                    }
+                })
+                .catch((e) => {
+                    Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
+                });
         }
 
         return result;
