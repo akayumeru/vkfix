@@ -58,6 +58,8 @@ const WHEEL_MIN_DELTA = 20;
 const WHEEL_MIN_DELTA_LINES = 1;
 /** Ограничение частоты: guarded только от событий-дублей тачпада, мышке листаем на каждом щелчке. */
 const WHEEL_THROTTLE_MS = 60;
+/** Сколько времени даём VK на смену фото, прежде чем счесть, что уперлись в конец записи. */
+const POST_END_WAIT_ATTEMPTS = 6;
 
 /**
  * Ищем сервисы вьюера, поднимаясь по React-файберам от подложки.
@@ -70,7 +72,7 @@ function findServices(backdrop: HTMLElement): PhotoViewerServices | undefined {
         return undefined;
     }
 
-    let fiber: ReactFiber | null = (backdrop as any)[fiberKey];
+    let fiber: ReactFiber | null = (backdrop as unknown as Record<string, ReactFiber>)[fiberKey];
     for (let depth = 0; fiber && depth < 60; depth++) {
         let hook: ReactHook | null = fiber.memoizedState;
         for (let index = 0; hook && index < 30; index++) {
@@ -109,11 +111,27 @@ function isInsideScrollableArea(target: EventTarget | null, boundary: Element): 
     return false;
 }
 
-function attachPhotoSwitchWheel(listenerTarget: Element, services: PhotoViewerServices) {
+function attachPhotoSwitchWheel(
+    listenerTarget: Element,
+    backdrop: Element,
+    services: PhotoViewerServices,
+    albumAtPostEnd: boolean,
+) {
     let lastSwitchTime = 0;
+    /** Проверка конца записи уже идёт - следующий щелчок колеса не должен запускать вторую. */
+    let postEndCheckActive = false;
+    /** До конца записи уже доходили: альбом подключен или его нет - проверять больше незачем. */
+    let postEndHandled = false;
 
-    // capture - на случай обработчиков VK внутри модалки, чтобы не зависеть от stopPropagation
+    // capture - на случай обработчиков VK внутри модалки, чтобы не зависеть от stopPropagation.
+    // passive: false обязателен: у body и document колесо по умолчанию пассивное, и preventDefault там игнорируется
     listenerTarget.addEventListener('wheel', (event: WheelEvent) => {
+        // вьюер закрыли: обработчик снять не с чего (модалка могла висеть прямо на body),
+        // поэтому молча пропускаем событие - иначе гасили бы прокрутку всей страницы
+        if (!backdrop.isConnected) {
+            return;
+        }
+
         // ctrl/cmd/alt + колесо - браузерное увеличение, shift + колесо - горизонтальная прокрутка
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
             return;
@@ -139,14 +157,44 @@ function attachPhotoSwitchWheel(listenerTarget: Element, services: PhotoViewerSe
 
         try {
             if (event.deltaY > 0) {
+                const photoIdBefore = services.photoService.photo?.id;
                 services.showNext();
+
+                if (albumAtPostEnd && !postEndHandled && !postEndCheckActive && photoIdBefore !== undefined) {
+                    postEndCheckActive = true;
+                    switchToAlbumIfPassedPostEnd(services, backdrop, photoIdBefore)
+                        .then((passedPostEnd) => {
+                            postEndHandled = passedPostEnd;
+                        })
+                        .catch((e) => {
+                            Logger.warn('newPhotoViewer: не удалось переключиться на альбом после конца записи', {e});
+                        })
+                        .finally(() => {
+                            postEndCheckActive = false;
+                        });
+                }
             } else {
                 services.showPrevious();
             }
         } catch (e) {
             Logger.warn('newPhotoViewer: сервисы вьюера отказались переключать фото', { e });
         }
-    }, { capture: true });
+    }, { capture: true, passive: false });
+}
+
+/**
+ * Ждёт, пока условие перестанет выполняться, но не дольше `attempts` * 100 мс.
+ * Возвращает false, когда вьюер закрыли и ждать больше нечего.
+ */
+async function waitWhile(condition: () => boolean, isViewerAlive: () => boolean, attempts = 50): Promise<boolean> {
+    for (let attempt = 0; condition() && attempt < attempts; attempt++) {
+        await sleep(100);
+        if (!isViewerAlive()) {
+            return false;
+        }
+    }
+
+    return true;
 }
 
 function isSinglePhotoPost(listService: PhotoViewerServices['listService']): boolean {
@@ -165,8 +213,7 @@ function isSinglePhotoPost(listService: PhotoViewerServices['listService']): boo
 /**
  * ВК открывает пост с одной фотографией в контексте `single` - пролистывать нечего.
  * Встроенный откат на альбом (switchToPhotoAlbum внутри load) срабатывает только
- * когда фото не нашлось в списке, поэтому включаем его сами: переключаем контекст
- * списка на альбом фотографии и перечитываем список.
+ * когда фото не нашлось в списке, поэтому включаем его сами сразу при открытии.
  */
 async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElement: Element) {
     const listService = services.listService;
@@ -174,14 +221,17 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
     const isViewerAlive = () => viewerElement.isConnected;
 
     // ждём, пока вьюер загрузит открываемое фото - switchToPhotoAlbum опирается на его данные
-    for (let attempt = 0; !services.photoService.photo && attempt < 50; attempt++) {
-        await sleep(100);
-        if (!isViewerAlive()) {
-            return;
-        }
+    if (!await waitWhile(() => !services.photoService.photo, isViewerAlive)) {
+        return;
     }
     if (!services.photoService.photo) {
         Logger.info('newPhotoViewer: фото не загрузилось, альбом не подключаем');
+        return;
+    }
+
+    // у недогруженного списка total равен нулю, и пост с несколькими фотографиями
+    // выглядел бы одиночным - дожидаемся загрузки и только потом решаем
+    if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
         return;
     }
 
@@ -189,46 +239,91 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
         return;
     }
 
-    // на свежем открытии switchToPhotoAlbum может вернуть false, пока данные фото не закешированы - повторяем
+    await switchToPhotoAlbumAndLoad(services, viewerElement);
+}
+
+/**
+ * Пролистали последнее фото записи, и VK не переключил фото - подключаем альбом,
+ * как для записи с одним фото: сначала пользователь листает фотографии поста,
+ * а после последней - весь альбом. Встроенный откат VK (switchToPhotoAlbum внутри
+ * load) срабатывает только когда фото не найдено в списке, поэтому делаем сами.
+ * Возвращает true, если дошли до конца записи, - повторять проверку на каждом
+ * щелчке колеса смысла нет, даже если альбома не оказалось.
+ */
+async function switchToAlbumIfPassedPostEnd(
+    services: PhotoViewerServices,
+    viewerElement: Element,
+    photoIdBefore: number | undefined,
+): Promise<boolean> {
+    const isViewerAlive = () => viewerElement.isConnected;
+
+    // VK меняет фото не мгновенно: id сменился - значит до конца записи ещё далеко
+    if (!await waitWhile(() => services.photoService.photo?.id === photoIdBefore, isViewerAlive, POST_END_WAIT_ATTEMPTS)) {
+        return false;
+    }
+    if (services.photoService.photo?.id !== photoIdBefore) {
+        return false;
+    }
+
+    Logger.info('newPhotoViewer: пролистали последнее фото записи, подключаем альбом', services.listService.context);
+    await switchToPhotoAlbumAndLoad(services, viewerElement);
+    return true;
+}
+
+/**
+ * Переключаем контекст списка на альбом фотографии и перечитываем список как альбом.
+ * На свежем открытии switchToPhotoAlbum может вернуть false, пока данные фото
+ * не закешированы - повторяем попытки.
+ */
+async function switchToPhotoAlbumAndLoad(services: PhotoViewerServices, viewerElement: Element): Promise<boolean> {
+    const listService = services.listService;
+    const isViewerAlive = () => viewerElement.isConnected;
+
     let switched = false;
     for (let attempt = 0; !switched && attempt < 3; attempt++) {
         if (attempt > 0) {
             await sleep(200);
             if (!isViewerAlive()) {
-                return;
+                return false;
             }
         }
         switched = await listService.switchToPhotoAlbum();
     }
     if (!switched) {
         Logger.info('newPhotoViewer: switchToPhotoAlbum отказал (альбома нет или контекст сменился)');
-        return;
+        return false;
     }
 
     // дожидаемся завершения текущей загрузки списка и перечитываем его уже как альбом
-    for (let attempt = 0; listService.isLoading && attempt < 50; attempt++) {
-        await sleep(100);
-        if (!isViewerAlive()) {
-            return;
-        }
+    if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
+        return false;
     }
     await listService.load();
 
     Logger.info('newPhotoViewer: переключились на альбом фотографии', listService.context);
+    return true;
 }
 
 /** Сервисы последнего открытого вьюера - нужны инжектору меню, который живёт отдельно. */
 let lastViewerServices: PhotoViewerServices | undefined;
+/** Подложка того же вьюера: по ней видно, что он ещё открыт, а меню на странице - его. */
+let lastViewerBackdrop: Element | undefined;
 let keeperMenuWatcherStarted = false;
 
 const normalizeText = (text: string | null): string => (text || '').replace(/\u00a0/g, ' ').trim();
 
-/** Самый глубокий листовой элемент с таким текстом - VK рендерит подписи вложенными span. */
-function findLeafByLabel(label: string): HTMLElement | undefined {
-    const leaves = [...document.querySelectorAll<HTMLElement>('span, div')].filter(
-        (el) => !el.children.length && normalizeText(el.textContent) === label,
+/**
+ * Открытое меню - диалог, внутри которого есть листовой элемент с такой подписью
+ * (VK рендерит подписи вложенными span). Ищем только внутри диалогов: наблюдатель
+ * висит на всей странице, и перебирать все span и div документа на каждую мутацию ленты дорого.
+ */
+function findMenuByLabel(label: string): Element | undefined {
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')];
+    return dialogs.findLast((dialog) =>
+        [...dialog.querySelectorAll<HTMLElement>('span, div')].some(
+            (el) => !el.children.length && normalizeText(el.textContent) === label,
+        ),
     );
-    return leaves[leaves.length - 1];
 }
 
 /**
@@ -240,12 +335,11 @@ function findLeafByLabel(label: string): HTMLElement | undefined {
 function injectCommunityKeeperAct() {
     const photo = lastViewerServices?.photoService.photo;
     // как и старая версия: только для фото сообществ
-    if (!photo || photo.owner_id >= 0) {
+    if (!photo || photo.owner_id >= 0 || !lastViewerBackdrop?.isConnected) {
         return;
     }
 
-    const marker = findLeafByLabel(MENU_MARKER_LABEL);
-    const menu = marker?.closest('[role="dialog"]');
+    const menu = findMenuByLabel(MENU_MARKER_LABEL);
     if (!menu || menu.querySelector(`[${COMMUNITY_KEEPER_ATTR}]`)) {
         return;
     }
@@ -279,7 +373,7 @@ function injectCommunityKeeperAct() {
     }
 
     originalRow.parentElement?.append(act);
-    Logger.info('newPhotoViewer: добавили пункт «' + COMMUNITY_KEEPER_LABEL + '» в меню «Ещё»');
+    Logger.info(`newPhotoViewer: добавили пункт «${COMMUNITY_KEEPER_LABEL}» в меню «Ещё»`);
 }
 
 /** Меню «Ещё» открывается по клику, поэтому следим за DOM и подставляем пункт при появлении меню. */
@@ -294,11 +388,14 @@ function watchCommunityKeeperMenu() {
     tryInject();
 }
 
-/** Дополнения к новому (vkit) фотопросмотрщику: листание колесом и альбом для одиночных фото. */
+/** Дополнения к новому (vkit) фотопросмотрщику: листание колесом, альбом для одиночных фото и после конца записи. */
 export async function initNewPhotoViewer() {
     const wheelEnabled = GlobalConfig.Config.get('pvPhotoSwitchWheel') as boolean;
     const albumForSinglePost = GlobalConfig.Config.get('pvPhotoAlbumForSinglePost') as boolean;
-    if (!wheelEnabled && !albumForSinglePost) {
+    const keeperActEnabled = GlobalConfig.Config.get('pvPhotoMoreActCommunityKeeper') as boolean;
+    // уход в альбом после последнего фото записи - часть листания колесом
+    const albumAtPostEnd = wheelEnabled && (GlobalConfig.Config.get('pvPhotoAlbumAtPostEnd') as boolean);
+    if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled) {
         return;
     }
 
@@ -327,20 +424,23 @@ export async function initNewPhotoViewer() {
 
     backdrop.setAttribute(PROCESSED_ATTR, 'true');
     lastViewerServices = services;
+    lastViewerBackdrop = backdrop;
 
-    if (GlobalConfig.Config.get('pvPhotoMoreActCommunityKeeper') as boolean) {
+    if (keeperActEnabled) {
         watchCommunityKeeperMenu();
     }
 
     // сама подложка - фон с pointer-events: none, колесо ловим на корне модалки (её родителе)
     const modalRoot = backdrop.parentElement ?? backdrop;
 
+    // В мессенджере список фото - история переписки, альбом там не нужен
+    const isMessenger = window.location.pathname.startsWith('/im');
+
     if (wheelEnabled) {
-        attachPhotoSwitchWheel(modalRoot, services);
+        attachPhotoSwitchWheel(modalRoot, backdrop, services, albumAtPostEnd && !isMessenger);
     }
 
-    // В мессенджере список фото - история переписки, альбом там не нужен
-    if (albumForSinglePost && !window.location.pathname.startsWith('/im')) {
+    if (albumForSinglePost && !isMessenger) {
         if (isSinglePhotoPost(services.listService)) {
             switchSinglePostToAlbum(services, backdrop).catch((e) => {
                 Logger.warn('newPhotoViewer: не удалось переключиться на альбом', { e });

@@ -5,6 +5,7 @@ const DEFAULT_VALUES: Record<string, boolean | string> = {
   pvExpandLeftMonitorDefault: false,
   pvPhotoSwitchWheel: true,
   pvPhotoAlbumForSinglePost: true,
+  pvPhotoAlbumAtPostEnd: true,
   pvPhotoMoreActCommunityKeeper: true,
   pvPhotoMoreActAlbum: true,
   exportCommunityKeeperBtn: false,

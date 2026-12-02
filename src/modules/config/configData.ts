@@ -43,6 +43,7 @@ export const configSections: ConfigSectionInfo[] = [
       'pvExpandLeftMonitorDefault',
       'pvPhotoSwitchWheel',
       'pvPhotoAlbumForSinglePost',
+      'pvPhotoAlbumAtPostEnd',
       'pvPhotoMoreActCommunityKeeper',
       'pvPhotoMoreActAlbum',
     ],
@@ -113,6 +114,13 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     type: 'checkbox',
     icon: '📷',
     description: 'Открывает все фотографии альбома вместо одной фотографии из записи'
+  },
+  pvPhotoAlbumAtPostEnd: {
+    key: 'pvPhotoAlbumAtPostEnd',
+    label: 'Листать альбом после последней фотографии в записи',
+    type: 'checkbox',
+    icon: '📚',
+    description: 'Когда пролистали все фотографии записи, колёсико переключает на её альбом'
   },
   pvPhotoMoreActCommunityKeeper: {
     key: 'pvPhotoMoreActCommunityKeeper',
