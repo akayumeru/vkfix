@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-CIfIr8rk.js"(exports$1, module) {
+    "index-jLhD7Pm3.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8791,19 +8791,19 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         const listService = services.listService;
         const isViewerAlive = () => viewerElement.isConnected;
         if (!await waitWhile(() => !services.photoService.photo, isViewerAlive)) {
-          return;
+          return false;
         }
         if (!services.photoService.photo) {
           Logger.info("newPhotoViewer: фото не загрузилось, альбом не подключаем");
-          return;
+          return false;
         }
         if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
-          return;
+          return false;
         }
         if (!isSinglePhotoPost(listService)) {
-          return;
+          return false;
         }
-        await switchToPhotoAlbumAndLoad(services, viewerElement);
+        return switchToPhotoAlbumAndLoad(services, viewerElement);
       }
       function enableAlbumAtPostEnd(services, viewerElement) {
         const { listService, navigationService } = services;
@@ -8845,7 +8845,11 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             const seenPhotoIds = collectSeenPhotoIds();
             Logger.info("newPhotoViewer: попытка пролистать последнее фото записи, подключаем альбом", listService.context);
             switchToPhotoAlbumAndLoad(services, viewerElement).then((switched) => {
-              if (switched && viewerElement.isConnected) {
+              if (!switched) {
+                postEndHandled = false;
+                return;
+              }
+              if (viewerElement.isConnected) {
                 return skipSeenPostPhotos(services, seenPhotoIds);
               }
             }).catch(logSwitchError);
@@ -8856,7 +8860,11 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           postEndHandled = true;
           skipPending = true;
         }
-        return { expectAlbumAttachedOnOpen };
+        function cancelAlbumAttachedOnOpen() {
+          postEndHandled = false;
+          skipPending = false;
+        }
+        return { expectAlbumAttachedOnOpen, cancelAlbumAttachedOnOpen };
       }
       async function skipSeenPostPhotos(services, seenPhotoIds) {
         const { listService, navigationService } = services;
@@ -8994,7 +9002,12 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         if (albumForSinglePost && !isMessenger) {
           if (isSinglePhotoPost(services.listService)) {
             postEndHook?.expectAlbumAttachedOnOpen();
-            switchSinglePostToAlbum(services, backdrop).catch((e) => {
+            switchSinglePostToAlbum(services, backdrop).then((switched) => {
+              if (!switched) {
+                postEndHook?.cancelAlbumAttachedOnOpen();
+              }
+            }).catch((e) => {
+              postEndHook?.cancelAlbumAttachedOnOpen();
               Logger.warn("newPhotoViewer: не удалось переключиться на альбом", { e });
             });
           }

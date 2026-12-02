@@ -198,32 +198,33 @@ function isSinglePhotoPost(listService: PhotoViewerServices['listService']): boo
  * ВК открывает пост с одной фотографией в контексте `single` - пролистывать нечего.
  * Встроенный откат на альбом (switchToPhotoAlbum внутри load) срабатывает только
  * когда фото не нашлось в списке, поэтому включаем его сами сразу при открытии.
+ * Возвращает true, только когда альбом действительно подключился.
  */
-async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElement: Element) {
+async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElement: Element): Promise<boolean> {
     const listService = services.listService;
 
     const isViewerAlive = () => viewerElement.isConnected;
 
     // ждём, пока вьюер загрузит открываемое фото - switchToPhotoAlbum опирается на его данные
     if (!await waitWhile(() => !services.photoService.photo, isViewerAlive)) {
-        return;
+        return false;
     }
     if (!services.photoService.photo) {
         Logger.info('newPhotoViewer: фото не загрузилось, альбом не подключаем');
-        return;
+        return false;
     }
 
     // у недогруженного списка total равен нулю, и пост с несколькими фотографиями
     // выглядел бы одиночным - дожидаемся загрузки и только потом решаем
     if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
-        return;
+        return false;
     }
 
     if (!isSinglePhotoPost(listService)) {
-        return;
+        return false;
     }
 
-    await switchToPhotoAlbumAndLoad(services, viewerElement);
+    return switchToPhotoAlbumAndLoad(services, viewerElement);
 }
 
 /**
@@ -232,8 +233,9 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
  * уже смотрит последнее фото записи (одиночная запись - с любого её фото), первая же попытка
  * листнуть вперёд подключает альбом и сразу переключает на первое не просмотренное фото.
  * Назад при этом остаётся листание фотографий записи.
- * Возвращает expectAlbumAttachedOnOpen - им помечаем случай, когда альбом подключается сразу
- * при открытии одиночной записи: тогда первый же лист должен пропустить её просмотренное фото.
+ * Возвращает expectAlbumAttachedOnOpen/cancelAlbumAttachedOnOpen - ими помечаем случай,
+ * когда альбом подключается сразу при открытии одиночной записи: тогда первый же лист должен
+ * пропустить её просмотренное фото; если подключение не состоялось - пометки снимаются.
  */
 function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Element) {
     const {listService, navigationService} = services;
@@ -294,7 +296,13 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
                 // та же попытка должна и переключить фото: как только альбом готов, уходим на первое
                 // не просмотренное фото, а не на соседние снимки этой же записи
                 .then((switched) => {
-                    if (switched && viewerElement.isConnected) {
+                    if (!switched) {
+                        // VK может отказать, пока данные фото не закешированы, - снимаем пометку,
+                        // чтобы следующая попытка листнуть попробовала подключить альбом снова
+                        postEndHandled = false;
+                        return;
+                    }
+                    if (viewerElement.isConnected) {
                         return skipSeenPostPhotos(services, seenPhotoIds);
                     }
                 })
@@ -310,7 +318,13 @@ function enableAlbumAtPostEnd(services: PhotoViewerServices, viewerElement: Elem
         skipPending = true;
     }
 
-    return {expectAlbumAttachedOnOpen};
+    /** Подключение альбома при открытии не состоялось - снимаем пометки, листание работает как обычно. */
+    function cancelAlbumAttachedOnOpen() {
+        postEndHandled = false;
+        skipPending = false;
+    }
+
+    return {expectAlbumAttachedOnOpen, cancelAlbumAttachedOnOpen};
 }
 
 /**
@@ -520,9 +534,17 @@ export async function initNewPhotoViewer() {
         if (isSinglePhotoPost(services.listService)) {
             // альбом подключится сразу при открытии - первый лист должен пропустить фото записи
             postEndHook?.expectAlbumAttachedOnOpen();
-            switchSinglePostToAlbum(services, backdrop).catch((e) => {
-                Logger.warn('newPhotoViewer: не удалось переключиться на альбом', { e });
-            });
+            switchSinglePostToAlbum(services, backdrop)
+                // если альбом так и не подключился - снимаем пометки, дальше листаем как обычно
+                .then((switched) => {
+                    if (!switched) {
+                        postEndHook?.cancelAlbumAttachedOnOpen();
+                    }
+                })
+                .catch((e) => {
+                    postEndHook?.cancelAlbumAttachedOnOpen();
+                    Logger.warn('newPhotoViewer: не удалось переключиться на альбом', { e });
+                });
         }
     }
 }
