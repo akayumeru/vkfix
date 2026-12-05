@@ -36,15 +36,18 @@
             :href="getPhotoStickerHref(sticker)"
             @click.prevent.stop="onSend(sticker)"
             @mouseenter="onItemMouseEnter"
+            @mousemove="onItemMouseMove"
             @mouseleave="onItemMouseLeave"
           >
-            <img
-              class="v-photo-stickers-gallery__img"
-            :src="getPhotoStickerUrl(sticker)"
-              :alt="sticker.photo.text"
-              loading="lazy"
-              @dragstart.prevent
-            />
+            <div class="v-photo-stickers-gallery__imgWrap">
+              <img
+                class="v-photo-stickers-gallery__img"
+                :src="getPhotoStickerUrl(sticker)"
+                :alt="sticker.photo.text"
+                loading="lazy"
+                @dragstart.prevent
+              />
+            </div>
             <div class="v-photo-stickers-gallery__label">{{ sticker.suggestions[0] }}</div>
           </a>
           <div v-if="filteredStickers.length === 0" class="v-photo-stickers-gallery__empty">
@@ -197,6 +200,26 @@ function onItemMouseLeave(e: MouseEvent) {
   label.style.right = '';
   label.style.top = '';
 }
+
+/**
+ * Зумfollow'ит курсор: точка фото под мышью остаётся под мышью, поэтому
+ * показывается именно та часть фото, где находится курсор - в процентах
+ * его позиции внутри блока фото.
+ */
+function onItemMouseMove(e: MouseEvent) {
+  const item = e.currentTarget as HTMLElement;
+  const img = item.querySelector<HTMLImageElement>('.v-photo-stickers-gallery__img');
+  const wrap = img?.parentElement;
+  if (!img || !wrap) {
+    return;
+  }
+
+  // rect берём у обёртки: сама картинка в зуме трансформирована и её rect увеличен
+  const rect = wrap.getBoundingClientRect();
+  const x = Math.min(Math.max(((e.clientX - rect.left) / rect.width) * 100, 0), 100);
+  const y = Math.min(Math.max(((e.clientY - rect.top) / rect.height) * 100, 0), 100);
+  img.style.transformOrigin = `${x}% ${y}%`;
+}
 </script>
 <style lang="scss">
 .v-photo-stickers-gallery-overlay {
@@ -348,12 +371,26 @@ function onItemMouseLeave(e: MouseEvent) {
     }
   }
 
-  &__img {
-    width: 100%;
+  &__imgWrap {
     flex: 1;
     min-height: 0;
-    object-fit: cover;
+    // зум увеличенной картинки обрезается здесь, а не на карточке:
+    // на карточке overflow снят, чтобы тултип текста выходил наружу
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+  }
+
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     display: block;
+    transition: transform 0.2s ease;
+  }
+
+  // зум вокруг точки под курсором: transform-origin задаёт onItemMouseMove
+  &__item:hover &__img {
+    transform: scale(2);
   }
 
   &__label {
