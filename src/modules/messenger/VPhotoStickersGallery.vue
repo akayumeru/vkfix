@@ -1,7 +1,11 @@
 <template>
   <teleport to="body">
     <div v-if="visible" class="v-photo-stickers-gallery-overlay" @mousedown.self="emit('close')">
-      <div class="v-photo-stickers-gallery" @keydown.escape="emit('close')">
+      <div
+        class="v-photo-stickers-gallery"
+        :style="{'--v-gallery-hover-scale': String(HOVER_SCALE)}"
+        @keydown.escape="emit('close')"
+      >
         <div class="v-photo-stickers-gallery__header">
           <input
             ref="searchInputEl"
@@ -39,7 +43,7 @@
             @mousemove="onItemMouseMove"
             @mouseleave="onItemMouseLeave"
           >
-            <div class="v-photo-stickers-gallery__imgWrap">
+            <div class="v-photo-stickers-gallery__img-wrap">
               <img
                 class="v-photo-stickers-gallery__img"
                 :src="getPhotoStickerUrl(sticker)"
@@ -61,6 +65,7 @@
 <script lang="ts" setup>
 import {computed, nextTick, ref, useTemplateRef, watch} from "vue";
 import {useInfiniteScroll} from "@vueuse/core";
+import {clamp} from "es-toolkit";
 import {PhotoSticker} from "./types";
 import {smartStickerSearch} from "../../classes/AdvancedStickerFilter";
 import {getPhotoStickerHref, getPhotoStickerUrl} from "./photoStickerUtils";
@@ -71,6 +76,25 @@ const PAGE_SIZE = 60;
 
 /** Сколько смайлов показываем в панели быстрой фильтрации. */
 const EMOJI_PANEL_LIMIT = 30;
+
+/**
+ * Масштаб карточки на hover: тултип клэмпится по границам сетки с учётом
+ * финального визуального размера. Значение отдаётся в CSS-переменную и
+ * используется в scss, чтобы масштаб и клэмп не разъезжались.
+ */
+const HOVER_SCALE = 1.04;
+
+/**
+ * Усиление чувствительности зума у краёв: чем ближе курсор к краю карточки,
+ * тем сильнее origin смещается к нему.
+ */
+const EDGE_GAIN = 0.6;
+
+/**
+ * Отступ пикселей по каждой стороне блока фото: наведение на самый край
+ * неудобно, поэтому внешнее кольцо origin не двигает - зум там и так у края.
+ */
+const EDGE_INSET = 6;
 
 const props = defineProps<{
   visible: boolean;
@@ -174,16 +198,35 @@ function onItemMouseEnter(e: MouseEvent) {
   }
 
   // по вертикали центрируем относительно карточки, но не выпускаем за видимую
-  // область сетки: сетка со своим скроллом обрезала бы тултип у крайних рядов
+  // область сетки: сетка со своим скроллом обрезала бы тултип у крайних рядов.
+  // По горизонтали она клиппит так же (overflow-y: auto вычисляет overflow-x в
+  // auto), поэтому тултип держим в видимой области и там: на момент входа
+  // карточка ещё не масштабирована, rect'ы в layout-координатах, а границы
+  // сетки делим на HOVER_SCALE - финальный визуальный масштаб карточки
   const gridRect = gridEl.value?.getBoundingClientRect();
   const labelHeight = label.offsetHeight;
+  const labelWidth = label.offsetWidth;
+  const labelLeft = label.getBoundingClientRect().left;
   let top = (itemRect.height - labelHeight) / 2;
+  let left = labelLeft;
 
   if (gridRect) {
     const margin = 4;
     const minTop = gridRect.top + margin - itemRect.top;
     const maxTop = gridRect.bottom - margin - labelHeight - itemRect.top;
     top = Math.min(Math.max(top, minTop), Math.max(maxTop, minTop));
+
+    const centerX = itemRect.left + itemRect.width / 2;
+    const toLayout = (visual: number) => centerX + (visual - centerX) / HOVER_SCALE;
+    const minLeft = toLayout(gridRect.left + margin);
+    const maxLeft = toLayout(gridRect.right - margin) - labelWidth;
+    const clampedLeft = clamp(left, minLeft, Math.max(maxLeft, minLeft));
+
+    if (clampedLeft !== left) {
+      label.style.left = '';
+      label.style.right = '';
+      label.style.left = `${clampedLeft - itemRect.left}px`;
+    }
   }
 
   label.style.top = `${top}px`;
@@ -202,6 +245,16 @@ function onItemMouseLeave(e: MouseEvent) {
 }
 
 /**
+ * t в [0, 1] - позиция курсора; возвращает усиленную позицию origin в [0, 1].
+ * Кривая монотонна: 0.5 остаётся центром, у краёв наклон растёт.
+ */
+function edgeWeight(t: number): number {
+  const d = t - 0.5;
+  const gain = 1 + EDGE_GAIN * Math.abs(d) * 2;
+  return clamp(0.5 + d * gain, 0, 1);
+}
+
+/**
  * Зумfollow'ит курсор: точка фото под мышью остаётся под мышью, поэтому
  * показывается именно та часть фото, где находится курсор - в процентах
  * его позиции внутри блока фото.
@@ -210,24 +263,6 @@ function onItemMouseLeave(e: MouseEvent) {
  * сильнее origin смещается к нему, и у самого края прилипает к 0% или 100%
  * раньше курсора - углы фото не требуют парковать мышь ровно в углу.
  */
-const EDGE_GAIN = 0.6;
-
-/**
- * Отступ пикселей по каждой стороне блока фото: наведение на самый край
- * неудобно, поэтому внешнее кольцо origin не двигает - зум там и так у края.
- */
-const EDGE_INSET = 6;
-
-/**
- * t в [0, 1] - позиция курсора; возвращает усиленную позицию origin в [0, 1].
- * Кривая монотонна: 0.5 остаётся центром, у краёв наклон растёт.
- */
-function edgeWeight(t: number): number {
-  const d = t - 0.5;
-  const gain = 1 + EDGE_GAIN * Math.abs(d) * 2;
-  return Math.min(Math.max(0.5 + d * gain, 0), 1);
-}
-
 function onItemMouseMove(e: MouseEvent) {
   const item = e.currentTarget as HTMLElement;
   const img = item.querySelector<HTMLImageElement>('.v-photo-stickers-gallery__img');
@@ -238,11 +273,10 @@ function onItemMouseMove(e: MouseEvent) {
 
   // rect берём у обёртки: сама картинка в зуме трансформирована и её rect увеличен
   const rect = wrap.getBoundingClientRect();
-  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
   const innerWidth = Math.max(rect.width - EDGE_INSET * 2, 1);
   const innerHeight = Math.max(rect.height - EDGE_INSET * 2, 1);
-  const x = edgeWeight(clamp((e.clientX - rect.left - EDGE_INSET) / innerWidth)) * 100;
-  const y = edgeWeight(clamp((e.clientY - rect.top - EDGE_INSET) / innerHeight)) * 100;
+  const x = edgeWeight(clamp((e.clientX - rect.left - EDGE_INSET) / innerWidth, 0, 1)) * 100;
+  const y = edgeWeight(clamp((e.clientY - rect.top - EDGE_INSET) / innerHeight, 0, 1)) * 100;
   img.style.transformOrigin = `${x}% ${y}%`;
 }
 </script>
@@ -389,14 +423,14 @@ function onItemMouseMove(e: MouseEvent) {
     height: 100%;
 
     &:hover {
-      transform: scale(1.04);
+      transform: scale(var(--v-gallery-hover-scale, 1.04));
       // тултип должен выйти за пределы карточки: без клиппинга и поверх соседних карточек
       overflow: visible;
       z-index: 5;
     }
   }
 
-  &__imgWrap {
+  &__img-wrap {
     flex: 1;
     min-height: 0;
     // зум увеличенной картинки обрезается здесь, а не на карточке:
@@ -417,7 +451,6 @@ function onItemMouseMove(e: MouseEvent) {
   &__item:hover &__img {
     transform: scale(2);
   }
-
   &__label {
     padding: 6px 8px;
     color: rgba(255, 255, 255, 0.85);
