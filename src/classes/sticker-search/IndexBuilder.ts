@@ -4,6 +4,7 @@ import { SemanticMap } from './SemanticMap';
 import { PrefixIndex } from './PrefixIndex';
 import { stemWord } from './Stemmer';
 import { normalizeLetters, normalizeText } from './TextNormalizer';
+import { extractEmojiChars } from './EmojiChars';
 
 /**
  * Регулярное выражение для поиска эмодзи
@@ -129,8 +130,8 @@ function extractEmojis(text: string): string[] {
   for (const block of blocks) {
     result.push(block);
 
-    const individual = block.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu);
-    if (individual && individual.length > 1) {
+    const individual = extractEmojiChars(block);
+    if (individual.length > 1) {
       result.push(...individual);
     }
   }

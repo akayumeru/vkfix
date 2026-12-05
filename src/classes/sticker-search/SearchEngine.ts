@@ -8,6 +8,7 @@ import { FuzzyMatcher } from './FuzzyMatcher';
 import { stemWord } from './Stemmer';
 import { switchKeyboardLayout } from '../../common/helpers/switchKeyboardLayout';
 import { Logger } from '../Logger';
+import { extractEmojiChars } from './EmojiChars';
 
 /**
  * Регулярное выражение для поиска эмодзи
@@ -577,19 +578,4 @@ export class SearchEngine {
       })
       .slice(0, limit);
   }
-}
-
-/**
- * Разбивает эмодзи-запрос на отдельные символы
- */
-function extractEmojiChars(emojiQuery: string): string[] {
-  const blocks = emojiQuery.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]+/gu) ?? [];
-  const result: string[] = [];
-
-  for (const block of blocks) {
-    const individual = block.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu);
-    result.push(...(individual ?? [block]));
-  }
-
-  return result;
 }
