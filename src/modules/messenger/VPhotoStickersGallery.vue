@@ -35,6 +35,8 @@
             class="v-photo-stickers-gallery__item"
             :href="getPhotoStickerHref(sticker)"
             @click.prevent.stop="onSend(sticker)"
+            @mouseenter="onItemMouseEnter"
+            @mouseleave="onItemMouseLeave"
           >
             <img
               class="v-photo-stickers-gallery__img"
@@ -138,6 +140,62 @@ function showMore() {
 function onSend(sticker: PhotoSticker) {
   emit("sendSticker", sticker);
   emit("close");
+}
+
+/**
+ * При наведении текст уходит из карточки в тултип: фото перестаёт жаться
+ * длинной подписью и занимает всю карточку, а сам текст всплывает сбоку -
+ * в сторону, где в модалке больше свободного места.
+ */
+function onItemMouseEnter(e: MouseEvent) {
+  const item = e.currentTarget as HTMLElement;
+  const label = item.querySelector<HTMLElement>('.v-photo-stickers-gallery__label');
+  if (!label) {
+    return;
+  }
+
+  label.classList.add('v-photo-stickers-gallery__label--tooltip');
+
+  const itemRect = item.getBoundingClientRect();
+  const modalRect = gridEl.value?.closest('.v-photo-stickers-gallery')?.getBoundingClientRect() ?? document.body.getBoundingClientRect();
+  const spaceRight = modalRect.right - itemRect.right;
+  const spaceLeft = itemRect.left - modalRect.left;
+
+  label.style.left = '';
+  label.style.right = '';
+
+  if (spaceRight >= spaceLeft) {
+    label.style.left = 'calc(100% + 6px)';
+  } else {
+    label.style.right = 'calc(100% + 6px)';
+  }
+
+  // по вертикали центрируем относительно карточки, но не выпускаем за видимую
+  // область сетки: сетка со своим скроллом обрезала бы тултип у крайних рядов
+  const gridRect = gridEl.value?.getBoundingClientRect();
+  const labelHeight = label.offsetHeight;
+  let top = (itemRect.height - labelHeight) / 2;
+
+  if (gridRect) {
+    const margin = 4;
+    const minTop = gridRect.top + margin - itemRect.top;
+    const maxTop = gridRect.bottom - margin - labelHeight - itemRect.top;
+    top = Math.min(Math.max(top, minTop), Math.max(maxTop, minTop));
+  }
+
+  label.style.top = `${top}px`;
+}
+
+function onItemMouseLeave(e: MouseEvent) {
+  const label = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.v-photo-stickers-gallery__label');
+  if (!label) {
+    return;
+  }
+
+  label.classList.remove('v-photo-stickers-gallery__label--tooltip');
+  label.style.left = '';
+  label.style.right = '';
+  label.style.top = '';
 }
 </script>
 <style lang="scss">
@@ -272,6 +330,7 @@ function onSend(sticker: PhotoSticker) {
   }
 
   &__item {
+    position: relative;
     border-radius: 8px;
     overflow: hidden;
     cursor: pointer;
@@ -283,6 +342,9 @@ function onSend(sticker: PhotoSticker) {
 
     &:hover {
       transform: scale(1.04);
+      // тултип должен выйти за пределы карточки: без клиппинга и поверх соседних карточек
+      overflow: visible;
+      z-index: 5;
     }
   }
 
@@ -301,6 +363,21 @@ function onSend(sticker: PhotoSticker) {
     line-height: 1.35;
     word-break: break-word;
     text-align: left;
+
+    // при наведении текст покидает карточку и всплывает сбоку от фото
+    &--tooltip {
+      position: absolute;
+      z-index: 10;
+      width: max-content;
+      max-width: 240px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.92);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      color: #fff;
+      // тултип висит поверх соседних карточек и не должен перехватывать наведение
+      pointer-events: none;
+    }
   }
 
   &__empty {
