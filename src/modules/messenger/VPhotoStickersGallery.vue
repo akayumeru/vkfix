@@ -205,7 +205,29 @@ function onItemMouseLeave(e: MouseEvent) {
  * Зумfollow'ит курсор: точка фото под мышью остаётся под мышью, поэтому
  * показывается именно та часть фото, где находится курсор - в процентах
  * его позиции внутри блока фото.
+ *
+ * У краёв чувствительность усилена: чем ближе курсор к краю карточки, тем
+ * сильнее origin смещается к нему, и у самого края прилипает к 0% или 100%
+ * раньше курсора - углы фото не требуют парковать мышь ровно в углу.
  */
+const EDGE_GAIN = 0.6;
+
+/**
+ * Отступ пикселей по каждой стороне блока фото: наведение на самый край
+ * неудобно, поэтому внешнее кольцо origin не двигает - зум там и так у края.
+ */
+const EDGE_INSET = 6;
+
+/**
+ * t в [0, 1] - позиция курсора; возвращает усиленную позицию origin в [0, 1].
+ * Кривая монотонна: 0.5 остаётся центром, у краёв наклон растёт.
+ */
+function edgeWeight(t: number): number {
+  const d = t - 0.5;
+  const gain = 1 + EDGE_GAIN * Math.abs(d) * 2;
+  return Math.min(Math.max(0.5 + d * gain, 0), 1);
+}
+
 function onItemMouseMove(e: MouseEvent) {
   const item = e.currentTarget as HTMLElement;
   const img = item.querySelector<HTMLImageElement>('.v-photo-stickers-gallery__img');
@@ -216,8 +238,11 @@ function onItemMouseMove(e: MouseEvent) {
 
   // rect берём у обёртки: сама картинка в зуме трансформирована и её rect увеличен
   const rect = wrap.getBoundingClientRect();
-  const x = Math.min(Math.max(((e.clientX - rect.left) / rect.width) * 100, 0), 100);
-  const y = Math.min(Math.max(((e.clientY - rect.top) / rect.height) * 100, 0), 100);
+  const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+  const innerWidth = Math.max(rect.width - EDGE_INSET * 2, 1);
+  const innerHeight = Math.max(rect.height - EDGE_INSET * 2, 1);
+  const x = edgeWeight(clamp((e.clientX - rect.left - EDGE_INSET) / innerWidth)) * 100;
+  const y = edgeWeight(clamp((e.clientY - rect.top - EDGE_INSET) / innerHeight)) * 100;
   img.style.transformOrigin = `${x}% ${y}%`;
 }
 </script>

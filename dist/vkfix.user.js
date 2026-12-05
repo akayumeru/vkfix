@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-VPOqCMYW.js"(exports$1, module) {
+    "index-muIoX5C1.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -10845,6 +10845,8 @@ sortAndLimitResults(results, limit) {
       };
       const PAGE_SIZE = 60;
       const EMOJI_PANEL_LIMIT = 30;
+      const EDGE_GAIN = 0.6;
+      const EDGE_INSET = 6;
       const _sfc_main$3 = defineComponent({
         __name: "VPhotoStickersGallery",
         props: {
@@ -10935,6 +10937,11 @@ sortAndLimitResults(results, limit) {
             label.style.right = "";
             label.style.top = "";
           }
+          function edgeWeight(t) {
+            const d = t - 0.5;
+            const gain = 1 + EDGE_GAIN * Math.abs(d) * 2;
+            return Math.min(Math.max(0.5 + d * gain, 0), 1);
+          }
           function onItemMouseMove(e) {
             const item = e.currentTarget;
             const img = item.querySelector(".v-photo-stickers-gallery__img");
@@ -10943,8 +10950,11 @@ sortAndLimitResults(results, limit) {
               return;
             }
             const rect = wrap.getBoundingClientRect();
-            const x = Math.min(Math.max((e.clientX - rect.left) / rect.width * 100, 0), 100);
-            const y = Math.min(Math.max((e.clientY - rect.top) / rect.height * 100, 0), 100);
+            const clamp = (v) => Math.min(Math.max(v, 0), 1);
+            const innerWidth = Math.max(rect.width - EDGE_INSET * 2, 1);
+            const innerHeight = Math.max(rect.height - EDGE_INSET * 2, 1);
+            const x = edgeWeight(clamp((e.clientX - rect.left - EDGE_INSET) / innerWidth)) * 100;
+            const y = edgeWeight(clamp((e.clientY - rect.top - EDGE_INSET) / innerHeight)) * 100;
             img.style.transformOrigin = `${x}% ${y}%`;
           }
           return (_ctx, _cache) => {
