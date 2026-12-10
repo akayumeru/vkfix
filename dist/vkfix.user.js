@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.6
+// @version      2.7
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
