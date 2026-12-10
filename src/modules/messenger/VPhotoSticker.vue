@@ -1,12 +1,12 @@
 <template>
     <a class="v-photo-sticker" tabindex="-1" :href="getPhotoStickerHref(sticker)">
-    <div :key="sticker.photo.id" class="v-photo-sticker-text">
+    <div :key="sticker.photo.id" class="v-photo-sticker__text">
       {{ sticker.suggestions[0] }}
     </div>
     <img
         ref="imgEl"
-        class="v-photo-sticker-img"
-        :class="{'v-photo-sticker-img--placeholder': !isLoaded}"
+        class="v-photo-sticker__img"
+        :class="{'v-photo-sticker__img--placeholder': !isLoaded}"
         tabindex="0"
         :src="imgSrc"
         :alt="isLoaded ? sticker.photo.text : ''"
@@ -121,7 +121,7 @@ function onError() {
   justify-content: flex-end;
   transition: all 0.2s ease;
 
-  .v-photo-sticker-text {
+  .v-photo-sticker__text {
     color: #fff;
     // непрозрачный фон: сквозь полупрозрачный просвечивала переписка
     background-color: #000;
@@ -142,7 +142,7 @@ function onError() {
     outline-offset: -1px;
   }
 
-  .v-photo-sticker-img {
+  .v-photo-sticker__img {
     position: relative;
     height: 99px;
     outline: 1px solid rgba(255, 255, 255, 0.67);

@@ -17,6 +17,14 @@ const DEFAULT_VALUES: Record<string, boolean | string> = {
   clipsAutoUnmute: false,
 }
 
+/**
+ * Дефолт настройки - единственный источник правды для Config.get, кнопки
+ * «Сбросить» в попапе и плейсхолдеров полей.
+ */
+export function getDefaultValue(key: string, type: 'checkbox' | 'text' = 'checkbox'): boolean | string {
+  return DEFAULT_VALUES[key] ?? (type === 'checkbox' ? false : '')
+}
+
 export class GlobalConfig {
   private static cache: Record<string, any> | null = null
 
@@ -51,7 +59,7 @@ export class GlobalConfig {
         return config[key]
       }
       
-      return DEFAULT_VALUES[key] ?? false
+      return getDefaultValue(key)
     },
 
     set(key: string, value: boolean | string): void {
@@ -63,9 +71,7 @@ export class GlobalConfig {
     save(): void {
       GlobalConfig.saveConfig()
       
-      // @ts-ignore
       if (typeof unsafeWindow !== 'undefined') {
-        // @ts-ignore
         unsafeWindow.location.reload()
       } else {
         window.location.reload()

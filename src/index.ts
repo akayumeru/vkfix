@@ -14,11 +14,9 @@
 // @grant unsafeWindow
 // ==/UserScript==
 
-import styles from './modules/styles';
-import {mutationHandler} from './modules/mutations/mutationHandler';
+import {injectStyles} from './modules/styles';
 import {GlobalConfig} from './GlobalConfig';
 import {LocationState} from './classes/LocationState';
-import {pageScanner} from './modules/pageScanner';
 import {pvAddons} from './modules/pvAddons';
 import {Logger} from "./classes/Logger";
 
@@ -29,7 +27,8 @@ import {initSwitchTextLayout} from './modules/switchTextLayout';
 import {initGroupInfoTeleport} from './modules/groupInfoTeleport';
 import {initPhotoRowLinks} from './modules/photoRowLinks';
 import {initClipsAutoUnmute} from './modules/clipsAutoUnmute';
-import {createApp, h} from 'vue';
+import {initFixImagesZooming} from './modules/fixImagesZooming';
+import {createApp} from 'vue';
 import VConfigPopup from './modules/config/VConfigPopup.vue';
 import VConfigButton from './modules/config/VConfigButton.vue';
 
@@ -67,9 +66,8 @@ import VConfigButton from './modules/config/VConfigButton.vue';
         }
 
         const initModules = () => {
-            styles(); // Инъекция стилей
-            pageScanner(); // Инициализируем сканер страницы
-            mutationHandler(); // Регистрируем модуль слежения за мутациями
+            injectStyles(); // Инъекция стилей
+            initFixImagesZooming(); // Масштаб картинок под devicePixelRatio
             pvAddons(); // Инициализируем дополнения к просмотрщику фото
 
             appActions(); // Инициализируем дополнения к приложениям

@@ -104,8 +104,7 @@ export class FuzzyMatcher {
    */
   getMaxDistance(wordLength: number): number {
     if (wordLength <= 2) return 0; // Очень короткие слова - без опечаток
-    if (wordLength <= 4) return 1; // Короткие слова (3-4 буквы) - 1 опечатка
-    if (wordLength <= 7) return 1; // Средние слова (5-7 букв) - 1 опечатка
+    if (wordLength <= 7) return 1; // Короткие и средние слова (3-7 букв) - 1 опечатка
     if (wordLength <= 10) return 2; // Длинные слова (8-10 букв) - 2 опечатки
     return 3; // Очень длинные слова (11+ букв) - 3 опечатки
   }

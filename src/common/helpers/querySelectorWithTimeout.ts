@@ -1,7 +1,10 @@
 interface GetElementBySelectorWithTimeoutOptions<TAll extends boolean> {
   /** @description Аналогично первому параметру для функции: document.querySelector.*/
   selectors: string;
-  /** @description Если за указанное время элемент не будет найден - вернётся null. */
+  /**
+   * @description Если за указанное время элемент не будет найден - вернётся null.
+   * 0 означает ожидание без ограничения по времени (до появления элемента или abort).
+   */
   timeout?: number;
   /** @description элемент, мутации которого будут отслеживаться. По умолчанию - documentElement. */
   element?: HTMLElement;
@@ -15,37 +18,28 @@ interface GetElementBySelectorWithTimeoutOptions<TAll extends boolean> {
 export function querySelectorWithTimeout<
   T extends Element = HTMLElement,
   TAll extends boolean = false,
->({
-  selectors,
-  timeout = 2000,
-  element = document.documentElement,
-  all = false as TAll,
-  signal,
-}: GetElementBySelectorWithTimeoutOptions<TAll>): Promise<
-  (typeof all extends true ? NodeListOf<T> : T) | undefined
-> {
-  const getResult = (): any => {
+>(
+  options: GetElementBySelectorWithTimeoutOptions<TAll>,
+): Promise<(typeof options.all extends true ? NodeListOf<T> : T) | undefined> {
+  const {selectors, timeout = 2000, all = false as TAll, signal} = options;
+  const element = options.element ?? document.documentElement;
+
+  // условный тип по all нельзя вывести из значения внутри тела, поэтому внутри - честный union, наружу - сужение
+  type Result = (typeof options.all extends true ? NodeListOf<T> : T) | undefined;
+
+  const getResult = (): T | NodeListOf<T> | undefined => {
     if (all) {
       const result = element.querySelectorAll<T>(selectors);
-      if (result.length > 0) {
-        return result;
-      }
-
-      return undefined;
+      return result.length > 0 ? result : undefined;
     }
 
-    const result = element.querySelector(selectors);
-    if (result) {
-      return result;
-    }
-
-    return undefined;
+    return element.querySelector<T>(selectors) ?? undefined;
   };
 
-  return new Promise((resolve, reject) => {
+  return new Promise<Result>((resolve, reject) => {
     const result = getResult();
     if (result) {
-      resolve(result);
+      resolve(result as Result);
       return;
     }
 
@@ -59,14 +53,22 @@ export function querySelectorWithTimeout<
       const result = getResult();
       if (result) {
         observer.disconnect();
-        resolve(result);
+        resolve(result as Result);
       }
     });
 
-    observer.observe(document.documentElement, {
+    // наблюдаем за переданным элементом, как обещает опция element (по умолчанию documentElement)
+    observer.observe(element, {
       childList: true,
       subtree: true,
     });
+
+    // abort должен гасить ожидание и без мутаций в DOM - сейчас он проверяется только в колбэках
+    signal?.addEventListener('abort', () => {
+      observer.disconnect();
+      reject(signal.reason);
+    }, {once: true});
+
     if (timeout !== 0) {
       setTimeout(() => {
         if (signal?.aborted) {
@@ -76,7 +78,7 @@ export function querySelectorWithTimeout<
         }
 
         observer.disconnect();
-        resolve(getResult());
+        resolve(getResult() as Result);
       }, timeout);
     }
   });

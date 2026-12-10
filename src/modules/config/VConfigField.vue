@@ -42,7 +42,7 @@
           :value="String(localValue)"
           type="text"
           class="v-config-field__input"
-          :placeholder="String(field.default || '')"
+          :placeholder="String(getDefaultValue(field.key, field.type) || '')"
           @update:value="updateValue"
         />
       </div>
@@ -55,6 +55,7 @@ import { ref, watch } from 'vue'
 import { NSwitch, NInput, NIcon, NText } from 'naive-ui'
 import { Icon16Done } from 'vue-vkontakte-icons'
 import type { ConfigFieldInfo } from './configData'
+import { getDefaultValue } from '../../GlobalConfig'
 
 interface Props {
   field: ConfigFieldInfo

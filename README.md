@@ -171,7 +171,6 @@ src/
 │   ├── LocationState.ts           # Отслеживание состояния URL
 │   ├── Logger.ts                  # Логирование
 │   ├── PhotoCache.ts              # Кэширование фото в IndexedDB
-│   ├── PriorityArray.ts           # Приоритетный массив
 │   ├── SemanticSearch.test.ts     # Тесты семантического поиска
 │   └── VKLocation.ts              # Утилиты для работы с URL VK
 │
@@ -184,11 +183,8 @@ src/
 │   │   ├── saveTemplateAsFile.ts
 │   │   ├── sleep.ts
 │   │   ├── switchKeyboardLayout.ts
-│   │   └── uiHelpers.ts
+│   │   └── layoutLetters.ts        # Общая таблица соответствия раскладок
 │   └── consts.ts          # Константы
-│
-├── data/                  # Данные
-│   └── semantic-map.json  # Карта синонимов для семантического поиска
 │
 ├── libs/                  # Сторонние библиотеки
 │   └── GM_config.js       # Обёртка для GM_config
@@ -206,19 +202,16 @@ src/
 │   │   └── types.ts             # TypeScript-типы
 │   │
 │   ├── mutations/         # Модуль отслеживания мутаций DOM
-│   │   ├── mutationHandler.ts
 │   │   └── locationMutations.ts
 │   │
 │   ├── appActions.ts      # Дополнения к приложениям (бэкап сообществ)
 │   ├── fixImagesZooming.ts   # Исправление зумирования изображений
 │   ├── groupInfoTeleport.ts  # Телепортация информации о группе
-│   ├── pageScanner.ts     # Сканер страницы
 │   ├── pvAddons.ts        # Дополнения к просмотрщику фото
 │   └── styles.ts          # Инъекция CSS-стилей
 │
 ├── GlobalConfig.ts        # Глобальная конфигурация (хранение в GM)
-├── index.ts               # Точка входа userscript
-└── styles.css             # Глобальные стили
+└── index.ts               # Точка входа userscript
 ```
 
 ### Ключевые архитектурные решения

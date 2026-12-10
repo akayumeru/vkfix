@@ -1,4 +1,5 @@
 import { ValidationRules } from './config';
+import { isEmojiOnly } from './EmojiChars';
 
 /**
  * Результат валидации запроса
@@ -6,18 +7,6 @@ import { ValidationRules } from './config';
 export interface ValidationResult {
   isValid: boolean;
   reason?: string;
-}
-
-/**
- * Регулярное выражение для поиска эмодзи
- */
-const EMOJI_REGEX = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u;
-
-/**
- * Проверяет, состоит ли строка только из эмодзи
- */
-function isEmojiOnly(str: string): boolean {
-  return EMOJI_REGEX.test(str);
 }
 
 /**

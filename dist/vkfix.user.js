@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker-text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--32e6b184);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker-img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker-img--placeholder{width:var(--4f61a542)}.v-photo-sticker .v-photo-sticker-img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-14a5abac]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-14a5abac]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-14a5abac]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-14a5abac]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-14a5abac]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-14a5abac]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-14a5abac]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-14a5abac]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-14a5abac]{flex-shrink:0}.v-config-field__input[data-v-14a5abac] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-14a5abac]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-14a5abac]{width:100%}.v-config-field--checkbox[data-v-14a5abac]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-0be9920d]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-0be9920d]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-0be9920d]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-0be9920d]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-0be9920d]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-0be9920d]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-0be9920d]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-0be9920d]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-0be9920d]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-30003b1f]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-30003b1f]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-30003b1f]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-30003b1f]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-30003b1f]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-30003b1f]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-30003b1f]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-30003b1f]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-30003b1f]{flex-shrink:0}.v-config-field__input[data-v-30003b1f] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-30003b1f]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-30003b1f]{width:100%}.v-config-field--checkbox[data-v-30003b1f]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-BV_6zwD1.js"(exports$1, module) {
+    "index-CvJmwzz1.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -45,6 +45,9 @@
         groupInfoTeleport: false,
         clipsAutoUnmute: false
       };
+      function getDefaultValue(key, type = "checkbox") {
+        return DEFAULT_VALUES[key] ?? (type === "checkbox" ? false : "");
+      }
       class GlobalConfig {
         static cache = null;
         static loadConfig() {
@@ -71,7 +74,7 @@
             if (key in config) {
               return config[key];
             }
-            return DEFAULT_VALUES[key] ?? false;
+            return getDefaultValue(key);
           },
           set(key, value) {
             const config = GlobalConfig.loadConfig();
@@ -6842,8 +6845,8 @@ anchor ? anchor.previousSibling : parent.lastChild
         el.addEventListener(endEvent, onEnd);
       }
       function getTransitionInfo(el, expectedType) {
-        const styles2 = window.getComputedStyle(el);
-        const getStyleProperties = (key) => (styles2[key] || "").split(", ");
+        const styles = window.getComputedStyle(el);
+        const getStyleProperties = (key) => (styles[key] || "").split(", ");
         const transitionDelays = getStyleProperties(`${TRANSITION}Delay`);
         const transitionDurations = getStyleProperties(`${TRANSITION}Duration`);
         const transitionTimeout = getTimeout(transitionDelays, transitionDurations);
@@ -8444,17 +8447,22 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         );
         return proxy;
       }
-      const { pixelRatio: pixelRatio$1 } = useDevicePixelRatio();
-      watch(
-        pixelRatio$1,
-        (pixelRatio2) => {
-          document.documentElement.style.setProperty(
-            "--device-pixel-ratio",
-            `${pixelRatio2}`
-          );
-        },
-        { immediate: true }
-      );
+      function initFixImagesZooming() {
+        if (!GlobalConfig.Config.get("fixImagesZooming")) {
+          return;
+        }
+        const { pixelRatio: pixelRatio2 } = useDevicePixelRatio();
+        watch(
+          pixelRatio2,
+          (pixelRatio22) => {
+            document.documentElement.style.setProperty(
+              "--device-pixel-ratio",
+              `${pixelRatio22}`
+            );
+          },
+          { immediate: true }
+        );
+      }
       const fixImagesZoomingCss = `
 #pv_photo {
    display: flex !important;
@@ -8485,7 +8493,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
   zoom: calc(1 / var(--device-pixel-ratio));
 }
 `;
-      function styles() {
+      function injectStyles() {
         let style2 = "";
         style2 = `
     .im-mess 
@@ -8507,13 +8515,6 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         }
         GM_addStyle(style2);
       }
-      function mutationHandler() {
-        let observer2 = new MutationObserver(function(mutations) {
-          mutations.forEach(function(mutation) {
-          });
-        });
-        observer2.observe(document.body, { childList: true, subtree: true });
-      }
       class VKLocation {
         static getQueryParams() {
           return new URLSearchParams(window.location.search);
@@ -8521,10 +8522,6 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         static getPeerId() {
           const match2 = window.location.pathname.match(/\/im\/convo\/(-?\d+)/);
           return match2 ? parseInt(match2[1], 10) : void 0;
-        }
-        static isConversation() {
-          const peerId = this.getPeerId();
-          return peerId >= 2e9;
         }
       }
       const isDev = false;
@@ -8551,26 +8548,15 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           }
         }
       }
-      function querySelectorWithTimeout({
-        selectors,
-        timeout = 2e3,
-        element = document.documentElement,
-        all = false,
-        signal
-      }) {
+      function querySelectorWithTimeout(options) {
+        const { selectors, timeout = 2e3, all = false, signal } = options;
+        const element = options.element ?? document.documentElement;
         const getResult = () => {
           if (all) {
-            const result2 = element.querySelectorAll(selectors);
-            if (result2.length > 0) {
-              return result2;
-            }
-            return void 0;
+            const result = element.querySelectorAll(selectors);
+            return result.length > 0 ? result : void 0;
           }
-          const result = element.querySelector(selectors);
-          if (result) {
-            return result;
-          }
-          return void 0;
+          return element.querySelector(selectors) ?? void 0;
         };
         return new Promise((resolve, reject) => {
           const result = getResult();
@@ -8590,10 +8576,14 @@ toValue(firstParamTargets.value ? args[3] : args[2])
               resolve(result2);
             }
           });
-          observer2.observe(document.documentElement, {
+          observer2.observe(element, {
             childList: true,
             subtree: true
           });
+          signal?.addEventListener("abort", () => {
+            observer2.disconnect();
+            reject(signal.reason);
+          }, { once: true });
           if (timeout !== 0) {
             setTimeout(() => {
               if (signal?.aborted) {
@@ -8804,6 +8794,10 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           return false;
         }
         if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
+          return false;
+        }
+        if (listService.isLoading) {
+          Logger.info("newPhotoViewer: список фото так и не загрузился, альбом не подключаем");
           return false;
         }
         if (!isSinglePhotoPost(listService)) {
@@ -9175,6 +9169,9 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           return;
         }
         const win = document.defaultView;
+        if (!win) {
+          return;
+        }
         pvImageWrap.dataset.photoSwitchWheel = "true";
         pvImageWrap.addEventListener("wheel", (e) => {
           const isNext = e.deltaY > 0;
@@ -9272,13 +9269,19 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       }
       class APIInteractor {
         static async callApiRaw(endpoint, data) {
-          Logger.log("Call API Raw", data, endpoint);
+          Logger.log("Call API Raw", endpoint);
           const response = await fetch(endpoint, {
             method: "POST",
             body: data,
             credentials: "same-origin"
           });
-          const result = await response.json();
+          let result;
+          try {
+            result = await response.json();
+          } catch (error) {
+            Logger.error("APIInteractor: ответ API не JSON", response.status, error);
+            return { error: { error_code: -1, error_msg: `invalid API response (HTTP ${response.status})` } };
+          }
           Logger.log("Call API Raw result", result);
           if (result.error?.error_code === 6) {
             await sleep(3e3);
@@ -9287,12 +9290,16 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           return result;
         }
         static async callApi(cParams) {
-          if (MECommonContext !== void 0) {
+          if (typeof MECommonContext !== "undefined") {
             return { response: await (await MECommonContext).browserEnv.api.request(cParams.method, cParams.data).response };
           }
           const pageWindow = unsafeWindow;
           const endpoint = `https://api.vk.com/method/${cParams.method}?v=5.251&client_id=6287487`;
-          const token = JSON.parse(pageWindow.localStorage.getItem("6287487:web_token:login:auth")).access_token;
+          const token = getWebToken(pageWindow);
+          if (!token) {
+            Logger.error("APIInteractor: не найден токен VK в localStorage");
+            return { error: { error_code: 5, error_msg: "user authorization failed: no access_token" } };
+          }
           const form = new FormData();
           form.set("access_token", token);
           if (cParams.data) {
@@ -9305,12 +9312,26 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           return await APIInteractor.callApiRaw(endpoint, form);
         }
       }
+      function getWebToken(pageWindow) {
+        try {
+          const auth = pageWindow.localStorage.getItem("6287487:web_token:login:auth");
+          if (!auth) {
+            return void 0;
+          }
+          const parsed = JSON.parse(auth);
+          return typeof parsed?.access_token === "string" ? parsed.access_token : void 0;
+        } catch (error) {
+          Logger.error("APIInteractor: не удалось разобрать токен", error);
+          return void 0;
+        }
+      }
       function saveTemplateAsFile(filename, dataObjToWrite) {
         const window2 = unsafeWindow;
         const blob = new Blob([JSON.stringify(dataObjToWrite)], { type: "text/json" });
         const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
         link.download = filename;
-        link.href = URL.createObjectURL(blob);
+        link.href = url;
         link.dataset.downloadurl = ["text/json", link.download, link.href].join(":");
         const evt = new MouseEvent("click", {
           view: window2,
@@ -9319,6 +9340,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         });
         link.dispatchEvent(evt);
         link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       }
       const exportCommunityKeeperBtn = "exportCommunityKeeperBtn";
       async function appActions() {
@@ -9343,7 +9365,8 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         btn.style.setProperty("margin-right", "10px");
         btn.addEventListener("click", async () => {
           const ids = [];
-          while (true) {
+          let total = Infinity;
+          while (ids.length < total) {
             const list = await APIInteractor.callApi({
               "method": "groups.get",
               data: {
@@ -9351,10 +9374,16 @@ toValue(firstParamTargets.value ? args[3] : args[2])
                 offset: `${ids.length}`
               }
             });
-            if (list.response.items.length === 0) {
+            if (!list.response) {
+              Logger.error("appActions: groups.get вернул ошибку", list);
+              return;
+            }
+            const items = list.response.items;
+            if (items.length === 0) {
               break;
             }
-            ids.push(...list.response.items);
+            total = list.response.count ?? Infinity;
+            ids.push(...items);
           }
           const name = unsafeWindow.prompt("Введите название папки", "Сообщества");
           const groupIdsDictByFolderName = {
@@ -9379,7 +9408,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           jsonArray = jsonArray.replace(/^\["/, '["').replace(/"\]$/, '"]');
           try {
             const parsed = JSON.parse(jsonArray);
-            return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+            return toStringArray(parsed);
           } catch {
             let corrected = text;
             corrected = corrected.replace(/\\\\"/g, '\\"');
@@ -9388,7 +9417,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             correctedJsonArray = correctedJsonArray.replace(/^\["/, '["').replace(/"\]$/, '"]');
             try {
               const parsedCorrected = JSON.parse(correctedJsonArray);
-              return Array.isArray(parsedCorrected) && parsedCorrected.length > 0 ? parsedCorrected : null;
+              return toStringArray(parsedCorrected);
             } catch {
               const parts = text.split(/",\s*"/);
               const result = parts.map((part) => {
@@ -9402,7 +9431,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
                 cleaned = cleaned.replace(/\\"/g, '"');
                 return cleaned;
               });
-              return result.length > 0 ? result : null;
+              return toStringArray(result);
             }
           }
         } catch (error) {
@@ -9423,6 +9452,13 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             return void 0;
           }
         }
+      }
+      function toStringArray(value) {
+        if (!Array.isArray(value)) {
+          return void 0;
+        }
+        const strings = value.filter((item) => typeof item === "string");
+        return strings.length > 0 ? strings : void 0;
       }
       function getPhotoKey(ownerId, photoId) {
         return `${ownerId}_${photoId}`;
@@ -9451,8 +9487,8 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         emits: ["sendSticker", "loadFailed"],
         setup(__props, { emit: __emit }) {
           useCssVars((_ctx) => ({
-            "32e6b184": textWidth.value,
-            "4f61a542": PLACEHOLDER_WIDTH
+            "6bf3f5cd": textWidth.value,
+            "9a7b0624": PLACEHOLDER_WIDTH
           }));
           const props = __props;
           const emit2 = __emit;
@@ -9514,12 +9550,12 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             }, [
               (openBlock(), createElementBlock("div", {
                 key: _ctx.sticker.photo.id,
-                class: "v-photo-sticker-text"
+                class: "v-photo-sticker__text"
               }, toDisplayString(_ctx.sticker.suggestions[0]), 1)),
               createBaseVNode("img", {
                 ref_key: "imgEl",
                 ref: imgEl,
-                class: normalizeClass(["v-photo-sticker-img", { "v-photo-sticker-img--placeholder": !isLoaded.value }]),
+                class: normalizeClass(["v-photo-sticker__img", { "v-photo-sticker__img--placeholder": !isLoaded.value }]),
                 tabindex: "0",
                 src: imgSrc.value,
                 alt: isLoaded.value ? _ctx.sticker.photo.text : "",
@@ -9536,8 +9572,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       });
       const _hoisted_1$4 = {
         key: 0,
-        class: "v-photo-stickers-popup",
-        ref: "popupEl"
+        class: "v-photo-stickers-popup"
       };
       const _hoisted_2$2 = ["title"];
       const _sfc_main$4 = defineComponent({
@@ -9573,7 +9608,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
                         onLoadFailed: ($event) => emit2("loadFailed", sticker)
                       }, null, 8, ["sticker", "onSendSticker", "onLoadFailed"]);
                     }), 128))
-                  ], 512)) : createCommentVNode("", true)
+                  ])) : createCommentVNode("", true)
                 ]),
                 _: 1
               }),
@@ -9668,22 +9703,9 @@ getMap() {
           }
           return this.semanticMap;
         }
-async loadFromJSON(jsonData) {
-          this.semanticMap = this.buildSemanticMapFromJSON(jsonData);
-        }
 getSynonyms(word) {
           const map2 = this.getMap();
           return map2.get(word.toLowerCase()) || new Set();
-        }
-buildSemanticMapFromJSON(jsonData) {
-          const semanticMap = new Map();
-          for (const group of jsonData.groups) {
-            const set = new Set(group.synonyms.map((s) => s.toLowerCase()));
-            for (const synonym of group.synonyms) {
-              semanticMap.set(synonym.toLowerCase(), set);
-            }
-          }
-          return semanticMap;
         }
 buildSemanticMap() {
           const semanticPairs = [
@@ -10055,44 +10077,18 @@ extractWords(text) {
             return result;
           });
         }
-extractSearchKeywords(message) {
-          const trimmedMessage = message.trim();
-          const emojiOnlyQuery = trimmedMessage.replace(/[\s\u200D]/g, "");
-          if (emojiOnlyQuery.length > 0 && /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u.test(emojiOnlyQuery)) {
-            return trimmedMessage;
-          }
-          const cleaned = message.replace(/[^\w\s\u0400-\u04FF\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, " ").replace(/\s+/g, " ").trim();
-          if (!cleaned) {
-            return message.trim();
-          }
-          const words = cleaned.split(" ").filter((word) => word.length > 0);
-          const meaningfulWords = words.filter((word) => !this.isStopWord(word));
-          return meaningfulWords.length === 0 ? cleaned : meaningfulWords.join(" ");
-        }
 isStopWord(word) {
           return STOP_WORDS.has(word.toLowerCase());
-        }
-getWords(str) {
-          const tokens = str.toLowerCase().split(/[\s]+/).filter((x) => x.length > 0);
-          const result = [];
-          for (const token of tokens) {
-            const letterMatches = token.match(/[а-яёa-z0-9]+/g);
-            if (letterMatches) {
-              result.push(...letterMatches);
-            }
-            const emojiMatches = token.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]+/gu);
-            if (emojiMatches) {
-              result.push(...emojiMatches);
-            }
-          }
-          return result;
         }
       }
       const SINGLE_EMOJI_REGEX = /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu;
       function extractEmojiChars(text) {
         return text.match(SINGLE_EMOJI_REGEX) ?? [];
       }
-      const EMOJI_REGEX$2 = /[\p{Emoji_Presentation}\p{Extended_Pictographic}]+/gu;
+      function isEmojiOnly(str) {
+        return /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u.test(str);
+      }
+      const EMOJI_REGEX = /[\p{Emoji_Presentation}\p{Extended_Pictographic}]+/gu;
       class IndexBuilder {
 buildIndex(stickers) {
           const exactWords = new Map();
@@ -10112,15 +10108,6 @@ buildIndex(stickers) {
             minSuggestionWords,
             semanticMap: SemanticMap.getInstance().getMap()
           };
-        }
-async loadSemanticMapFromJSON(jsonPath) {
-          try {
-            const response = await fetch(jsonPath);
-            const jsonData = await response.json();
-            await SemanticMap.getInstance().loadFromJSON(jsonData);
-          } catch (error) {
-            console.warn("Failed to load semantic map from JSON, using default:", error);
-          }
         }
 indexWords(sticker, exactWords, stemWords) {
           for (const word of sticker.lowerWords) {
@@ -10155,7 +10142,7 @@ indexSuggestions(sticker, exactSuggestions) {
         return shortest;
       }
       function extractEmojis(text) {
-        const blocks = text.match(EMOJI_REGEX$2);
+        const blocks = text.match(EMOJI_REGEX);
         if (!blocks) {
           return [];
         }
@@ -10179,10 +10166,6 @@ indexSuggestions(sticker, exactSuggestions) {
           stickers.push(sticker);
         }
       }
-      const EMOJI_REGEX$1 = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u;
-      function isEmojiOnly$1(str) {
-        return EMOJI_REGEX$1.test(str);
-      }
       class QueryValidator {
         constructor(rules) {
           this.rules = rules;
@@ -10194,7 +10177,7 @@ validate(query) {
             return { isValid: false, reason: "Empty query" };
           }
           const emojiQuery = normalizedQuery.replace(/[\s\u200D]/g, "");
-          if (emojiQuery.length > 0 && isEmojiOnly$1(emojiQuery)) {
+          if (emojiQuery.length > 0 && isEmojiOnly(emojiQuery)) {
             if (normalizedQuery.length > this.rules.maxQueryLength) {
               return { isValid: false, reason: "Query too long" };
             }
@@ -10282,7 +10265,6 @@ findSimilarWords(query, dictionary, maxDistance) {
         }
 getMaxDistance(wordLength) {
           if (wordLength <= 2) return 0;
-          if (wordLength <= 4) return 1;
           if (wordLength <= 7) return 1;
           if (wordLength <= 10) return 2;
           return 3;
@@ -10293,7 +10275,7 @@ calculateFuzzyScore(distance, wordLength) {
           return Math.max(0, 1 - penalty);
         }
       }
-      const RU_TO_EN = {
+      const RU_LETTERS_TO_EN = {
         "й": "q",
         "ц": "w",
         "у": "e",
@@ -10325,7 +10307,12 @@ calculateFuzzyScore(distance, wordLength) {
         "т": "n",
         "ь": "m",
         "б": ",",
-        "ю": ".",
+        "ю": "."
+      };
+      function invertMapping(map2) {
+        return Object.fromEntries(Object.entries(map2).map(([from, to]) => [to, from]));
+      }
+      const UPPERCASE_RU_TO_EN = {
         "Й": "Q",
         "Ц": "W",
         "У": "E",
@@ -10359,71 +10346,13 @@ calculateFuzzyScore(distance, wordLength) {
         "Б": "<",
         "Ю": ">"
       };
+      const RU_TO_EN = {
+        ...RU_LETTERS_TO_EN,
+        ...UPPERCASE_RU_TO_EN
+      };
       const EN_TO_RU = {
-        "q": "й",
-        "w": "ц",
-        "e": "у",
-        "r": "к",
-        "t": "е",
-        "y": "н",
-        "u": "г",
-        "i": "ш",
-        "o": "щ",
-        "p": "з",
-        "[": "х",
-        "]": "ъ",
-        "a": "ф",
-        "s": "ы",
-        "d": "в",
-        "f": "а",
-        "g": "п",
-        "h": "р",
-        "j": "о",
-        "k": "л",
-        "l": "д",
-        ";": "ж",
-        "'": "э",
-        "z": "я",
-        "x": "ч",
-        "c": "с",
-        "v": "м",
-        "b": "и",
-        "n": "т",
-        "m": "ь",
-        ",": "б",
-        ".": "ю",
-        "Q": "Й",
-        "W": "Ц",
-        "E": "У",
-        "R": "К",
-        "T": "Е",
-        "Y": "Н",
-        "U": "Г",
-        "I": "Ш",
-        "O": "Щ",
-        "P": "З",
-        "{": "Х",
-        "}": "Ъ",
-        "A": "Ф",
-        "S": "Ы",
-        "D": "В",
-        "F": "А",
-        "G": "П",
-        "H": "Р",
-        "J": "О",
-        "K": "Л",
-        "L": "Д",
-        ":": "Ж",
-        '"': "Э",
-        "Z": "Я",
-        "X": "Ч",
-        "C": "С",
-        "V": "М",
-        "B": "И",
-        "N": "Т",
-        "M": "Ь",
-        "<": "Б",
-        ">": "Ю"
+        ...invertMapping(RU_LETTERS_TO_EN),
+        ...invertMapping(UPPERCASE_RU_TO_EN)
       };
       function switchKeyboardLayout(text) {
         return text.split("").map((char) => {
@@ -10436,7 +10365,6 @@ calculateFuzzyScore(distance, wordLength) {
           return char;
         }).join("");
       }
-      const EMOJI_REGEX = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u;
       const MATCH_WEIGHT = {
         exact: 1,
         prefix: 1,
@@ -10445,9 +10373,6 @@ calculateFuzzyScore(distance, wordLength) {
         common: 0.7,
         fuzzy: 0.6
       };
-      function isEmojiOnly(str) {
-        return EMOJI_REGEX.test(str);
-      }
       class SearchEngine {
         index = null;
 indexedStickers = null;
@@ -10495,7 +10420,7 @@ search(stickers, query, limit = this.config.limits.maxResults) {
           if (queryWords.length === 0) {
             return [];
           }
-          if (queryWords.length === 1 && queryWords[0].length === 1) {
+          if (queryWords.length === 1 && queryWords[0].length === 1 && !this.config.validation.allowSingleLetter) {
             return [];
           }
           let results = this.performSearch(normalizedQuery, queryWords, limit);
@@ -11125,32 +11050,13 @@ sortAndLimitResults(results, limit) {
             };
           });
         }
-        async clear() {
-          await this.init();
-          return new Promise((resolve, reject) => {
-            if (!this.db) {
-              reject(new Error("Database not initialized"));
-              return;
-            }
-            const transaction = this.db.transaction(STORE_NAME, "readwrite");
-            const store = transaction.objectStore(STORE_NAME);
-            const request = store.clear();
-            request.onsuccess = () => {
-              resolve();
-            };
-            request.onerror = () => {
-              Logger.error("PhotoCache: Failed to clear cache");
-              reject(request.error);
-            };
-          });
-        }
       }
       const STICKERS_POPUP_LIMIT = 30;
       const PHOTOS_GET_COUNT = 1e3;
       const MESSENGER_RENDER_TIMEOUT_MS = 15e3;
       const isEnabledPhotoStickers = GlobalConfig.Config.get("messenger.photo-stickers");
       const photoStickersAlbumIds = GlobalConfig.Config.get("messenger.photo-stickers.albums");
-      let _initPhotoStickers = ref(false);
+      let photoStickersInitState = ref(false);
       const popupStickerEl = ref(null);
       const convoMainComposer = ref(null);
       const composerInputInput = ref(null);
@@ -11185,8 +11091,8 @@ sortAndLimitResults(results, limit) {
         onSendSticker: async (sticker) => {
           stickersStore.stickers = [];
           Logger.info("onSendSticker: sticker", sticker);
-          const peer_id = VKLocation.getPeerId();
-          if (peer_id === void 0) {
+          const peerId = VKLocation.getPeerId();
+          if (peerId === void 0) {
             Logger.info("onSendSticker: not found peer_id", VKLocation.getQueryParams());
             return;
           }
@@ -11196,11 +11102,11 @@ sortAndLimitResults(results, limit) {
           await APIInteractor.callApi({
             method: "messages.send",
             data: {
-              peer_id,
+              peer_id: peerId,
               random_id: Math.round(Math.random() * 1e7),
               attachment: `photo${sticker.photo.owner_id}_${sticker.photo.id}`,
               forward: cmid === void 0 ? void 0 : JSON.stringify({
-                peer_id,
+                peer_id: peerId,
                 conversation_message_ids: cmid,
                 is_reply: 1
               })
@@ -11284,7 +11190,7 @@ sortAndLimitResults(results, limit) {
           return;
         }
         setTimeout(() => {
-          if (document.activeElement === composerInputInput.value || document.activeElement.classList.contains("v-photo-sticker-img")) {
+          if (document.activeElement === composerInputInput.value || document.activeElement.classList.contains("v-photo-sticker__img")) {
             return;
           }
           stickersStore.stickers = [];
@@ -11317,12 +11223,15 @@ sortAndLimitResults(results, limit) {
         showStickers(messageText.value).then();
       });
       async function getComposerDrafts() {
-        const peer_id = VKLocation.getPeerId();
-        if (peer_id === void 0) {
+        const peerId = VKLocation.getPeerId();
+        if (peerId === void 0) {
           Logger.info("messenger: not found peer_id", VKLocation.getQueryParams());
-          return;
+          return [];
         }
-        return (await MECommonContext)?.store.getState().composerDrafts?.[peer_id] ?? [];
+        if (typeof MECommonContext === "undefined") {
+          return [];
+        }
+        return (await MECommonContext).store.getState().composerDrafts?.[peerId] ?? [];
       }
       const observerConfig$1 = {
         childList: true
@@ -11385,7 +11294,7 @@ sortAndLimitResults(results, limit) {
           if (letterMatches) {
             result.push(...letterMatches);
           }
-          const emojiMatches = token.match(new RegExp("(?:\\p{Emoji_Presentation}|\\p{Extended_Pictographic}|\\u2764|\\u26A0|\\u2693|\\u2614|\\u26C4|\\u26C5|\\u267F|\\u231A|\\u231B|\\u23E9|\\u23EA|\\u23EB|\\u23EC|\\u23ED|\\u23EE|\\u23EF|\\u23F0|\\u23F1|\\u23F2|\\u23F3|\\u25FB|\\u25FC|\\u25FE|\\u25FF|\\u2600|\\u2601|\\u2602|\\u2603|\\u260E|\\u2611|\\u2615|\\u2618|\\u261D|\\u2620|\\u2622|\\u2623|\\u2626|\\u262A|\\u262E|\\u262F|\\u2638|\\u2639|\\u263A|\\u2648|\\u2649|\\u264A|\\u264B|\\u264C|\\u264D|\\u264E|\\u264F|\\u2650|\\u2651|\\u2652|\\u2653|\\u2660|\\u2663|\\u2665|\\u2666|\\u2668|\\u267B|\\u267E|\\u267F|\\u2692|\\u2693|\\u2694|\\u2695|\\u2696|\\u2697|\\u2699|\\u269B|\\u269C|\\u26A1|\\u26AA|\\u26AB|\\u26B0|\\u26B1|\\u26BD|\\u26BE|\\u26C4|\\u26C5|\\u26CE|\\u26CF|\\u26D1|\\u26D3|\\u26D4|\\u26E9|\\u26EA|\\u26F0|\\u26F1|\\u26F2|\\u26F3|\\u26F4|\\u26F5|\\u26F7|\\u26F8|\\u26F9|\\u26FA|\\u26FD|\\u2702|\\u2705|\\u2708|\\u2709|\\u270A|\\u270B|\\u270C|\\u270D|\\u270F|\\u2712|\\u2714|\\u2716|\\u271D|\\u2721|\\u2728|\\u2733|\\u2734|\\u2744|\\u2747|\\u274C|\\u274E|\\u2753|\\u2754|\\u2755|\\u2757|\\u2763|\\u2764|\\u2795|\\u2796|\\u2797|\\u27A1|\\u27B0|\\u27BF|\\u2934|\\u2935|\\u2B05|\\u2B06|\\u2B07|\\u2B1B|\\u2B1C|\\u2B50|\\u2B55|\\u3030|\\u303D|\\u3297|\\u3299)+[\\uFE0E\\uFE0F\\u200D\\u1F3FB\\u1F3FC\\u1F3FD\\u1F3FE\\u1F3FF\\u20E3]*", "gu"));
+          const emojiMatches = token.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]+[\uFE0E\uFE0F\u200D\u{1F3FB}-\u{1F3FF}\u20E3]*/gu);
           if (emojiMatches) {
             result.push(...emojiMatches);
           }
@@ -11408,22 +11317,22 @@ sortAndLimitResults(results, limit) {
         return albums.map((x) => x.id);
       }
       async function initPhotoStickers() {
-        if (!isEnabledPhotoStickers || _initPhotoStickers.value === true) {
+        if (!isEnabledPhotoStickers || photoStickersInitState.value === true) {
           return;
         }
-        if (_initPhotoStickers.value === null) {
+        if (photoStickersInitState.value === null) {
           return new Promise((resolve) => {
-            watch(_initPhotoStickers, () => {
+            watch(photoStickersInitState, () => {
               resolve();
             }, { once: true });
           });
         }
-        _initPhotoStickers.value = null;
+        photoStickersInitState.value = null;
         try {
           albumIds = await getAlbumsIds();
           const cachedPhotos = [];
-          for (const album_id of albumIds) {
-            cachedPhotos.push(...await photoCache.getPhotos(album_id) ?? []);
+          for (const albumId of albumIds) {
+            cachedPhotos.push(...await photoCache.getPhotos(albumId) ?? []);
           }
           if (cachedPhotos.length) {
             setPhotos(cachedPhotos);
@@ -11447,13 +11356,13 @@ sortAndLimitResults(results, limit) {
           });
           galleryApp.mount(galleryAppEl);
           document.body.appendChild(galleryAppEl);
-          _initPhotoStickers.value = true;
+          photoStickersInitState.value = true;
           Logger.info("messenger: cached init", stickersStore.photos);
         } catch (ex) {
           Logger.error("messenger: initPhotoStickers", ex);
           stickersStore.photos = [];
           stickersStore.stickers = [];
-          _initPhotoStickers.value = false;
+          photoStickersInitState.value = false;
         }
       }
       function photosToStickers(photos) {
@@ -11497,7 +11406,7 @@ sortAndLimitResults(results, limit) {
       }
       async function loadPhotos(albumIds2) {
         const photos = [];
-        for (const album_id of albumIds2) {
+        for (const albumId of albumIds2) {
           try {
             const items = [];
             let offset = 0;
@@ -11506,7 +11415,7 @@ sortAndLimitResults(results, limit) {
               const photosResult = await APIInteractor.callApi({
                 method: "photos.get",
                 data: {
-                  album_id,
+                  album_id: albumId,
                   count: PHOTOS_GET_COUNT,
                   offset
                 }
@@ -11515,16 +11424,16 @@ sortAndLimitResults(results, limit) {
               total = response.count;
               const pageItems = response.items;
               items.push(...photosToStickers(pageItems));
-              Logger.info(`messenger: loadPhotos album ${album_id}, offset ${offset}, получено ${pageItems.length} из ${total}`);
+              Logger.info(`messenger: loadPhotos album ${albumId}, offset ${offset}, получено ${pageItems.length} из ${total}`);
               if (!pageItems.length) {
                 break;
               }
               offset += pageItems.length;
             }
             photos.push(...items);
-            await photoCache.setPhotos(album_id, items);
+            await photoCache.setPhotos(albumId, items);
           } catch (error) {
-            Logger.error(`Failed to load photos for album ${album_id}:`, error);
+            Logger.error(`Failed to load photos for album ${albumId}:`, error);
           }
         }
         setPhotos(photos);
@@ -11548,7 +11457,7 @@ sortAndLimitResults(results, limit) {
           return;
         }
         await initPhotoStickers();
-        if (_initPhotoStickers.value === false) {
+        if (photoStickersInitState.value === false) {
           return;
         }
         const textLower = text.toLocaleLowerCase();
@@ -11569,22 +11478,31 @@ sortAndLimitResults(results, limit) {
         if (!GlobalConfig.Config.get("groupInfoTeleport")) {
           return;
         }
-        injectSpinnerHidingStyles();
-        Logger.log("Проверка телепортации информации о группе");
-        const existingTeleported = document.querySelector(".vkfix-teleported-group-info");
-        if (existingTeleported) {
-          Logger.log("Информация уже телепортирована на этой странице");
+        if (teleportInFlight) {
           return;
         }
-        const button = await querySelectorWithTimeout({
-          selectors: '[data-testid="open_full_info_modal"]',
-          timeout: 3e3
-        });
-        if (button) {
-          Logger.log('Найдена кнопка "Подробная информация", начинаем обработку');
-          await setupButtonHandler(button);
+        teleportInFlight = true;
+        try {
+          injectSpinnerHidingStyles();
+          Logger.log("Проверка телепортации информации о группе");
+          const existingTeleported = document.querySelector(".vkfix-teleported-group-info");
+          if (existingTeleported) {
+            Logger.log("Информация уже телепортирована на этой странице");
+            return;
+          }
+          const button = await querySelectorWithTimeout({
+            selectors: '[data-testid="open_full_info_modal"]',
+            timeout: 3e3
+          });
+          if (button) {
+            Logger.log('Найдена кнопка "Подробная информация", начинаем обработку');
+            await setupButtonHandler(button);
+          }
+        } finally {
+          teleportInFlight = false;
         }
       }
+      let teleportInFlight = false;
       let spinnerStyleInjected = false;
       function injectSpinnerHidingStyles() {
         if (spinnerStyleInjected) {
@@ -11606,7 +11524,7 @@ sortAndLimitResults(results, limit) {
         button.click();
         const modal = await querySelectorWithTimeout({
           selectors: '[data-testid="community-info-modal"]',
-          timeout: 0
+          timeout: 5e3
         });
         if (modal) {
           Logger.log("Модальное окно найдено, начинаем телепортацию");
@@ -11683,7 +11601,6 @@ sortAndLimitResults(results, limit) {
         let cp = LocationState.currentPath;
         let pp = LocationState.previousPath;
         Logger.info("execute messenger", cp, cq);
-        if (cq.get("sel") != pq.get("sel")) ;
         const isZChanged = cq.get("z") != pq.get("z");
         const isPhotoPage = cp.startsWith("/photo");
         const isPathChanged = cp !== pp;
@@ -11766,47 +11683,15 @@ sortAndLimitResults(results, limit) {
           }, 100);
         }
       }
-      const ruMapping = {
-        q: "й",
-        w: "ц",
-        e: "у",
-        r: "к",
-        t: "е",
-        y: "н",
-        u: "г",
-        i: "ш",
-        o: "щ",
-        p: "з",
-        "[": "х",
+      const PUNCTUATION_RU_TO_EN = {
         "{": "Х",
-        "]": "ъ",
         "}": "Ъ",
         "|": "/",
         "`": "ё",
         "~": "Ё",
-        a: "ф",
-        s: "ы",
-        d: "в",
-        f: "а",
-        g: "п",
-        h: "р",
-        j: "о",
-        k: "л",
-        l: "д",
-        ";": "ж",
         ":": "Ж",
-        "'": "э",
         '"': "Э",
-        z: "я",
-        x: "ч",
-        c: "с",
-        v: "м",
-        b: "и",
-        n: "т",
-        m: "ь",
-        ",": "б",
         "<": "Б",
-        ".": "ю",
         ">": "Ю",
         "/": ".",
         "?": ",",
@@ -11816,9 +11701,11 @@ sortAndLimitResults(results, limit) {
         "^": ":",
         "&": "?"
       };
-      const enMapping = Object.fromEntries(
-        Object.entries(ruMapping).map(([key, value]) => [value, key])
-      );
+      const ruMapping = {
+        ...invertMapping(RU_LETTERS_TO_EN),
+        ...PUNCTUATION_RU_TO_EN
+      };
+      const enMapping = invertMapping(ruMapping);
       const switchLayout = (text) => {
         return text.replace(/./g, (ch) => {
           return ruMapping[ch] || enMapping[ch] || ch;
@@ -12294,7 +12181,7 @@ ${unwrappedProps}
           }
         });
       }
-      function traverseCNode(node, selectorPaths, styles2, instance, params) {
+      function traverseCNode(node, selectorPaths, styles, instance, params) {
         const $ = node.$;
         let blockSelector = "";
         if (!$ || typeof $ === "string") {
@@ -12337,9 +12224,9 @@ ${unwrappedProps}
         const selector = parseSelectorPath(selectorPaths);
         const style2 = createStyle(selector, node.props, instance, params);
         if (blockSelector) {
-          styles2.push(`${blockSelector} {`);
+          styles.push(`${blockSelector} {`);
         } else if (style2.length) {
-          styles2.push(style2);
+          styles.push(style2);
         }
         if (node.children) {
           loopCNodeListWithCallback(node.children, {
@@ -12348,23 +12235,23 @@ ${unwrappedProps}
           }, (childNode) => {
             if (typeof childNode === "string") {
               const style3 = createStyle(selector, { raw: childNode }, instance, params);
-              styles2.push(style3);
+              styles.push(style3);
             } else {
-              traverseCNode(childNode, selectorPaths, styles2, instance, params);
+              traverseCNode(childNode, selectorPaths, styles, instance, params);
             }
           });
         }
         selectorPaths.pop();
         if (blockSelector) {
-          styles2.push("}");
+          styles.push("}");
         }
         if ($ && $.after)
           $.after(instance.context);
       }
       function render$1(node, instance, props) {
-        const styles2 = [];
-        traverseCNode(node, [], styles2, instance, props);
-        return styles2.join("\n\n");
+        const styles = [];
+        traverseCNode(node, [], styles, instance, props);
+        return styles.join("\n\n");
       }
       function murmur2(str) {
         var h2 = 0;
@@ -14261,12 +14148,12 @@ ${style2}
 </style>`;
       }
       function ssrAdapter(id, style2, ssrContext) {
-        const { styles: styles2, ids } = ssrContext;
+        const { styles, ids } = ssrContext;
         if (ids.has(id))
           return;
-        if (styles2 !== null) {
+        if (styles !== null) {
           ids.add(id);
-          styles2.push(createStyleString(id, style2));
+          styles.push(createStyleString(id, style2));
         }
       }
       const isBrowser = typeof document !== "undefined";
@@ -34459,7 +34346,7 @@ as: {
                     value: String(localValue.value),
                     type: "text",
                     class: "v-config-field__input",
-                    placeholder: String(_ctx.field.default || ""),
+                    placeholder: String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
                     "onUpdate:value": updateValue
                   }, null, 8, ["id", "value", "placeholder"])) : createCommentVNode("", true)
                 ])
@@ -34475,7 +34362,7 @@ as: {
         }
         return target;
       };
-      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-14a5abac"]]);
+      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-30003b1f"]]);
       const configSections = [
         {
           id: "general",
@@ -34630,6 +34517,11 @@ as: {
       function setConfigValue(key, value) {
         GlobalConfig.Config.set(key, value);
       }
+      function getSectionFields(sectionId) {
+        const section = configSections.find((s) => s.id === sectionId);
+        if (!section) return [];
+        return section.fieldKeys.map((key) => configFieldsMeta[key]).filter(Boolean);
+      }
       const _hoisted_1$1 = { class: "v-config-popup__footer" };
       const title = "Настройки VK Fix";
       const _sfc_main$1 = defineComponent({
@@ -34707,14 +34599,7 @@ as: {
               return s.id === activeSection.value;
             });
           });
-          const currentFields = computed(() => {
-            if (!currentSection.value) {
-              return [];
-            }
-            return currentSection.value.fieldKeys.map((key) => {
-              return configFieldsMeta[key];
-            }).filter(Boolean);
-          });
+          const currentFields = computed(() => getSectionFields(activeSection.value));
           watch(
             () => isOpen.value,
             (visible) => {
@@ -34754,7 +34639,7 @@ as: {
               for (const key of section.fieldKeys) {
                 const meta = configFieldsMeta[key];
                 if (meta) {
-                  fieldValues.value[key] = meta.default ?? (meta.type === "checkbox" ? false : "");
+                  fieldValues.value[key] = getDefaultValue(key, meta.type);
                 }
               }
             }
@@ -34763,11 +34648,7 @@ as: {
             for (const [key, value] of Object.entries(fieldValues.value)) {
               setConfigValue(key, value);
             }
-            if (typeof unsafeWindow !== "undefined") {
-              unsafeWindow.location.reload();
-            } else {
-              window.location.reload();
-            }
+            GlobalConfig.Config.save();
           }
           return (_ctx, _cache) => {
             return openBlock(), createBlock(unref(NConfigProvider), {
@@ -34960,13 +34841,11 @@ as: {
       const _hoisted_1 = { class: "v-config-button__before" };
       const _sfc_main = defineComponent({
         __name: "VConfigButton",
-        props: {
-          onOpen: { type: Function }
-        },
-        setup(__props) {
-          const props = __props;
+        emits: ["open"],
+        setup(__props, { emit: __emit }) {
+          const emit2 = __emit;
           function handleClick2() {
-            props.onOpen();
+            emit2("open");
           }
           return (_ctx, _cache) => {
             return openBlock(), createElementBlock("a", {
@@ -34988,7 +34867,7 @@ as: {
           };
         }
       });
-      const VConfigButton = _export_sfc(_sfc_main, [["__scopeId", "data-v-0be9920d"]]);
+      const VConfigButton = _export_sfc(_sfc_main, [["__scopeId", "data-v-a2139a55"]]);
       (async function(window2) {
         let w = window2;
         if (w.self != w.top) {
@@ -35013,8 +34892,8 @@ as: {
             buttonApp.mount(buttonContainer);
           }
           const initModules = () => {
-            styles();
-            mutationHandler();
+            injectStyles();
+            initFixImagesZooming();
             pvAddons();
             appActions();
             messenger();

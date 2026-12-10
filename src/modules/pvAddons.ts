@@ -83,7 +83,7 @@ export async function pvAddons() {
     }
 }
 
-let pvExpandClickValue: boolean = undefined;
+let pvExpandClickValue: boolean | undefined = undefined;
 
 function pvExpand({pvPhoto, pvBottomInfo,}: PVAddonsContext) {
     const buttonId = 'pv_expand_photo';
@@ -113,8 +113,8 @@ function pvExpand({pvPhoto, pvBottomInfo,}: PVAddonsContext) {
     let stateExpand = false;
     // В этих переменных храним изначальное значение, которое задаёт сам VK.
     // После отмены сужения задаём их обратно.
-    let prevWidth: any = undefined;
-    let prevHeight: any = undefined;
+    let prevWidth: string | undefined = undefined;
+    let prevHeight: string | undefined = undefined;
 
     const switchExpand = async (value = !stateExpand) => {
         prevObserver?.disconnect();
@@ -196,7 +196,11 @@ function photoSwitchWheel({pvBox}: PVAddonsContext) {
         return;
     }
 
-    const win = document.defaultView as any;
+    const win = document.defaultView;
+    if (!win) {
+        return;
+    }
+
     pvImageWrap.dataset.photoSwitchWheel = 'true';
     pvImageWrap.addEventListener('wheel', (e) => {
         const isNext = e.deltaY > 0;
@@ -313,5 +317,3 @@ function photoMoreActs({pvBox}: PVAddonsContext) {
         signal,
     })
 }
-
-declare const cur: any

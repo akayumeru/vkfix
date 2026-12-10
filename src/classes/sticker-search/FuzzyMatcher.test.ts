@@ -21,9 +21,8 @@ describe('FuzzyMatcher', () => {
       expect(fuzzyMatcher.calculateLevenshteinDistance('крот', 'кот')).toBe(1)
     })
 
-    it('должен вычислять расстояние для 2 изменений', () => {
-      expect(fuzzyMatcher.calculateLevenshteinDistance('кот', 'кто')).toBe(1)
-      expect(fuzzyMatcher.calculateLevenshteinDistance('собака', 'сабака')).toBe(1)
+    it('должен вычислять расстояние для 2 замен', () => {
+      expect(fuzzyMatcher.calculateLevenshteinDistance('собака', 'сабока')).toBe(2)
     })
   })
 

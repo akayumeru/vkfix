@@ -8,12 +8,7 @@ import { FuzzyMatcher } from './FuzzyMatcher';
 import { stemWord } from './Stemmer';
 import { switchKeyboardLayout } from '../../common/helpers/switchKeyboardLayout';
 import { Logger } from '../Logger';
-import { extractEmojiChars } from './EmojiChars';
-
-/**
- * Регулярное выражение для поиска эмодзи
- */
-const EMOJI_REGEX = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}\u200D]+$/u;
+import { extractEmojiChars, isEmojiOnly } from './EmojiChars';
 
 /**
  * Насколько каждый тип совпадения закрывает слово запроса.
@@ -46,13 +41,6 @@ interface StickerScore {
   hasExact: boolean;
   /** Итоговый балл */
   final: number;
-}
-
-/**
- * Проверяет, состоит ли строка только из эмодзи
- */
-function isEmojiOnly(str: string): boolean {
-  return EMOJI_REGEX.test(str);
 }
 
 /**
@@ -134,8 +122,9 @@ export class SearchEngine {
       return [];
     }
 
-    // Одна буква — совпадений слишком много, они бессмысленны
-    if (queryWords.length === 1 && queryWords[0].length === 1) {
+    // Одна буква — совпадений слишком много, они бессмысленны; опция allowSingleLetter
+    // снимает запрет и в валидаторе, и здесь, чтобы они не расходились
+    if (queryWords.length === 1 && queryWords[0].length === 1 && !this.config.validation.allowSingleLetter) {
       return [];
     }
 

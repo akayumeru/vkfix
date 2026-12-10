@@ -1,5 +1,4 @@
 import {LocationState} from '../../classes/LocationState';
-import {pageScanner} from '../pageScanner';
 import {pvAddons} from '../pvAddons';
 
 import {appActions} from "../appActions";
@@ -15,9 +14,6 @@ export function locationMutations() {
     let pp = LocationState.previousPath;
 
     Logger.info('execute messenger', cp, cq)
-    if (cq.get('sel') != pq.get('sel')) {
-        pageScanner();
-    }
 
     // Вызываем pvAddons если:
     // 1. Изменился параметр z (открыли/закрыли/переключили фото в модалке)

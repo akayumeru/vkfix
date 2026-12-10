@@ -24,14 +24,12 @@
 <script setup lang="ts">
 import { Icon24MagicWandOutline } from 'vue-vkontakte-icons'
 
-interface Props {
-  onOpen: () => void
-}
-
-const props = defineProps<Props>()
+const emit = defineEmits<{
+  open: []
+}>()
 
 function handleClick() {
-  props.onOpen()
+  emit('open')
 }
 
 </script>

@@ -14,7 +14,6 @@ export interface ConfigFieldInfo {
   type: 'checkbox' | 'text'
   icon: string
   description?: string
-  default?: boolean | string
 }
 
 export interface ConfigSectionInfo {
@@ -182,7 +181,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
  * Получить значение поля из GM_config
  */
 export function getConfigValue(key: string): boolean | string {
-  return GlobalConfig.Config.get(key) as boolean | string
+  return GlobalConfig.Config.get(key)
 }
 
 /**

@@ -3,7 +3,7 @@ import { Logger } from "./Logger";
 import { SearchEngine } from "./sticker-search/SearchEngine";
 
 // Реэкспорт типов движка — дублировать их здесь нельзя, разойдутся
-export type { SearchResult, MatchDetails, MatchType, SearchOptions } from "./sticker-search/types";
+export type { SearchResult, MatchDetails, MatchType } from "./sticker-search/types";
 
 // Singleton экземпляр движка поиска
 let searchEngine: SearchEngine | null = null;

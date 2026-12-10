@@ -32,7 +32,10 @@ export async function appActions() {
 
     btn.addEventListener('click', async () => {
         const ids: number[] = []
-        while (true) {
+        // groups.get отдаёт страницами; total страхует от патологического ответа,
+        // который не убывает с offset и не заканчивается пустой страницей
+        let total = Infinity
+        while (ids.length < total) {
             const list = await APIInteractor.callApi({
                 'method': 'groups.get',
                 data: {
@@ -40,11 +43,18 @@ export async function appActions() {
                     offset: `${ids.length}`
                 }
             })
-            if (list.response.items.length === 0) {
+            if (!list.response) {
+                Logger.error('appActions: groups.get вернул ошибку', list)
+                return
+            }
+
+            const items: number[] = list.response.items
+            if (items.length === 0) {
                 break
             }
 
-            ids.push(...list.response.items)
+            total = list.response.count ?? Infinity
+            ids.push(...items)
         }
 
         const name = unsafeWindow.prompt('Введите название папки', 'Сообщества')

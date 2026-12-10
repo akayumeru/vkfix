@@ -41,20 +41,6 @@ export class IndexBuilder {
   }
 
   /**
-   * Загружает семантическую карту из JSON (опционально)
-   */
-  async loadSemanticMapFromJSON(jsonPath: string): Promise<void> {
-    try {
-      // В браузерном окружении используем fetch
-      const response = await fetch(jsonPath);
-      const jsonData = await response.json();
-      await SemanticMap.getInstance().loadFromJSON(jsonData);
-    } catch (error) {
-      console.warn('Failed to load semantic map from JSON, using default:', error);
-    }
-  }
-
-  /**
    * Индексирует слова стикера: само слово, его эмодзи и основу
    */
   private indexWords(

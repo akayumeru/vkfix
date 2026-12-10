@@ -1,18 +1,30 @@
 import { useDevicePixelRatio } from "@vueuse/core";
 import { watch } from "vue";
 
-const { pixelRatio } = useDevicePixelRatio();
+import { GlobalConfig } from "../GlobalConfig";
 
-watch(
-  pixelRatio,
-  (pixelRatio) => {
-    document.documentElement.style.setProperty(
-      "--device-pixel-ratio",
-      `${pixelRatio}`
-    );
-  },
-  { immediate: true }
-);
+/**
+ * Побочный эффект (подписка на pixelRatio и запись CSS-переменной) включаем
+ * только при включённой настройке и только из init-модуля, а не при импорте.
+ */
+export function initFixImagesZooming() {
+  if (!GlobalConfig.Config.get('fixImagesZooming')) {
+    return;
+  }
+
+  const { pixelRatio } = useDevicePixelRatio();
+
+  watch(
+    pixelRatio,
+    (pixelRatio) => {
+      document.documentElement.style.setProperty(
+        "--device-pixel-ratio",
+        `${pixelRatio}`
+      );
+    },
+    { immediate: true }
+  );
+}
 
 export const fixImagesZoomingCss = `
 #pv_photo {

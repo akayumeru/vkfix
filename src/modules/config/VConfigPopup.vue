@@ -123,8 +123,9 @@ import {
   Icon24DoneOutline,
 } from 'vue-vkontakte-icons'
 import VConfigField from './VConfigField.vue'
-import { configSections, configFieldsMeta, getConfigValue, setConfigValue } from './configData'
+import { configSections, configFieldsMeta, getConfigValue, getSectionFields, setConfigValue } from './configData'
 import type { ConfigFieldInfo } from './configData'
+import { GlobalConfig, getDefaultValue } from '../../GlobalConfig'
 
 const osTheme = useOsTheme()
 
@@ -207,17 +208,7 @@ const currentSection = computed(() => {
   })
 })
 
-const currentFields = computed<ConfigFieldInfo[]>(() => {
-  if (!currentSection.value) {
-    return []
-  }
-  
-  return currentSection.value.fieldKeys
-    .map((key) => {
-      return configFieldsMeta[key]
-    })
-    .filter(Boolean)
-})
+const currentFields = computed<ConfigFieldInfo[]>(() => getSectionFields(activeSection.value))
 
 watch(
   () => isOpen.value,
@@ -266,7 +257,7 @@ function resetDefaults() {
       const meta = configFieldsMeta[key]
 
       if (meta) {
-        fieldValues.value[key] = meta.default ?? (meta.type === 'checkbox' ? false : '')
+        fieldValues.value[key] = getDefaultValue(key, meta.type)
       }
     }
   }
@@ -277,13 +268,8 @@ function saveAndClose() {
     setConfigValue(key, value)
   }
 
-  // @ts-ignore
-  if (typeof unsafeWindow !== 'undefined') {
-    // @ts-ignore
-    unsafeWindow.location.reload()
-  } else {
-    window.location.reload()
-  }
+  // сохранение и перезагрузка страницы - в одном месте, без дублирования
+  GlobalConfig.Config.save()
 }
 </script>
 

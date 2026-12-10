@@ -11,10 +11,6 @@ vi.mock('../classes/Logger', () => ({
   }
 }))
 
-vi.mock('../common/helpers/switchKeyboardLayout', () => ({
-  switchKeyboardLayout: (text: string) => text
-}))
-
 import { smartStickerSearch, initializeStickerSearch } from './AdvancedStickerFilter'
 
 function createSticker(id: number, suggestions: string[]): PhotoSticker {

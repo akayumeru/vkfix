@@ -30,7 +30,7 @@ const MESSENGER_RENDER_TIMEOUT_MS = 15000;
 
 const isEnabledPhotoStickers = GlobalConfig.Config.get('messenger.photo-stickers') as boolean;
 const photoStickersAlbumIds = GlobalConfig.Config.get('messenger.photo-stickers.albums') as string;
-let _initPhotoStickers = ref<boolean | null>(false) // null - идёт инициализация
+let photoStickersInitState = ref<boolean | null>(false) // null - идёт инициализация
 const popupStickerEl = ref<HTMLDivElement | null>(null)
 const convoMainComposer = ref<HTMLDivElement | null>(null)
 const composerInputInput = ref<HTMLSpanElement | null>(null)
@@ -83,8 +83,8 @@ const stickersStore = shallowReactive<{
     }, onSendSticker: async (sticker: PhotoSticker) => {
         stickersStore.stickers = []
         Logger.info('onSendSticker: sticker', sticker)
-        const peer_id = VKLocation.getPeerId()
-        if (peer_id === undefined) {
+        const peerId = VKLocation.getPeerId()
+        if (peerId === undefined) {
             Logger.info('onSendSticker: not found peer_id', VKLocation.getQueryParams())
             return
         }
@@ -95,11 +95,11 @@ const stickersStore = shallowReactive<{
         await APIInteractor.callApi({
             method: 'messages.send',
             data: {
-                peer_id,
+                peer_id: peerId,
                 random_id: Math.round(Math.random() * 10000000),
                 attachment: `photo${sticker.photo.owner_id}_${sticker.photo.id}`,
                 forward: cmid === undefined ? undefined : JSON.stringify({
-                    peer_id,
+                    peer_id: peerId,
                     conversation_message_ids: cmid,
                     is_reply: 1,
                 })
@@ -209,7 +209,7 @@ useEventListener('focusout', () => {
   }
 
   setTimeout(() => {
-    if (document.activeElement === composerInputInput.value || document.activeElement.classList.contains('v-photo-sticker-img')) {
+    if (document.activeElement === composerInputInput.value || document.activeElement.classList.contains('v-photo-sticker__img')) {
       return
     }
 
@@ -252,13 +252,18 @@ watch([composerInputInput, messageText], () => {
 
 // возвращает инфу о текущем вводе сообщения (например reply)
 async function getComposerDrafts(): Promise<ComposerDraft[]> {
-    const peer_id = VKLocation.getPeerId()
-    if (peer_id === undefined) {
+    const peerId = VKLocation.getPeerId()
+    if (peerId === undefined) {
         Logger.info('messenger: not found peer_id', VKLocation.getQueryParams())
-        return
+        return []
     }
 
-    return (await MECommonContext)?.store.getState().composerDrafts?.[peer_id] ?? []
+    // typeof: обращение к необъявленному глобалу бросило бы ReferenceError
+    if (typeof MECommonContext === 'undefined') {
+        return []
+    }
+
+    return (await MECommonContext).store.getState().composerDrafts?.[peerId] ?? []
 }
 
 
@@ -344,7 +349,7 @@ function getWords(str: string) {
         
         // Извлекаем эмодзи (включая вариационные селекторы и модификаторы)
         // Простой подход: извлекаем всё, что содержит emoji code points
-        const emojiMatches = token.match(/(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}|\u2764|\u26A0|\u2693|\u2614|\u26C4|\u26C5|\u267F|\u231A|\u231B|\u23E9|\u23EA|\u23EB|\u23EC|\u23ED|\u23EE|\u23EF|\u23F0|\u23F1|\u23F2|\u23F3|\u25FB|\u25FC|\u25FE|\u25FF|\u2600|\u2601|\u2602|\u2603|\u260E|\u2611|\u2615|\u2618|\u261D|\u2620|\u2622|\u2623|\u2626|\u262A|\u262E|\u262F|\u2638|\u2639|\u263A|\u2648|\u2649|\u264A|\u264B|\u264C|\u264D|\u264E|\u264F|\u2650|\u2651|\u2652|\u2653|\u2660|\u2663|\u2665|\u2666|\u2668|\u267B|\u267E|\u267F|\u2692|\u2693|\u2694|\u2695|\u2696|\u2697|\u2699|\u269B|\u269C|\u26A1|\u26AA|\u26AB|\u26B0|\u26B1|\u26BD|\u26BE|\u26C4|\u26C5|\u26CE|\u26CF|\u26D1|\u26D3|\u26D4|\u26E9|\u26EA|\u26F0|\u26F1|\u26F2|\u26F3|\u26F4|\u26F5|\u26F7|\u26F8|\u26F9|\u26FA|\u26FD|\u2702|\u2705|\u2708|\u2709|\u270A|\u270B|\u270C|\u270D|\u270F|\u2712|\u2714|\u2716|\u271D|\u2721|\u2728|\u2733|\u2734|\u2744|\u2747|\u274C|\u274E|\u2753|\u2754|\u2755|\u2757|\u2763|\u2764|\u2795|\u2796|\u2797|\u27A1|\u27B0|\u27BF|\u2934|\u2935|\u2B05|\u2B06|\u2B07|\u2B1B|\u2B1C|\u2B50|\u2B55|\u3030|\u303D|\u3297|\u3299)+[\uFE0E\uFE0F\u200D\u1F3FB\u1F3FC\u1F3FD\u1F3FE\u1F3FF\u20E3]*/gu);
+        const emojiMatches = token.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]+[\uFE0E\uFE0F\u200D\u{1F3FB}-\u{1F3FF}\u20E3]*/gu);
         if (emojiMatches) {
             result.push(...emojiMatches);
         }
@@ -375,25 +380,25 @@ async function getAlbumsIds(): Promise<number[]> {
 }
 
 export async function initPhotoStickers(): Promise<void> {
-    if (!isEnabledPhotoStickers || _initPhotoStickers.value === true) {
+    if (!isEnabledPhotoStickers || photoStickersInitState.value === true) {
         return
     }
 
     // если инициализация уже идёт, ждем завершения
-    if (_initPhotoStickers.value === null) {
+    if (photoStickersInitState.value === null) {
         return new Promise((resolve) => {
-            watch(_initPhotoStickers, () => {
+            watch(photoStickersInitState, () => {
                 resolve()
             }, {once: true})
         })
     }
 
-    _initPhotoStickers.value = null
+    photoStickersInitState.value = null
     try {
         albumIds = await getAlbumsIds()
         const cachedPhotos: PhotoSticker[] = []
-        for (const album_id of albumIds) {
-            cachedPhotos.push(...(await photoCache.getPhotos(album_id) ?? []))
+        for (const albumId of albumIds) {
+            cachedPhotos.push(...(await photoCache.getPhotos(albumId) ?? []))
         }
 
         if (cachedPhotos.length) {
@@ -419,13 +424,13 @@ export async function initPhotoStickers(): Promise<void> {
         galleryApp.mount(galleryAppEl);
         document.body.appendChild(galleryAppEl)
 
-        _initPhotoStickers.value = true
+        photoStickersInitState.value = true
         Logger.info('messenger: cached init', stickersStore.photos)
     } catch (ex: any) {
         Logger.error('messenger: initPhotoStickers', ex)
         stickersStore.photos = []
         stickersStore.stickers = []
-        _initPhotoStickers.value = false
+        photoStickersInitState.value = false
     }
 }
 
@@ -476,7 +481,7 @@ function setPhotos(photos: PhotoSticker[]) {
 
 async function loadPhotos(albumIds: number[]) {
     const photos: PhotoSticker[] = []
-    for (const album_id of albumIds) {
+    for (const albumId of albumIds) {
         try {
             const items: PhotoSticker[] = []
             let offset = 0
@@ -486,7 +491,7 @@ async function loadPhotos(albumIds: number[]) {
                 const photosResult = await APIInteractor.callApi({
                     method: 'photos.get',
                     data: {
-                        album_id,
+                        album_id: albumId,
                         count: PHOTOS_GET_COUNT,
                         offset,
                     }
@@ -495,7 +500,7 @@ async function loadPhotos(albumIds: number[]) {
                 total = response.count
                 const pageItems: Photo[] = response.items
                 items.push(...photosToStickers(pageItems))
-                Logger.info(`messenger: loadPhotos album ${album_id}, offset ${offset}, получено ${pageItems.length} из ${total}`)
+                Logger.info(`messenger: loadPhotos album ${albumId}, offset ${offset}, получено ${pageItems.length} из ${total}`)
                 if (!pageItems.length) {
                     break
                 }
@@ -504,9 +509,9 @@ async function loadPhotos(albumIds: number[]) {
             }
 
             photos.push(...items)
-            await photoCache.setPhotos(album_id, items)
+            await photoCache.setPhotos(albumId, items)
         } catch (error) {
-            Logger.error(`Failed to load photos for album ${album_id}:`, error)
+            Logger.error(`Failed to load photos for album ${albumId}:`, error)
         }
     }
 
@@ -547,7 +552,7 @@ async function showStickers(text: string) {
     }
 
     await initPhotoStickers()
-    if (_initPhotoStickers.value === false) {
+    if (photoStickersInitState.value === false) {
         return
     }
 

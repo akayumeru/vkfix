@@ -232,21 +232,15 @@ describe('AdvancedStickerFilter - Негативные тесты (НЕ долж
   })
 
   describe('Проверка minScore порога', () => {
-    it('должен отфильтровывать результаты с score < minScore', () => {
-      // Создаем стикер который может дать низкий score
+    it('совпадение по одному слову из двух проходит порог', () => {
       const sticker = createSticker(501, ['Абракадабра магия'], -15, 1000)
       const stickers = [sticker]
       
       initializeStickerSearch(stickers)
-      // Запрос который может дать очень низкий score через fuzzy
       const results = smartStickerSearch(stickers, 'абра кот')
       
-      console.log('Низкий score:', results.length)
-      
-      // Если score слишком низкий - не должно находить
-      if (results.length > 0) {
-        console.log('ВНИМАНИЕ: Найден результат с низким score!')
-      }
+      // префикс "абра" -> "абракадабра" даёт score выше minScore
+      expect(results.map(s => s.photo.id)).toEqual([501])
     })
   })
 

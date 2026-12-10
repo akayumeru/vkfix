@@ -11,29 +11,40 @@ export async function initGroupInfoTeleport() {
     return;
   }
 
-
-  injectSpinnerHidingStyles();
-
-  Logger.log('Проверка телепортации информации о группе');
-
-  // Проверяем, не была ли уже обработана эта страница
-  const existingTeleported = document.querySelector('.vkfix-teleported-group-info');
-  if (existingTeleported) {
-    Logger.log('Информация уже телепортирована на этой странице');
+  // повторная SPA-навигация не должна накапливать ожидающие наблюдатели и клики по кнопке
+  if (teleportInFlight) {
     return;
   }
 
-  // Ждём появления кнопки "Подробная информация"
-  const button = await querySelectorWithTimeout<HTMLElement>({
-    selectors: '[data-testid="open_full_info_modal"]',
-    timeout: 3000
-  });
+  teleportInFlight = true;
+  try {
+    injectSpinnerHidingStyles();
 
-  if (button) {
-    Logger.log('Найдена кнопка "Подробная информация", начинаем обработку');
-    await setupButtonHandler(button);
+    Logger.log('Проверка телепортации информации о группе');
+
+    // Проверяем, не была ли уже обработана эта страница
+    const existingTeleported = document.querySelector('.vkfix-teleported-group-info');
+    if (existingTeleported) {
+      Logger.log('Информация уже телепортирована на этой странице');
+      return;
+    }
+
+    // Ждём появления кнопки "Подробная информация"
+    const button = await querySelectorWithTimeout<HTMLElement>({
+      selectors: '[data-testid="open_full_info_modal"]',
+      timeout: 3000
+    });
+
+    if (button) {
+      Logger.log('Найдена кнопка "Подробная информация", начинаем обработку');
+      await setupButtonHandler(button);
+    }
+  } finally {
+    teleportInFlight = false;
   }
 }
+
+let teleportInFlight = false;
 
 let spinnerStyleInjected = false;
 
@@ -62,10 +73,11 @@ async function setupButtonHandler(button: HTMLElement) {
   // Автоматически нажимаем кнопку
   button.click();
 
-  // Ждём появления модального окна
+  // Ждём появления модального окна. Таймаут конечный: при 0 наблюдатель жил бы
+  // до появления модалки, а если её testid поменяется - вечно
   const modal = await querySelectorWithTimeout<HTMLElement>({
     selectors: '[data-testid="community-info-modal"]',
-    timeout: 0,
+    timeout: 5000,
   });
 
   if (modal) {

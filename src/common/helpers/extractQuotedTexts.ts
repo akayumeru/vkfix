@@ -18,7 +18,7 @@ export function extractQuotedTexts(text: string): string[] | undefined {
             // Пробуем распарсить как JSON-массив
             const parsed = JSON.parse(jsonArray);
             // Если успешно, возвращаем результат
-            return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+            return toStringArray(parsed);
         } catch {
             // Если не получилось, пробуем сначала исправить экранирование
             let corrected = text;
@@ -33,7 +33,7 @@ export function extractQuotedTexts(text: string): string[] | undefined {
 
             try {
                 const parsedCorrected = JSON.parse(correctedJsonArray);
-                return Array.isArray(parsedCorrected) && parsedCorrected.length > 0 ? parsedCorrected : null;
+                return toStringArray(parsedCorrected);
             } catch {
                 // Если и это не сработало, попробуем еще один метод
                 // Просто разбиваем строку на части по запятым и очищаем от кавычек
@@ -55,7 +55,7 @@ export function extractQuotedTexts(text: string): string[] | undefined {
                     return cleaned;
                 });
 
-                return result.length > 0 ? result : null;
+                return toStringArray(result);
             }
         }
     } catch (error) {
@@ -86,4 +86,18 @@ export function extractQuotedTexts(text: string): string[] | undefined {
             return undefined;
         }
     }
+}
+
+/**
+ * Оставляет только строковые элементы: в подписи фото рядом с текстом могут
+ * оказаться числа или null, и тогда toLocaleLowerCase у потребителя падал бы,
+ * отключая загрузку всего альбома стикеров.
+ */
+function toStringArray(value: unknown): string[] | undefined {
+    if (!Array.isArray(value)) {
+        return undefined;
+    }
+
+    const strings = value.filter((item): item is string => typeof item === 'string');
+    return strings.length > 0 ? strings : undefined;
 }

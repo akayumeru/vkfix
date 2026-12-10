@@ -1,7 +1,7 @@
 <template>
   <teleport v-if="teleportEl" :to="teleportEl">
     <transition>
-      <div v-if="stickers.length" class="v-photo-stickers-popup" ref="popupEl">
+      <div v-if="stickers.length" class="v-photo-stickers-popup">
         <VPhotoSticker
             v-for="sticker in lastStickers"
             :key="sticker.photo.id"

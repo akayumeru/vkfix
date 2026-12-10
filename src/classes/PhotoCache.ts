@@ -88,28 +88,4 @@ export class PhotoCache {
             };
         });
     }
-
-    async clear(): Promise<void> {
-        await this.init();
-
-        return new Promise((resolve, reject) => {
-            if (!this.db) {
-                reject(new Error('Database not initialized'));
-                return;
-            }
-
-            const transaction = this.db.transaction(STORE_NAME, 'readwrite');
-            const store = transaction.objectStore(STORE_NAME);
-            const request = store.clear();
-
-            request.onsuccess = () => {
-                resolve();
-            };
-
-            request.onerror = () => {
-                Logger.error('PhotoCache: Failed to clear cache');
-                reject(request.error);
-            };
-        });
-    }
 } 

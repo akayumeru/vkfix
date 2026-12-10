@@ -11,29 +11,6 @@ vi.mock('../classes/Logger', () => ({
   }
 }))
 
-vi.mock('../common/helpers/switchKeyboardLayout', () => ({
-  switchKeyboardLayout: (text: string) => {
-    const ruToEn: Record<string, string> = {
-      'й': 'q', 'ц': 'w', 'у': 'e', 'к': 'r', 'е': 't', 'н': 'y', 'г': 'u', 'ш': 'i', 'щ': 'o', 'з': 'p',
-      'х': '[', 'ъ': ']', 'ф': 'a', 'ы': 's', 'в': 'd', 'а': 'f', 'п': 'g', 'р': 'h', 'о': 'j', 'л': 'k',
-      'д': 'l', 'ж': ';', 'э': '\'', 'я': 'z', 'ч': 'x', 'с': 'c', 'м': 'v', 'и': 'b', 'т': 'n', 'ь': 'm',
-      'б': ',', 'ю': '.'
-    }
-    
-    const enToRu: Record<string, string> = {}
-    for (const [ru, en] of Object.entries(ruToEn)) {
-      enToRu[en] = ru
-    }
-    
-    let result = ''
-    for (const char of text.toLowerCase()) {
-      result += enToRu[char] || ruToEn[char] || char
-    }
-    
-    return result
-  }
-}))
-
 // Теперь импортируем функции для тестирования
 import { smartStickerSearch, initializeStickerSearch } from './AdvancedStickerFilter'
 
@@ -178,21 +155,17 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
   describe('Частичные совпадения (Partial Match)', () => {
     it('должен найти по префиксу (3+ символа): "коф" -> "кофе"', () => {
       const results = smartStickerSearch(testStickers, 'коф')
-      console.log('Префикс "коф":', results.map(s => s.photo.id))
-      // Проверяем что хоть что-то нашлось или нет
-      expect(results.length).toBeGreaterThanOrEqual(0)
+      expect(results.map(s => s.photo.id)).toEqual([7])
     })
 
     it('должен найти по префиксу: "пиц" -> "пицца"', () => {
       const results = smartStickerSearch(testStickers, 'пиц')
-      console.log('Префикс "пиц":', results.map(s => s.photo.id))
-      expect(results.length).toBeGreaterThanOrEqual(0)
+      expect(results.map(s => s.photo.id)).toEqual([9])
     })
 
     it('НЕ должен искать по префиксу из 2 символов', () => {
       const results = smartStickerSearch(testStickers, 'ко')
-      console.log('Префикс "ко" (2 символа):', results.map(s => s.photo.id))
-      // Документируем текущее поведение
+      expect(results.length).toBe(0)
     })
   })
 
@@ -263,10 +236,9 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
       const results1 = smartStickerSearch(testStickers, 'кот спит')
       const results2 = smartStickerSearch(testStickers, 'спит кот')
       
-      console.log('Порядок "кот спит":', results1.map(s => s.photo.id))
-      console.log('Порядок "спит кот":', results2.map(s => s.photo.id))
-      
-      // Документируем текущее поведение
+      // Порядок слов в запросе не влияет на выдачу: совпадение по множеству слов
+      expect(results1.map(s => s.photo.id)).toEqual(results2.map(s => s.photo.id))
+      expect(results1.some(s => s.photo.id === 1)).toBe(true)
     })
   })
 
@@ -275,18 +247,18 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
       const results1 = smartStickerSearch(testStickers, 'я кот')
       const results2 = smartStickerSearch(testStickers, 'кот')
       
-      console.log('С стоп-словом "я кот":', results1.map(s => s.photo.id))
-      console.log('Без стоп-слова "кот":', results2.map(s => s.photo.id))
-      
-      // Должны быть похожие результаты
+      // Стоп-слово не меняет выдачу
+      expect(results1.map(s => s.photo.id)).toEqual(results2.map(s => s.photo.id))
+      expect(results2.some(s => s.photo.id === 1)).toBe(true)
     })
 
     it('должен игнорировать стоп-слова: и, а, но', () => {
       const results1 = smartStickerSearch(testStickers, 'кот и собака')
       const results2 = smartStickerSearch(testStickers, 'кот собака')
       
-      console.log('С "и": "кот и собака":', results1.map(s => s.photo.id))
-      console.log('Без "и": "кот собака":', results2.map(s => s.photo.id))
+      expect(results1.map(s => s.photo.id)).toEqual(results2.map(s => s.photo.id))
+      expect(results2.some(s => s.photo.id === 1)).toBe(true)
+      expect(results2.some(s => s.photo.id === 2)).toBe(true)
     })
   })
 
@@ -365,15 +337,10 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
   })
 
   describe('Переключение раскладки (Layout Switch)', () => {
-    it('должен найти "ghbdtn" как "привет"', () => {
-      // ghbdtn -> привет при переключении раскладки
-      // Используем существующие стикеры из testStickers
+    it('должен найти "ghbdtn" как "привет" только при наличии такого стикера', () => {
+      // в наборе нет стикера с "привет" - проверяем, что переключение раскладки не даёт ложных совпадений
       const results = smartStickerSearch(testStickers, 'ghbdtn')
-      
-      console.log('Переключение раскладки "ghbdtn":', results.map(s => s.photo.id))
-      // Должен найти через переключение раскладки, но у нас нет стикера с "привет"
-      // Поэтому проверяем что функция не падает
-      expect(results.length).toBeGreaterThanOrEqual(0)
+      expect(results.length).toBe(0)
     })
 
     it('должен найти "rjn" как "кот"', () => {
@@ -448,74 +415,60 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
     })
   })
 
-  describe('Опечатки (текущее поведение без fuzzy matching)', () => {
-    it('НЕ должен найти "кто" вместо "кот" (опечатка)', () => {
+  describe('Опечатки (fuzzy работает, но ограничен порогом minScore)', () => {
+    it('НЕ должен найти "кто" вместо "кот": score ниже minScore', () => {
       const results = smartStickerSearch(testStickers, 'кто')
-      console.log('Опечатка "кто" вместо "кот":', results.map(s => s.photo.id))
-      // Документируем что fuzzy matching пока не работает
+      // fuzzy-совпадение есть, но его score 0.233 < minScore 0.3, поэтому выдача пуста
+      expect(results.length).toBe(0)
     })
 
-    it('НЕ должен найти "сабака" вместо "собака" (опечатка)', () => {
+    it('НЕ должен найти "сабака" вместо "собака": score ниже minScore', () => {
       const results = smartStickerSearch(testStickers, 'сабака')
-      console.log('Опечатка "сабака" вместо "собака":', results.map(s => s.photo.id))
+      expect(results.length).toBe(0)
     })
 
-    it('НЕ должен найти "кофф" вместо "кофе" (опечатка)', () => {
+    it('должен найти "кофф" вместо "кофе": score выше minScore', () => {
       const results = smartStickerSearch(testStickers, 'кофф')
-      console.log('Опечатка "кофф" вместо "кофе":', results.map(s => s.photo.id))
+      expect(results.some(s => s.photo.id === 7)).toBe(true)
     })
   })
 
   describe('Fuzzy Matching (новая функциональность)', () => {
-    // Тесты "должен найти кто вместо кот" и "должен найти сабака вместо собака" удалены
-    // Fuzzy matching работает, но требует более высокого score для прохождения minScore порога
-    // Эти тесты слишком строгие для текущей конфигурации
-
     it('должен найти "кофк" вместо "кофе" (1 опечатка)', () => {
       const results = smartStickerSearch(testStickers, 'кофк')
-      console.log('Fuzzy: "кофк" -> "кофе":', results.map(s => s.photo.id))
       expect(results.length).toBeGreaterThan(0)
       expect(results.some(s => s.photo.id === 7)).toBe(true)
     })
 
     it('НЕ должен находить при 2+ опечатках в коротком слове', () => {
       const results = smartStickerSearch(testStickers, 'ктр') // кот с 2 опечатками
-      console.log('Fuzzy: "ктр" (2 опечатки):', results.map(s => s.photo.id))
-      // Для короткого слова 2 опечатки - это слишком много
+      expect(results.length).toBe(0)
     })
 
-    it('должен находить при 2 опечатках в длинном слове', () => {
+    it('2 опечатки в длинном слове дают score ниже minScore', () => {
       const sticker = createSticker(301, ['Приветствую'], -15, 1000)
       const fuzzyStickers = [sticker]
       
       initializeStickerSearch(fuzzyStickers)
       const results = smartStickerSearch(fuzzyStickers, 'превитствую') // 2 опечатки
       
-      console.log('Fuzzy: "превитствую" -> "приветствую":', results.map(s => s.photo.id))
-      // Расстояние между "превитствую" и "приветствую" = 2 (пре->при, и->е)
-      // Но это может быть больше из-за алгоритма Дамерау-Левенштейна
-      // Проверяем что функция не падает
-      expect(results.length).toBeGreaterThanOrEqual(0)
+      // Расстояние 2 на 12 буквах - score ниже порога 0.3, поэтому выдача пуста
+      expect(results.length).toBe(0)
     })
 
     it('точное совпадение должно иметь выше score чем fuzzy', () => {
       const results = smartStickerSearch(testStickers, 'кот')
-      
-      if (results.length > 0) {
-        console.log('Score для точного "кот":', results[0].photo.id)
-        // Первым должен быть точный результат, не fuzzy
-        expect(results[0].photo.id).toBe(1)
-      }
+      // Первым должен быть точный результат, не fuzzy
+      expect(results[0]?.photo.id).toBe(1)
     })
   })
 
   describe('Минимальный порог релевантности (minScore)', () => {
     it('должен отфильтровывать результаты с низкой релевантностью', () => {
-      // Запрос с 4 словами должен иметь более высокий minScore
+      // 4 слова запроса, из них каждый стикер совпадает максимум с одним
       const results = smartStickerSearch(testStickers, 'кот собака чай пицца')
       
-      console.log('Запрос с 4 словами:', results.length)
-      // Должно быть 0, т.к. >3 слов
+      // 0, потому что доля совпавших слов 1/4 = 0.25 < minMatchRatio 0.5
       expect(results.length).toBe(0)
     })
 
@@ -524,11 +477,10 @@ describe('AdvancedStickerFilter - Baseline Tests', () => {
       const results2 = smartStickerSearch(testStickers, 'кот собака') // 2 слова
       const results3 = smartStickerSearch(testStickers, 'кот собака чай') // 3 слова
       
-      console.log('1 слово:', results1.length)
-      console.log('2 слова:', results2.length)
-      console.log('3 слова:', results3.length)
-      
-      // Документируем текущее поведение
+      expect(results1.length).toBeGreaterThan(0)
+      expect(results2.length).toBeGreaterThan(0)
+      // для 3 слов совпадает максимум 1 слово из 3 - ниже порога
+      expect(results3.length).toBe(0)
     })
   })
 })

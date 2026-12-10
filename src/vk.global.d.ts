@@ -537,3 +537,13 @@ interface ChatConvo {
     isEnabled: boolean;
     withMessageText: boolean;
 }
+
+/**
+ * Глобалы старого просмотрщика фото VK (используются легаси-путём pvAddons).
+ */
+interface Window {
+    Photoview: { show(flag: boolean, index: number): void };
+    cur: { pvIndex: number; pvCurPhoto: { id: string } };
+}
+
+declare const cur: Window['cur'];

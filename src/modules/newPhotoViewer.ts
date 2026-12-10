@@ -219,6 +219,12 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
     if (!await waitWhile(() => listService.isLoading, isViewerAlive)) {
         return false;
     }
+    // waitWhile возвращает true и по истечении 5 с: если список так и не загрузился,
+    // total ещё нулевой и пост с несколькими фото посчитался бы одиночным
+    if (listService.isLoading) {
+        Logger.info('newPhotoViewer: список фото так и не загрузился, альбом не подключаем');
+        return false;
+    }
 
     if (!isSinglePhotoPost(listService)) {
         return false;

@@ -1,44 +1,18 @@
-const ruMapping: { [key: string]: string } = {
-    q: "й",
-    w: "ц",
-    e: "у",
-    r: "к",
-    t: "е",
-    y: "н",
-    u: "г",
-    i: "ш",
-    o: "щ",
-    p: "з",
-    "[": "х",
+import { RU_LETTERS_TO_EN, invertMapping } from "./layoutLetters";
+
+/**
+ * Пунктуация и заглавные, которых нет в общей основе: Ctrl+Q меняет и их,
+ * чтобы текст можно было набрать в чужой раскладке целиком.
+ */
+const PUNCTUATION_RU_TO_EN: { [key: string]: string } = {
     "{": "Х",
-    "]": "ъ",
     "}": "Ъ",
     "|": "/",
     "`": "ё",
     "~": "Ё",
-    a: "ф",
-    s: "ы",
-    d: "в",
-    f: "а",
-    g: "п",
-    h: "р",
-    j: "о",
-    k: "л",
-    l: "д",
-    ";": "ж",
     ":": "Ж",
-    "'": "э",
     '"': "Э",
-    z: "я",
-    x: "ч",
-    c: "с",
-    v: "м",
-    b: "и",
-    n: "т",
-    m: "ь",
-    ",": "б",
     "<": "Б",
-    ".": "ю",
     ">": "Ю",
     "/": ".",
     "?": ",",
@@ -49,9 +23,12 @@ const ruMapping: { [key: string]: string } = {
     "&": "?",
 };
 
-const enMapping: { [key: string]: string } = Object.fromEntries(
-    Object.entries(ruMapping).map(([key, value]) => [value, key])
-);
+const ruMapping: { [key: string]: string } = {
+    ...invertMapping(RU_LETTERS_TO_EN),
+    ...PUNCTUATION_RU_TO_EN,
+};
+
+const enMapping: { [key: string]: string } = invertMapping(ruMapping);
 
 export const switchLayout = (text: string) => {
     return text.replace(/./g, (ch) => {

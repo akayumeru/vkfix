@@ -2,7 +2,7 @@ import {GlobalConfig} from '../GlobalConfig';
 import {fixImagesZoomingCss} from './fixImagesZooming';
 
 
-export default function () {
+export function injectStyles() {
     let style = '';
     style = `
     .im-mess 
