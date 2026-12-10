@@ -19,7 +19,7 @@ export interface ScopedSignal {
  * Сигнал, который отменяется по исходному сигналу или по таймауту.
  * Таймаут страхует зависший fetch/CDN, когда пользователь ничего не нажимает.
  */
-export function withTimeout(signal: AbortSignal, ms: number): ScopedSignal {
+export function withTimeout(signal: AbortSignal, ms: number, onTimeout?: () => void): ScopedSignal {
     const controller = new AbortController();
     const onAbort = () => controller.abort();
 
@@ -29,7 +29,11 @@ export function withTimeout(signal: AbortSignal, ms: number): ScopedSignal {
         signal.addEventListener('abort', onAbort, {once: true});
     }
 
-    const timer = setTimeout(() => controller.abort(), ms);
+    const timer = setTimeout(() => {
+        onTimeout?.();
+        // Без reason: fetch отклонится обычным AbortError, который узнаёт isAbortError
+        controller.abort();
+    }, ms);
 
     return {
         signal: controller.signal,

@@ -5,6 +5,7 @@ import {
   Icon28MessagesOutline,
   Icon20Users3Outline,
   Icon28AdvertisingOutline,
+  Icon28MagicWandOutline,
 } from 'vue-vkontakte-icons'
 import { GlobalConfig } from '../../GlobalConfig'
 
@@ -56,6 +57,13 @@ export const configSections: ConfigSectionInfo[] = [
     fieldKeys: [
       'messenger.photo-stickers',
       'messenger.photo-stickers.albums',
+    ],
+  },
+  {
+    id: 'neural',
+    title: 'Нейросеть',
+    icon: Icon28MagicWandOutline,
+    fieldKeys: [
       'messenger.tab-autocomplete',
       'messenger.tab-autocomplete.api-url',
       'messenger.tab-autocomplete.api-key',

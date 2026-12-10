@@ -3,14 +3,17 @@ import {
   chooseEscapeLayer,
   IDLE_STATE,
   isDraftStillValid,
+  isPickerOpenIn,
   joinSuggestion,
+  PickerRootLike,
   reduceSuggestion,
   resolveKeyAction,
   shouldAcceptSuggestion,
   shouldRequest,
   SuggestionState,
+  timeoutMessage,
 } from './composerAutocomplete'
-import {withTimeout} from './errors'
+import {isAbortError, withTimeout} from './errors'
 
 describe('composerAutocomplete: resolveKeyAction', () => {
   const visible = {panelVisible: true, variantsCount: 2, requestInFlight: false}
@@ -89,6 +92,27 @@ describe('composerAutocomplete: shouldRequest', () => {
   it('dismissed блокирует авто, но не ручной запрос', () => {
     expect(shouldRequest({...base, dismissedForDraft: true})).toBe(false)
     expect(shouldRequest({...base, dismissedForDraft: true, manual: true})).toBe(true)
+  })
+})
+
+describe('composerAutocomplete: isPickerOpenIn', () => {
+  function root(matches: Record<string, boolean[]>): PickerRootLike {
+    return {
+      querySelectorAll: selector => (matches[selector] ?? []).map(visible => ({
+        getClientRects: () => (visible ? [{}] : []),
+      })),
+    }
+  }
+
+  it('постоянный триггер стикеров не считается пикером', () => {
+    // .StickerEmojiMenuPopper - всегда видимая кнопка, но в списке селекторов её нет
+    expect(isPickerOpenIn(root({'.StickerEmojiMenuPopper': [true]}))).toBe(false)
+  })
+
+  it('открытый контент пикера блокирует, закрытый - нет', () => {
+    expect(isPickerOpenIn(root({'.StickerEmojiMenuPopper__content': [false]}))).toBe(false)
+    expect(isPickerOpenIn(root({'.StickerEmojiMenuPopper__content': [true]}))).toBe(true)
+    expect(isPickerOpenIn(root({'.ConvoComposer__mentionAutocomplete': [true]}))).toBe(true)
   })
 })
 
@@ -180,13 +204,24 @@ describe('composerAutocomplete: защита от устаревшей подс�
     expect(joinSuggestion('какой-', 'то', '')).toBe('то')
   })
 
-  it('withTimeout отменяет сигнал по таймауту и снимает таймер', () => {
+  it('withTimeout отменяет сигнал обычным AbortError и сообщает фазу', async () => {
     vi.useFakeTimers()
-    const scoped = withTimeout(new AbortController().signal, 20000)
+    let phase: 'context' | 'model' | undefined
+    const scoped = withTimeout(new AbortController().signal, 20000, () => {
+      phase = 'context'
+    })
+
+    const reason = new Promise(resolve => {
+      scoped.signal.addEventListener('abort', () => resolve(scoped.signal.reason), {once: true})
+    })
 
     expect(scoped.signal.aborted).toBe(false)
     vi.advanceTimersByTime(20000)
+
     expect(scoped.signal.aborted).toBe(true)
+    expect(isAbortError(await reason)).toBe(true)
+    expect(timeoutMessage(phase)).toBe('Таймаут сбора контекста')
+    expect(timeoutMessage('model')).toBe('Таймаут ответа модели')
 
     scoped.clear()
     vi.useRealTimers()

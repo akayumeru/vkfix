@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-VLk25Jd6.js"(exports$1, module) {
+    "index-B7P94gN6.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -11163,7 +11163,7 @@ sortAndLimitResults(results, limit) {
       function abortError() {
         return new DOMException("Aborted", "AbortError");
       }
-      function withTimeout$1(signal, ms) {
+      function withTimeout$1(signal, ms, onTimeout) {
         const controller = new AbortController();
         const onAbort = () => controller.abort();
         if (signal.aborted) {
@@ -11171,7 +11171,10 @@ sortAndLimitResults(results, limit) {
         } else {
           signal.addEventListener("abort", onAbort, { once: true });
         }
-        const timer = setTimeout(() => controller.abort(), ms);
+        const timer = setTimeout(() => {
+          onTimeout?.();
+          controller.abort();
+        }, ms);
         return {
           signal: controller.signal,
           clear() {
@@ -12400,6 +12403,9 @@ sortAndLimitResults(results, limit) {
           }
         };
       }
+      function timeoutMessage(phase) {
+        return phase === "context" ? "Таймаут сбора контекста" : "Таймаут ответа модели";
+      }
       function resolveKeyAction(event, context) {
         if (event.key === "Tab" && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
           return "accept";
@@ -12613,11 +12619,17 @@ sortAndLimitResults(results, limit) {
       function isEditing(editor) {
         return Boolean(editor.closest(".ConvoMain")?.querySelector(".ConvoComposer__editing"));
       }
-      function isPickerOpen(editor) {
-        const root2 = editor.closest(".ConvoMain") ?? document;
-        return Boolean(root2.querySelector(
-          '.ConvoComposer__mentionAutocomplete, .StickerEmojiMenuPopper, .ConvoComposer__stickersPanel, [role="listbox"]'
-        ));
+      const PICKER_SELECTORS = [
+        ".StickerEmojiMenuPopper__content",
+        ".StickerEmojiMenu",
+        ".ConvoComposer__stickersPanel",
+        ".ConvoComposer__mentionAutocomplete",
+        '[role="listbox"]'
+      ];
+      function isPickerOpenIn(root2) {
+        return PICKER_SELECTORS.some(
+          (selector) => Array.from(root2.querySelectorAll(selector)).some((element) => element.getClientRects().length > 0)
+        );
       }
       function selectionCollapsed() {
         const selection = window.getSelection();
@@ -12813,7 +12825,7 @@ sortAndLimitResults(results, limit) {
           selectionCollapsed: selectionCollapsed(),
           composing,
           editing: isEditing(editor),
-          pickerOpen: isPickerOpen(editor),
+pickerOpen: isPickerOpenIn(document),
           draftLength: draft.before.trim().length,
           wholeEmpty: !(draft.before + draft.after).trim(),
           focusTrigger: !emptyRequestedForFocus,
@@ -12853,7 +12865,10 @@ sortAndLimitResults(results, limit) {
           return;
         }
         const activeSettings = settings;
-        const contextScope = withTimeout$1(controller.signal, 15e3);
+        let timeoutPhase;
+        const contextScope = withTimeout$1(controller.signal, 15e3, () => {
+          timeoutPhase = "context";
+        });
         let modelScope;
         try {
           const contextLength = await getContextLength(activeSettings, contextScope.signal);
@@ -12900,23 +12915,26 @@ sortAndLimitResults(results, limit) {
             imageDataUrls
           });
           contextScope.clear();
-          modelScope = withTimeout$1(controller.signal, 6e4);
-          await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after);
+          modelScope = withTimeout$1(controller.signal, 6e4, () => {
+            timeoutPhase = "model";
+          });
+          await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after, manual);
         } catch (error) {
           if (isAbortError(error)) {
             if (!controller.signal.aborted) {
-              state = reduceSuggestion(state, { type: "fail", requestId });
+              state = reduceSuggestion(state, manual ? { type: "fail", requestId, message: timeoutMessage(timeoutPhase) } : { type: "fail", requestId });
               render$2();
             }
             return;
           }
-          if (error instanceof ApiError && manual) {
-            state = reduceSuggestion(state, { type: "fail", requestId, message: `Ошибка API: ${error.status}` });
+          if (error instanceof ApiError) {
+            Logger.error("composerAutocomplete: ошибка API", error.status, error.body);
+            state = reduceSuggestion(state, manual ? { type: "fail", requestId, message: `Ошибка API: ${error.status}` } : { type: "fail", requestId });
             render$2();
             return;
           }
           Logger.error("composerAutocomplete: ошибка запроса", error);
-          state = reduceSuggestion(state, { type: "fail", requestId });
+          state = reduceSuggestion(state, manual ? { type: "fail", requestId, message: "Ошибка запроса - проверьте API URL, ключ и модель" } : { type: "fail", requestId });
           render$2();
         } finally {
           contextScope.clear();
@@ -12926,7 +12944,7 @@ sortAndLimitResults(results, limit) {
           }
         }
       }
-      async function requestWithRetry(activeSettings, makePrompt, budget, signal, requestId, draft, draftAfter) {
+      async function requestWithRetry(activeSettings, makePrompt, budget, signal, requestId, draft, draftAfter, manual) {
         const run = async (maxChars) => {
           const prompt = makePrompt(maxChars);
           Logger.info("composerAutocomplete: промпт", {
@@ -12959,6 +12977,9 @@ sortAndLimitResults(results, limit) {
         }
         if (requestId === requestSeq && !signal.aborted) {
           state = reduceSuggestion(state, { type: "done", requestId });
+          if (state.status === "idle" && manual) {
+            state = reduceSuggestion(state, { type: "info", text: "Модель не предложила вариантов" });
+          }
           render$2();
         }
       }
@@ -36205,6 +36226,38 @@ as: {
         ]]);
       }
       var vYe = { render: _Ye };
+      var mst = {
+        width: "28px",
+        height: "28px",
+        viewBox: "0 0 28 28",
+        version: "1.1",
+        xmlns: "http://www.w3.org/2000/svg",
+        "xmlns:xlink": "http://www.w3.org/1999/xlink"
+      };
+      function hst(n, i) {
+        return openBlock(), createElementBlock("svg", mst, [...i[0] ||= [
+          createBaseVNode("title", null, "magic_wand_outline_28", -1),
+          createBaseVNode("desc", null, "Created with Sketch.", -1),
+          createBaseVNode("g", {
+            id: "Page-1",
+            stroke: "none",
+            "stroke-width": "1",
+            fill: "none",
+            "fill-rule": "evenodd"
+          }, [createBaseVNode("g", { id: "magic_wand_outline_28" }, [createBaseVNode("rect", {
+            x: "0",
+            y: "0",
+            width: "28",
+            height: "28"
+          }), createBaseVNode("path", {
+            d: "M15.3579221,12.6371068 C15.7484464,13.0276311 15.7484464,13.6607961 15.3579221,14.0513203 L4.75132034,24.6579221 C4.36079605,25.0484464 3.72763107,25.0484464 3.33710678,24.6579221 C2.94658249,24.2673978 2.94658249,23.6342328 3.33710678,23.2437085 L13.9437085,12.6371068 C14.3342328,12.2465825 14.9673978,12.2465825 15.3579221,12.6371068 Z M23.945391,14.1796377 C23.9917565,14.2673523 23.9917565,14.3723175 23.945391,14.4600321 L22.7084946,16.8 L23.945391,19.1399679 C24.0228197,19.2864481 23.9668425,19.4679622 23.8203623,19.545391 C23.7326477,19.5917565 23.6276825,19.5917565 23.5399679,19.545391 L21.2,18.3084946 L18.8600321,19.545391 C18.7135519,19.6228197 18.5320378,19.5668425 18.454609,19.4203623 C18.4082435,19.3326477 18.4082435,19.2276825 18.454609,19.1399679 L19.6915054,16.8 L18.454609,14.4600321 C18.3771803,14.3135519 18.4331575,14.1320378 18.5796377,14.054609 C18.6673523,14.0082435 18.7723175,14.0082435 18.8600321,14.054609 L21.2,15.2915054 L23.5399679,14.054609 C23.6864481,13.9771803 23.8679622,14.0331575 23.945391,14.1796377 Z M13.945391,4.17991273 C13.9917565,4.26762732 13.9917565,4.3725925 13.945391,4.46030709 L12.7084946,6.800275 L13.945391,9.14024291 C14.0228197,9.28672311 13.9668425,9.46823719 13.8203623,9.54566595 C13.7326477,9.59203149 13.6276825,9.59203149 13.5399679,9.54566595 L11.2,8.30876957 L8.86003209,9.54566595 C8.71355189,9.62309472 8.53203781,9.56711747 8.45460905,9.42063727 C8.40824351,9.33292268 8.40824351,9.2279575 8.45460905,9.14024291 L9.69150543,6.800275 L8.45460905,4.46030709 C8.37718028,4.31382689 8.43315753,4.13231281 8.57963773,4.05488405 C8.66735232,4.00851851 8.7723175,4.00851851 8.86003209,4.05488405 L11.2,5.29178043 L13.5399679,4.05488405 C13.6864481,3.97745528 13.8679622,4.03343253 13.945391,4.17991273 Z M23.945391,4.17963773 C23.9917565,4.26735232 23.9917565,4.3723175 23.945391,4.46003209 L22.7084946,6.8 L23.945391,9.13996791 C24.0228197,9.28644811 23.9668425,9.46796219 23.8203623,9.54539095 C23.7326477,9.59175649 23.6276825,9.59175649 23.5399679,9.54539095 L21.2,8.30849457 L18.8600321,9.54539095 C18.7135519,9.62281972 18.5320378,9.56684247 18.454609,9.42036227 C18.4082435,9.33264768 18.4082435,9.2276825 18.454609,9.13996791 L19.6915054,6.8 L18.454609,4.46003209 C18.3771803,4.31355189 18.4331575,4.13203781 18.5796377,4.05460905 C18.6673523,4.00824351 18.7723175,4.00824351 18.8600321,4.05460905 L21.2,5.29150543 L23.5399679,4.05460905 C23.6864481,3.97718028 23.8679622,4.03315753 23.945391,4.17963773 Z",
+            id: "↳-Icon-Color",
+            fill: "currentColor",
+            "fill-rule": "nonzero"
+          })])], -1)
+        ]]);
+      }
+      var gst = { render: hst };
       var Fct = {
         fill: "none",
         height: "28",
@@ -36418,7 +36471,14 @@ as: {
           icon: Lct,
           fieldKeys: [
             "messenger.photo-stickers",
-            "messenger.photo-stickers.albums",
+            "messenger.photo-stickers.albums"
+          ]
+        },
+        {
+          id: "neural",
+          title: "Нейросеть",
+          icon: gst,
+          fieldKeys: [
             "messenger.tab-autocomplete",
             "messenger.tab-autocomplete.api-url",
             "messenger.tab-autocomplete.api-key",

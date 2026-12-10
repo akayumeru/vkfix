@@ -16,6 +16,11 @@ import {loadImageDataUrl, selectRecentImageUrls} from './chatImages';
 import {createSuggestionUi, RectLike, SuggestionUi, toRect} from './suggestionUi';
 import {isAbortError, withTimeout} from './errors';
 
+/** Человеческая причина таймаута: какая фаза не успела */
+export function timeoutMessage(phase: 'context' | 'model' | undefined): string {
+    return phase === 'context' ? 'Таймаут сбора контекста' : 'Таймаут ответа модели';
+}
+
 export type KeyAction = 'accept' | 'next' | 'prev' | 'dismiss' | 'request' | 'none';
 
 export interface KeyLike {
@@ -370,11 +375,31 @@ function isEditing(editor: HTMLElement): boolean {
     return Boolean(editor.closest('.ConvoMain')?.querySelector('.ConvoComposer__editing'));
 }
 
-function isPickerOpen(editor: HTMLElement): boolean {
-    const root = editor.closest('.ConvoMain') ?? document;
-    return Boolean(root.querySelector(
-        '.ConvoComposer__mentionAutocomplete, .StickerEmojiMenuPopper, .ConvoComposer__stickersPanel, [role="listbox"]',
-    ));
+/** Селекторы реально открытых поповеров; постоянный триггер стикеров сюда не входит */
+export const PICKER_SELECTORS = [
+    '.StickerEmojiMenuPopper__content',
+    '.StickerEmojiMenu',
+    '.ConvoComposer__stickersPanel',
+    '.ConvoComposer__mentionAutocomplete',
+    '[role="listbox"]',
+];
+
+export interface PickerElementLike {
+    getClientRects(): ArrayLike<unknown>;
+}
+
+export interface PickerRootLike {
+    querySelectorAll(selector: string): ArrayLike<PickerElementLike>;
+}
+
+/**
+ * Открыт ли пикер. Закрытые поповеры VK часто остаются в DOM, поэтому одного
+ * совпадения по селектору мало - элемент должен быть видим.
+ */
+export function isPickerOpenIn(root: PickerRootLike): boolean {
+    return PICKER_SELECTORS.some(selector =>
+        Array.from(root.querySelectorAll(selector)).some(element => element.getClientRects().length > 0),
+    );
 }
 
 function selectionCollapsed(): boolean {
@@ -601,7 +626,8 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
         selectionCollapsed: selectionCollapsed(),
         composing,
         editing: isEditing(editor),
-        pickerOpen: isPickerOpen(editor),
+        // Корень - документ: поповеры VK могут рендериться порталом вне .ConvoMain
+        pickerOpen: isPickerOpenIn(document),
         draftLength: draft.before.trim().length,
         wholeEmpty: !(draft.before + draft.after).trim(),
         focusTrigger: !emptyRequestedForFocus,
@@ -650,7 +676,10 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
     const activeSettings = settings;
     // Два разных бюджета: сбор контекста (история, /v1/models, картинки) и сам ответ модели.
     // Холодный prefill большой модели может занимать десятки секунд, поэтому у ответа таймаут больше.
-    const contextScope = withTimeout(controller.signal, 15000);
+    let timeoutPhase: 'context' | 'model' | undefined;
+    const contextScope = withTimeout(controller.signal, 15000, () => {
+        timeoutPhase = 'context';
+    });
     let modelScope: ReturnType<typeof withTimeout> | undefined;
 
     try {
@@ -705,26 +734,35 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
         });
 
         contextScope.clear();
-        modelScope = withTimeout(controller.signal, 60000);
-        await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after);
+        modelScope = withTimeout(controller.signal, 60000, () => {
+            timeoutPhase = 'model';
+        });
+        await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after, manual);
     } catch (error) {
         if (isAbortError(error)) {
             if (!controller.signal.aborted) {
-                // таймаут: подсказка не придёт, возвращаемся в idle
-                state = reduceSuggestion(state, {type: 'fail', requestId});
+                state = reduceSuggestion(state, manual
+                    ? {type: 'fail', requestId, message: timeoutMessage(timeoutPhase)}
+                    : {type: 'fail', requestId});
                 render();
             }
             return;
         }
 
-        if (error instanceof ApiError && manual) {
-            state = reduceSuggestion(state, {type: 'fail', requestId, message: `Ошибка API: ${error.status}`});
+        if (error instanceof ApiError) {
+            // Диагностика нужна в обоих режимах: автоматический молчит только в UI
+            Logger.error('composerAutocomplete: ошибка API', error.status, error.body);
+            state = reduceSuggestion(state, manual
+                ? {type: 'fail', requestId, message: `Ошибка API: ${error.status}`}
+                : {type: 'fail', requestId});
             render();
             return;
         }
 
         Logger.error('composerAutocomplete: ошибка запроса', error);
-        state = reduceSuggestion(state, {type: 'fail', requestId});
+        state = reduceSuggestion(state, manual
+            ? {type: 'fail', requestId, message: 'Ошибка запроса - проверьте API URL, ключ и модель'}
+            : {type: 'fail', requestId});
         render();
     } finally {
         contextScope.clear();
@@ -743,6 +781,7 @@ async function requestWithRetry(
     requestId: number,
     draft: string,
     draftAfter: string,
+    manual: boolean,
 ): Promise<void> {
     const run = async (maxChars: number): Promise<string[]> => {
         const prompt = makePrompt(maxChars);
@@ -781,6 +820,9 @@ async function requestWithRetry(
 
     if (requestId === requestSeq && !signal.aborted) {
         state = reduceSuggestion(state, {type: 'done', requestId});
+        if (state.status === 'idle' && manual) {
+            state = reduceSuggestion(state, {type: 'info', text: 'Модель не предложила вариантов'});
+        }
         render();
     }
 }
