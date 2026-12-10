@@ -44,7 +44,8 @@
 | Функция | Описание |
 | --- | --- |
 | **Фото-стикеры (умные подсказки)** | Всплывающие подсказки с фотографиями при вводе текста. Поиск по описанию к фото с поддержкой семантического анализа, нечёткого поиска (fuzzy matching), синонимов и основ слов |
-| **Галерея всех фото (Ctrl+Space)** | Модальное окно со всеми доступными фото-стикерами, поиском по описанию и панелью быстрой фильтрации по эмодзи |
+| **Автодополнение сообщений по Tab** | Варианты продолжения сообщения по истории чата через OpenAI-совместимый API: Tab - принять, Up/Down - выбрать, Ctrl+Space - открыть вручную, Esc - закрыть. По умолчанию выключено |
+| **Галерея всех фото (Ctrl+Shift+Space)** | Модальное окно со всеми доступными фото-стикерами, поиском по описанию и панелью быстрой фильтрации по эмодзи |
 | **Кэширование фотографий** | IndexedDB для локального кэширования альбомов, что ускоряет загрузку подсказок |
 | **Настраиваемые альбомы** | ID конкретных альбомов для подсказок (поддержка системных альбомов, например сохранённых фотографий). Пустое значение - все альбомы |
 
@@ -159,8 +160,12 @@ npm run build
 - **Поиск стикеров** - `AdvancedStickerFilter.test.ts`, `AdvancedStickerFilter.negative.test.ts`,
   `AdvancedStickerFilter.emoji.test.ts`, `StickerSearch.regression.test.ts`, `SemanticSearch.test.ts`,
   `SemanticMap.test.ts`, `FuzzyMatcher.test.ts`, `Stemmer.test.ts`, `EmojiSearch.test.ts`
-- **Утилиты** - `switchKeyboardLayout.test.ts`, `convertTextLayout.test.ts`, `extractQuotedTexts.test.ts`
-- **Модули** - `clipsAutoUnmute.test.ts`, `photoStickerEmoji.test.ts`
+- **Автодополнение сообщений** - `composerAutocomplete.test.ts`, `chatHistory.test.ts`,
+  `chatImages.test.ts`, `prompt.test.ts`, `openaiClient.test.ts`, `settings.test.ts`,
+  `suggestionUi.test.ts`
+- **Утилиты и модули** - `switchKeyboardLayout.test.ts`, `convertTextLayout.test.ts`,
+  `extractQuotedTexts.test.ts`, `clipsAutoUnmute.test.ts`, `photoStickerEmoji.test.ts`,
+  `ApiInteractor.test.ts`
 
 `npm test` прогоняет весь набор один раз, `npm run test:watch` - в режиме наблюдения,
 `npm run test:coverage` - с отчётом покрытия.
@@ -212,6 +217,16 @@ src/
 │   │   ├── VConfigField.vue     # Поле конфигурации
 │   │   └── VConfigPopup.vue     # Модальное окно настроек
 │   ├── messenger/               # Мессенджер
+│   │   ├── autocomplete/       # Автодополнение сообщений по Tab
+│   │   │   ├── chatHistory.ts  # История: Redux-стор → VK API → DOM
+│   │   │   ├── chatImages.ts   # Картинки вложений для send-images
+│   │   │   ├── composerAutocomplete.ts # Клавиши, состояния, запросы
+│   │   │   ├── errors.ts       # Проверки отмены
+│   │   │   ├── openaiClient.ts # OpenAI-совместимый клиент
+│   │   │   ├── prompt.ts       # Промпт и обрезка по бюджету
+│   │   │   ├── settings.ts     # Настройки автодополнения
+│   │   │   └── suggestionUi.ts # Ghost-текст и панель вариантов
+│   │   ├── composerText.ts      # Текст composer'а (общий с фото-стикерами)
 │   │   ├── messenger.ts         # Основная логика фото-стикеров
 │   │   ├── photoStickerEmoji.ts # Подбор эмодзи для панели фильтрации
 │   │   ├── photoStickerUtils.ts # Ключи и ссылки фотографий
@@ -259,6 +274,8 @@ src/
 
 - [docs/VK_PHOTO_STICKER_MODULE.md](docs/VK_PHOTO_STICKER_MODULE.md) - устройство модуля фото-стикеров и
   поискового движка
+- [docs/TAB_AUTOCOMPLETE.md](docs/TAB_AUTOCOMPLETE.md) - автодополнение сообщений по Tab: настройки,
+  горячие клавиши, подключение модели, приватность
 - [docs/archive](docs/archive/README.md) - исторические отчёты рефакторинга (январь 2026); часть описанных
   там компонентов с тех пор удалена или переименована
 

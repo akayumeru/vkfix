@@ -1,14 +1,18 @@
 import {Logger} from "./Logger";
-import {sleep} from "../common/helpers/sleep";
 
 export class APIInteractor {
-    static async callApiRaw(endpoint: string, data: BodyInit) {
+    static async callApiRaw(endpoint: string, data: BodyInit, signal?: AbortSignal) {
+        if (signal?.aborted) {
+            throw abortError();
+        }
+
         // data может содержать access_token в FormData - сам data в лог не пишем
         Logger.log('Call API Raw', endpoint)
         const response = await fetch(endpoint, {
             method: 'POST',
             body: data,
-            credentials: "same-origin"
+            credentials: "same-origin",
+            signal,
         })
         let result
         try {
@@ -19,8 +23,11 @@ export class APIInteractor {
         }
         Logger.log('Call API Raw result', result)
         if (result.error?.error_code === 6) {
-            await sleep(3000)
-            return APIInteractor.callApiRaw(endpoint, data)
+            await abortableSleep(3000, signal)
+            if (signal?.aborted) {
+                throw abortError()
+            }
+            return APIInteractor.callApiRaw(endpoint, data, signal)
         }
 
         return result
@@ -31,7 +38,31 @@ export class APIInteractor {
         // Сравнивать с undefined нужно через typeof: обращение к необъявленному глобалу бросило бы
         // ReferenceError до фолбэка, ради которого ветка и написана
         if (typeof MECommonContext !== 'undefined') {
-            return {response: await (await MECommonContext).browserEnv.api.request(cParams.method, cParams.data).response}
+            const context = await MECommonContext
+            const request = context.browserEnv.api.request(cParams.method, cParams.data)
+            const signal = cParams.signal
+            const onAbort = () => {
+                try {
+                    // abord - так называется метод отмены в самом VK API
+                    request.abord()
+                } catch {
+                    // запрос мог уже завершиться
+                }
+            }
+
+            if (signal) {
+                if (signal.aborted) {
+                    onAbort()
+                } else {
+                    signal.addEventListener('abort', onAbort, {once: true})
+                }
+            }
+
+            try {
+                return {response: await request.response}
+            } finally {
+                signal?.removeEventListener('abort', onAbort)
+            }
         }
 
         // Пример доступа к window страницы
@@ -57,8 +88,38 @@ export class APIInteractor {
             }
         }
 
-        return await APIInteractor.callApiRaw(endpoint, form)
+        return await APIInteractor.callApiRaw(endpoint, form, cParams.signal)
     }
+}
+
+/** Отмена в форме, которую понимают и fetch, и потребители APIInteractor */
+function abortError(): DOMException {
+    return new DOMException('Aborted', 'AbortError')
+}
+
+/** Пауза между попытками, которая прерывается отменой запроса */
+function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+        if (signal?.aborted) {
+            reject(abortError())
+            return
+        }
+
+        const timer = setTimeout(() => {
+            cleanup()
+            resolve()
+        }, ms)
+
+        const onAbort = () => {
+            clearTimeout(timer)
+            cleanup()
+            reject(abortError())
+        }
+
+        const cleanup = () => signal?.removeEventListener('abort', onAbort)
+
+        signal?.addEventListener('abort', onAbort, {once: true})
+    })
 }
 
 /**
@@ -86,4 +147,6 @@ export interface ICallApiParams {
     data?: {
         [U: string]: string | number;
     };
+    /** Отмена запроса: fetch получает signal, VK-запрос отменяется через abord() */
+    signal?: AbortSignal;
 }

@@ -14,6 +14,8 @@ export interface ConfigFieldInfo {
   type: 'checkbox' | 'text'
   icon: string
   description?: string
+  /** Прятать значение под паролем (ключи, токены) */
+  secret?: boolean
 }
 
 export interface ConfigSectionInfo {
@@ -51,7 +53,21 @@ export const configSections: ConfigSectionInfo[] = [
     id: 'messenger',
     title: 'Мессенджер',
     icon: Icon28MessagesOutline,
-    fieldKeys: ['messenger.photo-stickers', 'messenger.photo-stickers.albums'],
+    fieldKeys: [
+      'messenger.photo-stickers',
+      'messenger.photo-stickers.albums',
+      'messenger.tab-autocomplete',
+      'messenger.tab-autocomplete.api-url',
+      'messenger.tab-autocomplete.api-key',
+      'messenger.tab-autocomplete.model',
+      'messenger.tab-autocomplete.variants',
+      'messenger.tab-autocomplete.history-messages',
+      'messenger.tab-autocomplete.max-context-chars',
+      'messenger.tab-autocomplete.max-suggestion-tokens',
+      'messenger.tab-autocomplete.send-images',
+      'messenger.tab-autocomplete.max-images',
+      'messenger.tab-autocomplete.request-extra',
+    ],
   },
   {
     id: 'groups',
@@ -146,7 +162,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Всплывающие подсказки из фотографий с описанием',
     type: 'checkbox',
     icon: '🎭',
-    description: "Дополнительно: в чате по нажатию на Ctrl+Space открывается модальное окно со всеми доступными фотографиями."
+    description: "Дополнительно: в чате по нажатию на Ctrl+Shift+Space открывается модальное окно со всеми доступными фотографиями."
   },
   'messenger.photo-stickers.albums': {
     key: 'messenger.photo-stickers.albums',
@@ -154,6 +170,80 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     type: 'text',
     icon: '🗂️',
     description: 'Сохранённые фотографии: -15. Оставьте пустым для всех альбомов'
+  },
+  'messenger.tab-autocomplete': {
+    key: 'messenger.tab-autocomplete',
+    label: 'Автодополнение сообщений по Tab (OpenAI API)',
+    type: 'checkbox',
+    icon: '✨',
+    description: 'Подсказки-варианты по истории чата: Tab - принять, Esc - закрыть, Ctrl+Space - открыть вручную. По умолчанию выключено'
+  },
+  'messenger.tab-autocomplete.api-url': {
+    key: 'messenger.tab-autocomplete.api-url',
+    label: 'API URL (OpenAI-совместимый)',
+    type: 'text',
+    icon: '🌐',
+    description: 'Например, http://127.0.0.1:47831/v1 для локального сервера'
+  },
+  'messenger.tab-autocomplete.api-key': {
+    key: 'messenger.tab-autocomplete.api-key',
+    label: 'API-ключ',
+    type: 'text',
+    icon: '🔑',
+    secret: true,
+    description: 'Хранится локально в настройках скрипта и не попадает в репозиторий'
+  },
+  'messenger.tab-autocomplete.model': {
+    key: 'messenger.tab-autocomplete.model',
+    label: 'Модель',
+    type: 'text',
+    icon: '🤖',
+    description: 'Id модели из GET /v1/models. По умолчанию - локальная Qwen4 на Strata'
+  },
+  'messenger.tab-autocomplete.variants': {
+    key: 'messenger.tab-autocomplete.variants',
+    label: 'Сколько вариантов предлагать (1-5)',
+    type: 'text',
+    icon: '🔢'
+  },
+  'messenger.tab-autocomplete.history-messages': {
+    key: 'messenger.tab-autocomplete.history-messages',
+    label: 'Сколько сообщений истории загружать (20-1000)',
+    type: 'text',
+    icon: '🗨️'
+  },
+  'messenger.tab-autocomplete.max-context-chars': {
+    key: 'messenger.tab-autocomplete.max-context-chars',
+    label: 'Бюджет контекста, символов (1000-500000)',
+    type: 'text',
+    icon: '📏',
+    description: 'Больше истории - умнее подсказки, но первый запрос в чате дольше (дальше работает кэш промпта)'
+  },
+  'messenger.tab-autocomplete.max-suggestion-tokens': {
+    key: 'messenger.tab-autocomplete.max-suggestion-tokens',
+    label: 'Максимум токенов на ответ (16-1024)',
+    type: 'text',
+    icon: '✂️'
+  },
+  'messenger.tab-autocomplete.send-images': {
+    key: 'messenger.tab-autocomplete.send-images',
+    label: 'Отправлять картинки из чата модели',
+    type: 'checkbox',
+    icon: '🖼️',
+    description: 'Дороже по контексту и медленнее: картинки скачиваются, уменьшаются и кодируются. По умолчанию выключено'
+  },
+  'messenger.tab-autocomplete.max-images': {
+    key: 'messenger.tab-autocomplete.max-images',
+    label: 'Сколько последних картинок отправлять (0-5)',
+    type: 'text',
+    icon: '🖼️'
+  },
+  'messenger.tab-autocomplete.request-extra': {
+    key: 'messenger.tab-autocomplete.request-extra',
+    label: 'Дополнительные поля запроса (JSON)',
+    type: 'text',
+    icon: '🧩',
+    description: 'По умолчанию отключает reasoning у Qwen4: {"chat_template_kwargs":{"enable_thinking":false}}'
   },
   switchTextLayout: {
     key: 'switchTextLayout',

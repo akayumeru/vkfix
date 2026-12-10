@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-30003b1f]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-30003b1f]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-30003b1f]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-30003b1f]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-30003b1f]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-30003b1f]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-30003b1f]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-30003b1f]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-30003b1f]{flex-shrink:0}.v-config-field__input[data-v-30003b1f] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-30003b1f]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-30003b1f]{width:100%}.v-config-field--checkbox[data-v-30003b1f]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-dba3b78b]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-dba3b78b]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-dba3b78b]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-dba3b78b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-dba3b78b]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-dba3b78b]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-dba3b78b]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-dba3b78b]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-dba3b78b]{flex-shrink:0}.v-config-field__input[data-v-dba3b78b] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-dba3b78b]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-dba3b78b]{width:100%}.v-config-field--checkbox[data-v-dba3b78b]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-CvJmwzz1.js"(exports$1, module) {
+    "index-VLk25Jd6.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -41,6 +41,17 @@
         logging: false,
         "messenger.photo-stickers": false,
         "messenger.photo-stickers.albums": "-15,",
+        "messenger.tab-autocomplete": false,
+        "messenger.tab-autocomplete.api-url": "http://127.0.0.1:47831/v1",
+        "messenger.tab-autocomplete.api-key": "",
+        "messenger.tab-autocomplete.model": "qwen4-35b-a3b-gsq-rco-iq3_s",
+        "messenger.tab-autocomplete.variants": "3",
+        "messenger.tab-autocomplete.history-messages": "200",
+        "messenger.tab-autocomplete.max-context-chars": "64000",
+        "messenger.tab-autocomplete.max-suggestion-tokens": "160",
+        "messenger.tab-autocomplete.send-images": false,
+        "messenger.tab-autocomplete.max-images": "2",
+        "messenger.tab-autocomplete.request-extra": '{"chat_template_kwargs":{"enable_thinking":false}}',
         switchTextLayout: false,
         groupInfoTeleport: false,
         clipsAutoUnmute: false
@@ -2537,19 +2548,19 @@ true) {
       const leaveCbKey = Symbol("_leaveCb");
       const enterCbKey$1 = Symbol("_enterCb");
       function useTransitionState() {
-        const state = {
+        const state2 = {
           isMounted: false,
           isLeaving: false,
           isUnmounting: false,
           leavingVNodes: new Map()
         };
         onMounted(() => {
-          state.isMounted = true;
+          state2.isMounted = true;
         });
         onBeforeUnmount(() => {
-          state.isUnmounting = true;
+          state2.isUnmounting = true;
         });
-        return state;
+        return state2;
       }
       const TransitionHookValidator = [Function, Array];
       const BaseTransitionPropsValidators = {
@@ -2578,7 +2589,7 @@ onBeforeAppear: TransitionHookValidator,
         props: BaseTransitionPropsValidators,
         setup(props, { slots }) {
           const instance = getCurrentInstance();
-          const state = useTransitionState();
+          const state2 = useTransitionState();
           return () => {
             const children = slots.default && getTransitionRawChildren(slots.default(), true);
             if (!children || !children.length) {
@@ -2587,7 +2598,7 @@ onBeforeAppear: TransitionHookValidator,
             const child = findNonCommentChild(children);
             const rawProps = toRaw(props);
             const { mode } = rawProps;
-            if (state.isLeaving) {
+            if (state2.isLeaving) {
               return emptyPlaceholder(child);
             }
             const innerChild = getInnerChild$1(child);
@@ -2597,7 +2608,7 @@ onBeforeAppear: TransitionHookValidator,
             let enterHooks = resolveTransitionHooks(
               innerChild,
               rawProps,
-              state,
+              state2,
               instance,
 (hooks) => enterHooks = hooks
             );
@@ -2609,14 +2620,14 @@ onBeforeAppear: TransitionHookValidator,
               let leavingHooks = resolveTransitionHooks(
                 oldInnerChild,
                 rawProps,
-                state,
+                state2,
                 instance
               );
               setTransitionHooks(oldInnerChild, leavingHooks);
               if (mode === "out-in" && innerChild.type !== Comment) {
-                state.isLeaving = true;
+                state2.isLeaving = true;
                 leavingHooks.afterLeave = () => {
-                  state.isLeaving = false;
+                  state2.isLeaving = false;
                   if (!(instance.job.flags & 8)) {
                     instance.update();
                   }
@@ -2627,7 +2638,7 @@ onBeforeAppear: TransitionHookValidator,
               } else if (mode === "in-out" && innerChild.type !== Comment) {
                 leavingHooks.delayLeave = (el, earlyRemove, delayedLeave) => {
                   const leavingVNodesCache = getLeavingNodesForType(
-                    state,
+                    state2,
                     oldInnerChild
                   );
                   leavingVNodesCache[String(oldInnerChild.key)] = oldInnerChild;
@@ -2666,8 +2677,8 @@ onBeforeAppear: TransitionHookValidator,
         return child;
       }
       const BaseTransition = BaseTransitionImpl;
-      function getLeavingNodesForType(state, vnode) {
-        const { leavingVNodes } = state;
+      function getLeavingNodesForType(state2, vnode) {
+        const { leavingVNodes } = state2;
         let leavingVNodesCache = leavingVNodes.get(vnode.type);
         if (!leavingVNodesCache) {
           leavingVNodesCache = Object.create(null);
@@ -2675,7 +2686,7 @@ onBeforeAppear: TransitionHookValidator,
         }
         return leavingVNodesCache;
       }
-      function resolveTransitionHooks(vnode, props, state, instance, postClone) {
+      function resolveTransitionHooks(vnode, props, state2, instance, postClone) {
         const {
           appear,
           mode,
@@ -2694,7 +2705,7 @@ onBeforeAppear: TransitionHookValidator,
           onAppearCancelled
         } = props;
         const key = String(vnode.key);
-        const leavingVNodesCache = getLeavingNodesForType(state, vnode);
+        const leavingVNodesCache = getLeavingNodesForType(state2, vnode);
         const callHook2 = (hook, args) => {
           hook && callWithAsyncErrorHandling(
             hook,
@@ -2717,7 +2728,7 @@ onBeforeAppear: TransitionHookValidator,
           persisted,
           beforeEnter(el) {
             let hook = onBeforeEnter;
-            if (!state.isMounted) {
+            if (!state2.isMounted) {
               if (appear) {
                 hook = onBeforeAppear || onBeforeEnter;
               } else {
@@ -2739,7 +2750,7 @@ onBeforeAppear: TransitionHookValidator,
             let hook = onEnter;
             let afterHook = onAfterEnter;
             let cancelHook = onEnterCancelled;
-            if (!state.isMounted) {
+            if (!state2.isMounted) {
               if (appear) {
                 hook = onAppear || onEnter;
                 afterHook = onAfterAppear || onAfterEnter;
@@ -2775,7 +2786,7 @@ onBeforeAppear: TransitionHookValidator,
                 true
 );
             }
-            if (state.isUnmounting) {
+            if (state2.isUnmounting) {
               return remove2();
             }
             callHook2(onBeforeLeave, [el]);
@@ -2805,7 +2816,7 @@ onBeforeAppear: TransitionHookValidator,
             const hooks2 = resolveTransitionHooks(
               vnode2,
               props,
-              state,
+              state2,
               instance,
               postClone
             );
@@ -3189,7 +3200,7 @@ extend$1( Object.create(null), {
           $watch: (i) => instanceWatch.bind(i)
         })
       );
-      const hasSetupBinding = (state, key) => state !== EMPTY_OBJ && !state.__isScriptSetup && hasOwn(state, key);
+      const hasSetupBinding = (state2, key) => state2 !== EMPTY_OBJ && !state2.__isScriptSetup && hasOwn(state2, key);
       const PublicInstanceProxyHandlers = {
         get({ _: instance }, key) {
           if (key === "__v_skip") {
@@ -7323,7 +7334,7 @@ el._isVueCE && (/[A-Z]/.test(key) || !isString(nextValue))
         }),
         setup(props, { slots }) {
           const instance = getCurrentInstance();
-          const state = useTransitionState();
+          const state2 = useTransitionState();
           let prevChildren;
           let children;
           onUpdated(() => {
@@ -7377,7 +7388,7 @@ el._isVueCE && (/[A-Z]/.test(key) || !isString(nextValue))
                     resolveTransitionHooks(
                       child,
                       cssTransitionProps,
-                      state,
+                      state2,
                       instance
                     )
                   );
@@ -7394,7 +7405,7 @@ el._isVueCE && (/[A-Z]/.test(key) || !isString(nextValue))
               if (child.key != null) {
                 setTransitionHooks(
                   child,
-                  resolveTransitionHooks(child, cssTransitionProps, state, instance)
+                  resolveTransitionHooks(child, cssTransitionProps, state2, instance)
                 );
               }
             }
@@ -8290,7 +8301,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           interval = 100,
           canLoadMore = () => true
         } = options;
-        const state = reactive(useScroll(
+        const state2 = reactive(useScroll(
           element,
           {
             ...options,
@@ -8307,15 +8318,15 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         });
         const isElementVisible = useElementVisibility(observedElement);
         function checkAndLoad() {
-          state.measure();
+          state2.measure();
           if (!observedElement.value || !isElementVisible.value || !canLoadMore(observedElement.value))
             return;
           const { scrollHeight, clientHeight, scrollWidth, clientWidth } = observedElement.value;
           const isNarrower = direction === "bottom" || direction === "top" ? scrollHeight <= clientHeight : scrollWidth <= clientWidth;
-          if (state.arrivedState[direction] || isNarrower) {
+          if (state2.arrivedState[direction] || isNarrower) {
             if (!promise.value) {
               promise.value = Promise.all([
-                onLoadMore(state),
+                onLoadMore(state2),
                 new Promise((resolve) => setTimeout(resolve, interval))
               ]).finally(() => {
                 promise.value = null;
@@ -8325,7 +8336,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           }
         }
         const stop = watch(
-          () => [state.arrivedState[direction], isElementVisible.value],
+          () => [state2.arrivedState[direction], isElementVisible.value],
           checkAndLoad,
           { immediate: true }
         );
@@ -8493,7 +8504,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
   zoom: calc(1 / var(--device-pixel-ratio));
 }
 `;
-      function injectStyles() {
+      function injectStyles$1() {
         let style2 = "";
         style2 = `
     .im-mess 
@@ -8619,7 +8630,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           cancel();
         };
         let timeoutId = null;
-        const schedule = () => {
+        const schedule2 = () => {
           if (timeoutId != null) {
             clearTimeout(timeoutId);
           }
@@ -8650,12 +8661,12 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           pendingThis = this;
           pendingArgs = args;
           const isFirstCall = timeoutId == null;
-          schedule();
+          schedule2();
           if (leading && isFirstCall) {
             invoke();
           }
         };
-        debounced.schedule = schedule;
+        debounced.schedule = schedule2;
         debounced.cancel = cancel;
         debounced.flush = flush;
         signal?.addEventListener("abort", cancel, { once: true });
@@ -8707,9 +8718,9 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         for (let depth = 0; fiber && depth < 60; depth++) {
           let hook = fiber.memoizedState;
           for (let index = 0; hook && index < 30; index++) {
-            const state = hook.memoizedState;
-            if (state && typeof state === "object" && typeof state.showNext === "function" && state.listService && state.photoService) {
-              return state;
+            const state2 = hook.memoizedState;
+            if (state2 && typeof state2 === "object" && typeof state2.showNext === "function" && state2.listService && state2.photoService) {
+              return state2;
             }
             hook = hook.next;
           }
@@ -9268,12 +9279,16 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         });
       }
       class APIInteractor {
-        static async callApiRaw(endpoint, data) {
+        static async callApiRaw(endpoint, data, signal) {
+          if (signal?.aborted) {
+            throw abortError$1();
+          }
           Logger.log("Call API Raw", endpoint);
           const response = await fetch(endpoint, {
             method: "POST",
             body: data,
-            credentials: "same-origin"
+            credentials: "same-origin",
+            signal
           });
           let result;
           try {
@@ -9284,14 +9299,37 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           }
           Logger.log("Call API Raw result", result);
           if (result.error?.error_code === 6) {
-            await sleep(3e3);
-            return APIInteractor.callApiRaw(endpoint, data);
+            await abortableSleep(3e3, signal);
+            if (signal?.aborted) {
+              throw abortError$1();
+            }
+            return APIInteractor.callApiRaw(endpoint, data, signal);
           }
           return result;
         }
         static async callApi(cParams) {
           if (typeof MECommonContext !== "undefined") {
-            return { response: await (await MECommonContext).browserEnv.api.request(cParams.method, cParams.data).response };
+            const context = await MECommonContext;
+            const request = context.browserEnv.api.request(cParams.method, cParams.data);
+            const signal = cParams.signal;
+            const onAbort = () => {
+              try {
+                request.abord();
+              } catch {
+              }
+            };
+            if (signal) {
+              if (signal.aborted) {
+                onAbort();
+              } else {
+                signal.addEventListener("abort", onAbort, { once: true });
+              }
+            }
+            try {
+              return { response: await request.response };
+            } finally {
+              signal?.removeEventListener("abort", onAbort);
+            }
           }
           const pageWindow = unsafeWindow;
           const endpoint = `https://api.vk.com/method/${cParams.method}?v=5.251&client_id=6287487`;
@@ -9309,8 +9347,30 @@ toValue(firstParamTargets.value ? args[3] : args[2])
               form.set(key, cParams.data[key].toString());
             }
           }
-          return await APIInteractor.callApiRaw(endpoint, form);
+          return await APIInteractor.callApiRaw(endpoint, form, cParams.signal);
         }
+      }
+      function abortError$1() {
+        return new DOMException("Aborted", "AbortError");
+      }
+      function abortableSleep(ms, signal) {
+        return new Promise((resolve, reject) => {
+          if (signal?.aborted) {
+            reject(abortError$1());
+            return;
+          }
+          const timer = setTimeout(() => {
+            cleanup();
+            resolve();
+          }, ms);
+          const onAbort = () => {
+            clearTimeout(timer);
+            cleanup();
+            reject(abortError$1());
+          };
+          const cleanup = () => signal?.removeEventListener("abort", onAbort);
+          signal?.addEventListener("abort", onAbort, { once: true });
+        });
       }
       function getWebToken(pageWindow) {
         try {
@@ -11051,6 +11111,1956 @@ sortAndLimitResults(results, limit) {
           });
         }
       }
+      function getComposerText(element) {
+        if (!element) {
+          return "";
+        }
+        const innerHTML = element.innerHTML;
+        const withEmoji = innerHTML.replace(/<img[^>]*class="Emoji[^>]*alt="([^"]*)"[^>]*>/g, "$1");
+        const temp = document.createElement("div");
+        temp.innerHTML = withEmoji;
+        return temp.textContent || "";
+      }
+      function getComposerTextBeforeCaret(editor) {
+        const range = getCaretRange(editor);
+        if (!range) {
+          return getComposerText(editor);
+        }
+        const before = document.createRange();
+        before.selectNodeContents(editor);
+        before.setEnd(range.startContainer, range.startOffset);
+        return getComposerText(fragmentToElement(before.cloneContents()));
+      }
+      function getComposerTextAfterCaret(editor) {
+        const range = getCaretRange(editor);
+        if (!range) {
+          return "";
+        }
+        const after = document.createRange();
+        after.setStart(range.endContainer, range.endOffset);
+        after.setEnd(editor, editor.childNodes.length);
+        return getComposerText(fragmentToElement(after.cloneContents()));
+      }
+      function getCaretRange(editor) {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) {
+          return null;
+        }
+        const range = selection.getRangeAt(0);
+        if (!editor.contains(range.startContainer)) {
+          return null;
+        }
+        return range;
+      }
+      function fragmentToElement(fragment) {
+        const element = document.createElement("div");
+        element.appendChild(fragment);
+        return element;
+      }
+      function isAbortError(error) {
+        return error instanceof DOMException ? error.name === "AbortError" : error?.name === "AbortError";
+      }
+      function abortError() {
+        return new DOMException("Aborted", "AbortError");
+      }
+      function withTimeout$1(signal, ms) {
+        const controller = new AbortController();
+        const onAbort = () => controller.abort();
+        if (signal.aborted) {
+          controller.abort();
+        } else {
+          signal.addEventListener("abort", onAbort, { once: true });
+        }
+        const timer = setTimeout(() => controller.abort(), ms);
+        return {
+          signal: controller.signal,
+          clear() {
+            clearTimeout(timer);
+            signal.removeEventListener("abort", onAbort);
+          }
+        };
+      }
+      const ATTACHMENT_LABELS = {
+        photo: "фото",
+        sticker: "стикер",
+        video: "видео",
+        audio: "аудио",
+        audio_message: "голосовое",
+        audioPlaylists: "аудио",
+        doc: "файл",
+        wall: "запись",
+        link: "ссылка",
+        gift: "подарок"
+      };
+      function attachmentLabel(type) {
+        return ATTACHMENT_LABELS[type] ?? type;
+      }
+      function toMillis(value) {
+        const numeric = typeof value === "number" ? value : Number(value);
+        if (!Number.isFinite(numeric) || numeric <= 0) {
+          return void 0;
+        }
+        return numeric < 1e12 ? numeric * 1e3 : numeric;
+      }
+      function toRecord(value) {
+        return value && typeof value === "object" ? value : void 0;
+      }
+      function textFromChunks(chunks) {
+        if (!Array.isArray(chunks)) {
+          return "";
+        }
+        return chunks.map((chunk) => {
+          const record = toRecord(chunk);
+          return typeof record?.text === "string" ? record.text : "";
+        }).join("");
+      }
+      function peerName(peer) {
+        const record = toRecord(peer);
+        if (!record) {
+          return void 0;
+        }
+        switch (record.kind) {
+          case "User": {
+            const name = [record.firstName, record.lastName].filter((part) => typeof part === "string" && part).join(" ");
+            return name || void 0;
+          }
+          case "Group":
+            return typeof record.name === "string" ? record.name : void 0;
+          case "Chat":
+            return typeof record.title === "string" ? record.title : void 0;
+          default:
+            return void 0;
+        }
+      }
+      function lookupPeer(peers, id) {
+        if (typeof id !== "number") {
+          return void 0;
+        }
+        if (peers instanceof Map) {
+          return peers.get(id);
+        }
+        const record = toRecord(peers);
+        return record ? record[id] : void 0;
+      }
+      function pickSizeUrl(sizes) {
+        if (sizes instanceof Map) {
+          for (const key of ["o", "m", "s"]) {
+            const size2 = sizes.get(key);
+            const url = toRecord(size2)?.url;
+            if (typeof url === "string") {
+              return url;
+            }
+          }
+          for (const size2 of sizes.values()) {
+            const url = toRecord(size2)?.url;
+            if (typeof url === "string") {
+              return url;
+            }
+          }
+          return void 0;
+        }
+        if (Array.isArray(sizes)) {
+          const sorted = [...sizes].sort((a, b) => {
+            const widthA = Number(toRecord(a)?.width ?? 0);
+            const widthB = Number(toRecord(b)?.width ?? 0);
+            return widthB - widthA;
+          });
+          const url = toRecord(sorted[0])?.url;
+          return typeof url === "string" ? url : void 0;
+        }
+        return void 0;
+      }
+      function storeAttachments(attaches) {
+        const record = toRecord(attaches);
+        if (!record) {
+          return [];
+        }
+        const result = [];
+        for (const [key, value] of Object.entries(record)) {
+          if (key === "photos" && value && typeof value === "object") {
+            for (const photo of Object.values(value)) {
+              const photoRecord = toRecord(photo);
+              const url = pickSizeUrl(photoRecord?.sizes) ?? (typeof photoRecord?.originalImage === "string" ? photoRecord.originalImage : void 0);
+              result.push({
+                type: "photo",
+                url,
+                caption: typeof photoRecord?.caption === "string" ? photoRecord.caption : void 0
+              });
+            }
+            continue;
+          }
+          result.push({ type: key });
+        }
+        return result;
+      }
+      function apiAttachment(raw) {
+        const record = toRecord(raw);
+        const type = typeof record?.type === "string" ? record.type : void 0;
+        if (!record || !type) {
+          return void 0;
+        }
+        switch (type) {
+          case "photo": {
+            const photo = toRecord(record.photo);
+            return {
+              type,
+              url: pickSizeUrl(photo?.sizes),
+              caption: typeof photo?.text === "string" && photo.text ? photo.text : void 0
+            };
+          }
+          case "video": {
+            const video = toRecord(record.video);
+            return { type, caption: typeof video?.title === "string" ? video.title : void 0 };
+          }
+          case "audio": {
+            const audio = toRecord(record.audio);
+            const title2 = [audio?.artist, audio?.title].filter((part) => typeof part === "string" && part).join(" - ");
+            return { type, caption: title2 || void 0 };
+          }
+          case "doc": {
+            const doc2 = toRecord(record.doc);
+            return { type, caption: typeof doc2?.title === "string" ? doc2.title : void 0 };
+          }
+          case "link": {
+            const link = toRecord(record.link);
+            return { type, caption: typeof link?.title === "string" ? link.title : void 0 };
+          }
+          default:
+            return { type };
+        }
+      }
+      function storeReply(raw, peers) {
+        const record = toRecord(raw);
+        if (!record) {
+          return void 0;
+        }
+        const text = textFromChunks(record.chunks);
+        const author = record.isOut ? "Я" : peerName(lookupPeer(peers, record.authorId));
+        const joined = [author, text].filter(Boolean).join(": ");
+        return joined || void 0;
+      }
+      function apiReply(raw, profiles, groups) {
+        const record = toRecord(raw);
+        if (!record) {
+          return void 0;
+        }
+        const text = typeof record.text === "string" ? record.text : "";
+        const author = entityName(record.from_id, profiles, groups);
+        const joined = [author, text].filter(Boolean).join(": ");
+        return joined || void 0;
+      }
+      function entityName(id, profiles, groups) {
+        const list = Array.isArray(profiles) ? profiles : [];
+        const groupsList = Array.isArray(groups) ? groups : [];
+        const numeric = Number(id);
+        if (numeric < 0) {
+          const group = groupsList.map(toRecord).find((record) => Number(record?.id) === Math.abs(numeric));
+          return typeof group?.name === "string" ? group.name : void 0;
+        }
+        const profile = list.map(toRecord).find((record) => Number(record?.id) === numeric);
+        if (!profile) {
+          return void 0;
+        }
+        const name = [profile.first_name, profile.last_name].filter((part) => typeof part === "string" && part).join(" ");
+        return name || void 0;
+      }
+      function fromStoreItem(raw, peers) {
+        const item = toRecord(raw);
+        const cmid = item?.cmid;
+        if (!item || typeof cmid !== "number") {
+          return void 0;
+        }
+        const text = textFromChunks(item.chunks);
+        const attachments = storeAttachments(item.attaches);
+        const reply = storeReply(item.replyMessage, peers);
+        if (!text && attachments.length === 0 && !reply) {
+          return void 0;
+        }
+        const isOut = Boolean(item.isOut);
+        const authorName = isOut ? "Я" : peerName(lookupPeer(peers, item.authorId)) ?? "Собеседник";
+        return {
+          id: `vk:${item.peerId ?? 0}:${cmid}`,
+          authorId: typeof item.authorId === "number" ? item.authorId : void 0,
+          authorName,
+          sentAtMs: toMillis(item.sentAt) ?? 0,
+          isOut,
+          text,
+          attachments,
+          reply
+        };
+      }
+      function fromApiItem(raw, profiles, groups) {
+        const item = toRecord(raw);
+        const cmid = item?.conversation_message_id ?? item?.cmid;
+        if (!item || typeof cmid !== "number") {
+          return void 0;
+        }
+        const text = typeof item.text === "string" ? item.text : "";
+        const attachments = Array.isArray(item.attachments) ? item.attachments.map(apiAttachment).filter((attachment) => attachment !== void 0) : [];
+        const reply = apiReply(item.reply_message, profiles, groups);
+        if (!text && attachments.length === 0 && !reply) {
+          return void 0;
+        }
+        const isOut = Boolean(item.out);
+        return {
+          id: `vk:${item.peer_id ?? 0}:${cmid}`,
+          apiId: typeof item.id === "number" ? item.id : void 0,
+          authorId: typeof item.from_id === "number" ? item.from_id : void 0,
+          authorName: isOut ? "Я" : entityName(item.from_id, profiles, groups) ?? "Собеседник",
+          sentAtMs: toMillis(item.date) ?? 0,
+          isOut,
+          text,
+          attachments,
+          reply
+        };
+      }
+      function fromDom(block, index) {
+        const message = block.querySelector(".ConvoMessage") ?? block;
+        const isOut = message.classList.contains("ConvoMessage--out");
+        const author = message.querySelector(".ConvoMessage__authorName")?.textContent?.trim();
+        const textEl = message.querySelector(".ConvoMessage__text");
+        const text = getComposerText(textEl);
+        const reply = message.querySelector(".ConvoMessage__reply")?.textContent?.trim() || void 0;
+        const attachments = [];
+        const roots = message.querySelectorAll(".ConvoMessage__attachments, .ConvoMessage__mediaAttachments");
+        const seen = new Set();
+        roots.forEach((root2) => {
+          root2.querySelectorAll("img").forEach((img) => {
+            if (img.closest(".Emoji")) {
+              return;
+            }
+            const url = img.currentSrc || img.src;
+            if (!url || seen.has(url)) {
+              return;
+            }
+            seen.add(url);
+            attachments.push({ type: "photo", url, caption: img.alt || void 0 });
+          });
+          root2.querySelectorAll(".AttachmentCell__headline").forEach((headline) => {
+            const caption = headline.textContent?.trim();
+            if (caption) {
+              attachments.push({ type: "attach", caption });
+            }
+          });
+        });
+        if (!text && attachments.length === 0 && !reply) {
+          return void 0;
+        }
+        return {
+          id: `dom:${index}`,
+          authorName: isOut ? "Я" : author || "Собеседник",
+          sentAtMs: index,
+          isOut,
+          text,
+          attachments,
+          reply
+        };
+      }
+      function mergeMessages(...lists) {
+        const byId = new Map();
+        for (const list of lists) {
+          for (const message of list) {
+            const previous = byId.get(message.id);
+            if (!previous || message.sentAtMs >= previous.sentAtMs) {
+              byId.set(message.id, message);
+            }
+          }
+        }
+        return [...byId.values()].sort((a, b) => a.sentAtMs - b.sentAtMs || a.id.localeCompare(b.id));
+      }
+      async function getVkState() {
+        if (typeof MECommonContext === "undefined") {
+          return void 0;
+        }
+        try {
+          const context = await withTimeout(MECommonContext, 1500);
+          const store = context?.store;
+          const state2 = store && typeof store.getState === "function" ? store.getState() : void 0;
+          return state2 ? state2 : void 0;
+        } catch (error) {
+          Logger.info("chatHistory: состояние VK недоступно", error);
+          return void 0;
+        }
+      }
+      function withTimeout(promise, ms) {
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("timeout")), ms);
+          promise.then(
+            (value) => {
+              clearTimeout(timer);
+              resolve(value);
+            },
+            (error) => {
+              clearTimeout(timer);
+              reject(error);
+            }
+          );
+        });
+      }
+      async function readFromStore(peerId) {
+        const state2 = await getVkState();
+        if (!state2) {
+          return void 0;
+        }
+        const convos = state2.convos;
+        const convo = convos instanceof Map ? convos.get(peerId) : void 0;
+        const history = toRecord(toRecord(convo)?.history);
+        const confirmed = history?.confirmed;
+        if (!Array.isArray(confirmed)) {
+          return void 0;
+        }
+        const messages = [];
+        for (const patch of confirmed) {
+          const record = toRecord(patch);
+          if (record?.kind !== "Node") {
+            continue;
+          }
+          const message = fromStoreItem(record.item, state2.peers);
+          if (message) {
+            messages.push(message);
+          }
+        }
+        const peers = state2.peers;
+        const title2 = peerName(peers instanceof Map ? peers.get(peerId) : void 0);
+        return { messages, title: title2 };
+      }
+      function readFromDom(root2) {
+        if (typeof document === "undefined") {
+          return void 0;
+        }
+        const scope = document;
+        const blocks = [...scope.querySelectorAll(".ConvoHistory__messageBlock")];
+        if (!blocks.length) {
+          return void 0;
+        }
+        const messages = blocks.map((block, index) => fromDom(block, index)).filter((message) => message !== void 0);
+        const title2 = scope.querySelector(".ConvoTitle__title")?.textContent?.trim();
+        return { messages, title: title2 };
+      }
+      const vkHistoryApi = {
+        async getHistory({ peerId, count, startMessageId, signal }) {
+          const data = { peer_id: peerId, count };
+          if (startMessageId !== void 0) {
+            data.start_message_id = startMessageId;
+          }
+          const result = await APIInteractor.callApi({ method: "messages.getHistory", data, signal });
+          if (result?.error) {
+            Logger.error("chatHistory: VK API вернул ошибку истории", result.error);
+            throw new Error(`VK API error: ${result.error.error_msg ?? result.error.error_code ?? "unknown"}`);
+          }
+          return result?.response ?? {};
+        }
+      };
+      const HISTORY_CACHE_TTL = 10 * 60 * 1e3;
+      const HISTORY_CACHE_LIMIT = 5;
+      const HISTORY_PAGE_SIZE = 200;
+      const historyCache = new Map();
+      const inFlightPrefetch = new Map();
+      function getCached(peerId) {
+        const entry = historyCache.get(peerId);
+        if (!entry) {
+          return void 0;
+        }
+        historyCache.delete(peerId);
+        historyCache.set(peerId, entry);
+        return entry;
+      }
+      function saveCached(peerId, entry) {
+        historyCache.delete(peerId);
+        historyCache.set(peerId, entry);
+        while (historyCache.size > HISTORY_CACHE_LIMIT) {
+          const oldest = historyCache.keys().next().value;
+          if (oldest === void 0) {
+            break;
+          }
+          historyCache.delete(oldest);
+        }
+      }
+      async function prefetchHistory(peerId, options = {}) {
+        const pending = inFlightPrefetch.get(peerId);
+        if (pending) {
+          if (!pending.signal?.aborted) {
+            return pending.promise;
+          }
+          inFlightPrefetch.delete(peerId);
+        }
+        const promise = runPrefetch(peerId, options).finally(() => {
+          if (inFlightPrefetch.get(peerId)?.promise === promise) {
+            inFlightPrefetch.delete(peerId);
+          }
+        });
+        inFlightPrefetch.set(peerId, { promise, signal: options.signal });
+        return promise;
+      }
+      async function runPrefetch(peerId, options) {
+        const api = options.api ?? vkHistoryApi;
+        const now = options.now ?? Date.now;
+        const signal = options.signal;
+        const limit = options.historyMessages ?? 200;
+        let entry = getCached(peerId);
+        if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL) {
+          entry = { messages: entry.messages, nextCursor: entry.nextCursor, fetchedAt: Number.NEGATIVE_INFINITY };
+        }
+        if (entry && entry.fetchedAt !== Number.NEGATIVE_INFINITY && entry.nextCursor === void 0) {
+          return entry;
+        }
+        if (!entry) {
+          entry = { messages: [], fetchedAt: now() };
+        }
+        let failed = false;
+        while (entry.messages.length < limit) {
+          if (signal?.aborted) {
+            throw abortError();
+          }
+          const requested = Math.min(HISTORY_PAGE_SIZE, limit - entry.messages.length);
+          let page;
+          try {
+            page = await api.getHistory({
+              peerId,
+              count: requested,
+              startMessageId: entry.nextCursor,
+              signal
+            });
+          } catch (error) {
+            if (isAbortError(error)) {
+              throw error;
+            }
+            Logger.error("chatHistory: не удалось загрузить историю", error);
+            failed = true;
+            break;
+          }
+          const items = Array.isArray(page.items) ? page.items : [];
+          if (!items.length) {
+            entry.nextCursor = void 0;
+            break;
+          }
+          const mapped = items.map((item) => fromApiItem(item, page.profiles, page.groups)).filter((message) => message !== void 0);
+          entry.messages = mergeMessages(entry.messages, mapped);
+          const last = toRecord(items[items.length - 1]);
+          const cursor = typeof last?.id === "number" ? last.id : void 0;
+          if (cursor === void 0 || cursor === entry.nextCursor) {
+            entry.nextCursor = void 0;
+            break;
+          }
+          entry.nextCursor = cursor;
+        }
+        entry.fetchedAt = failed ? Number.NEGATIVE_INFINITY : now();
+        saveCached(peerId, entry);
+        return entry;
+      }
+      async function waitAtMost(promise, ms) {
+        let timer;
+        try {
+          return await Promise.race([
+            promise,
+            new Promise((resolve) => {
+              timer = setTimeout(() => resolve(void 0), ms);
+            })
+          ]);
+        } finally {
+          if (timer !== void 0) {
+            clearTimeout(timer);
+          }
+        }
+      }
+      async function readHistory(peerId, options = {}) {
+        const store = await readFromStore(peerId);
+        const storeChars = (store?.messages ?? []).reduce((sum, message) => sum + message.text.length, 0);
+        let api;
+        if (storeChars < (options.budgetChars ?? 4e3)) {
+          try {
+            api = await waitAtMost(prefetchHistory(peerId, {
+              signal: options.signal,
+              historyMessages: options.historyMessages,
+              api: options.api,
+              now: options.now
+            }), 3e3);
+          } catch (error) {
+            if (isAbortError(error)) {
+              throw error;
+            }
+          }
+        }
+        const messages = mergeMessages(api?.messages ?? [], store?.messages ?? []);
+        if (messages.length) {
+          return { messages, title: store?.title ?? api?.title };
+        }
+        return readFromDom() ?? { messages: [] };
+      }
+      function selectRecentImageUrls(messages, maxImages) {
+        if (maxImages <= 0) {
+          return [];
+        }
+        const seen = new Set();
+        const result = [];
+        for (let i = messages.length - 1; i >= 0 && result.length < maxImages; i--) {
+          const attachments = messages[i].attachments;
+          for (let j = attachments.length - 1; j >= 0; j--) {
+            const attachment = attachments[j];
+            if (attachment.type !== "photo" || !attachment.url || seen.has(attachment.url)) {
+              continue;
+            }
+            seen.add(attachment.url);
+            result.push(attachment.url);
+            if (result.length >= maxImages) {
+              break;
+            }
+          }
+        }
+        return result.reverse();
+      }
+      class BoundedCache {
+        constructor(limit) {
+          this.limit = limit;
+        }
+        limit;
+        map = new Map();
+        get(key) {
+          return this.map.get(key);
+        }
+        set(key, value) {
+          this.map.delete(key);
+          this.map.set(key, value);
+          while (this.map.size > this.limit) {
+            const oldest = this.map.keys().next().value;
+            if (oldest === void 0) {
+              break;
+            }
+            this.map.delete(oldest);
+          }
+        }
+        get size() {
+          return this.map.size;
+        }
+      }
+      const MAX_IMAGE_SIDE = 768;
+      const imageCache = new BoundedCache(20);
+      const defaultDeps = {
+        fetch: (input, init2) => fetch(input, init2),
+        decode: (blob) => createImageBitmap(blob),
+        draw: (bitmap, width, height) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext("2d");
+          if (!context) {
+            return void 0;
+          }
+          context.drawImage(bitmap, 0, 0, width, height);
+          return canvas.toDataURL("image/jpeg", 0.7);
+        }
+      };
+      async function loadImageDataUrl(url, signal, deps = defaultDeps, cache2 = imageCache) {
+        const cached = cache2.get(url);
+        if (cached) {
+          return cached;
+        }
+        try {
+          const response = await deps.fetch(url, { mode: "cors", signal });
+          if (!response.ok) {
+            return void 0;
+          }
+          const bitmap = await deps.decode(await response.blob());
+          const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
+          const width = Math.max(1, Math.round(bitmap.width * scale));
+          const height = Math.max(1, Math.round(bitmap.height * scale));
+          const dataUrl = deps.draw(bitmap, width, height);
+          if (dataUrl) {
+            cache2.set(url, dataUrl);
+          }
+          return dataUrl;
+        } catch (error) {
+          if (isAbortError(error)) {
+            throw error;
+          }
+          return void 0;
+        }
+      }
+      function buildImagePart(dataUrl) {
+        return { type: "image_url", image_url: { url: dataUrl } };
+      }
+      const CHARS_PER_TOKEN = 2.5;
+      function clampInt(value, fallback, min, max) {
+        const raw = typeof value === "number" ? value : parseInt(String(value ?? "").trim(), 10);
+        if (!Number.isFinite(raw)) {
+          return fallback;
+        }
+        return Math.min(max, Math.max(min, Math.trunc(raw)));
+      }
+      function parseRequestExtra(raw, onError) {
+        if (typeof raw !== "string" || raw.trim() === "") {
+          return {};
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return parsed;
+          }
+          onError?.("settings: request-extra должен быть JSON-объектом, поле проигнорировано");
+          return {};
+        } catch {
+          onError?.("settings: невалидный JSON в request-extra, поле проигнорировано");
+          return {};
+        }
+      }
+      function computeCharBudget(maxChars, contextLength) {
+        if (!contextLength || contextLength <= 0) {
+          return Math.min(maxChars, 2e5);
+        }
+        return Math.min(maxChars, Math.floor(contextLength * 0.8 * CHARS_PER_TOKEN));
+      }
+      function intSetting(key, min, max) {
+        const fallback = clampInt(getDefaultValue(key, "text"), min, min, max);
+        return clampInt(GlobalConfig.Config.get(key), fallback, min, max);
+      }
+      function readAutocompleteSettings() {
+        const text = (key) => String(GlobalConfig.Config.get(key) ?? "");
+        return {
+          enabled: GlobalConfig.Config.get("messenger.tab-autocomplete") === true,
+          apiUrl: text("messenger.tab-autocomplete.api-url").trim().replace(/\/+$/, ""),
+          apiKey: text("messenger.tab-autocomplete.api-key").trim(),
+          model: text("messenger.tab-autocomplete.model").trim(),
+          variants: intSetting("messenger.tab-autocomplete.variants", 1, 5),
+          historyMessages: intSetting("messenger.tab-autocomplete.history-messages", 20, 1e3),
+          maxContextChars: intSetting("messenger.tab-autocomplete.max-context-chars", 1e3, 5e5),
+          maxSuggestionTokens: intSetting("messenger.tab-autocomplete.max-suggestion-tokens", 16, 1024),
+          sendImages: GlobalConfig.Config.get("messenger.tab-autocomplete.send-images") === true,
+          maxImages: intSetting("messenger.tab-autocomplete.max-images", 0, 5),
+          requestExtra: parseRequestExtra(
+            text("messenger.tab-autocomplete.request-extra"),
+            (message) => Logger.warn(message)
+          )
+        };
+      }
+      function attachmentMarker(attachment) {
+        const label = attachmentLabel(attachment.type);
+        return `[${label}${attachment.caption ? `: ${attachment.caption}` : ""}]`;
+      }
+      function formatChatMessage(message) {
+        const parts = [];
+        const text = message.text.trim();
+        if (text) {
+          parts.push(`${message.authorName}: ${text}`);
+        } else {
+          parts.push(message.authorName);
+        }
+        for (const attachment of message.attachments) {
+          parts.push(attachmentMarker(attachment));
+        }
+        if (message.reply) {
+          parts.push(`(ответ на: ${message.reply})`);
+        }
+        return parts.join(" ");
+      }
+      function buildSystemPrompt(variants) {
+        return `Ты - автодополнение поля ввода в мессенджере ВКонтакте.
+Тебе дают историю переписки и черновик пользователя. Верни JSON-массив из 1-${variants} вариантов продолжения.
+- Если черновик не пуст: каждый вариант - ТОЛЬКО недостающий текст, который продолжает черновик; не повторяй уже написанное.
+- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту.
+- Если черновик пуст, но после каретки есть текст: предложи начало, с которым текст после каретки образует связное сообщение.
+- Учитывай имена, стиль общения, факты и договорённости из истории.
+- Пиши кратко, как живой человек. Без markdown и пояснений. Экранируй кавычки внутри строк как в JSON.
+- Если подходящих вариантов нет - верни [].`;
+      }
+      function trimHistory(messages, budgetChars) {
+        if (budgetChars <= 0) {
+          return { messages: [], dropped: messages.length, truncated: false };
+        }
+        const kept = [];
+        let used = 0;
+        let truncated = false;
+        for (let i = messages.length - 1; i >= 0; i--) {
+          const message = messages[i];
+          const line = formatChatMessage(message) + "\n";
+          if (used + line.length <= budgetChars) {
+            kept.unshift(message);
+            used += line.length;
+            continue;
+          }
+          if (kept.length === 0) {
+            const oneCharLength = formatChatMessage({ ...message, text: "x" }).length;
+            const available = budgetChars - used - oneCharLength - 1;
+            if (available > 40) {
+              const candidate = { ...message, text: message.text.slice(0, available) + "…" };
+              if (formatChatMessage(candidate).length + 1 <= budgetChars) {
+                kept.unshift(candidate);
+                truncated = true;
+              }
+            }
+          }
+          break;
+        }
+        return { messages: kept, dropped: messages.length - kept.length, truncated };
+      }
+      function buildPrompt(input) {
+        const system = buildSystemPrompt(input.variants);
+        const title2 = input.title?.trim();
+        const header = `${title2 ? `Чат: ${title2}
+` : ""}История (старые → новые):
+`;
+        const after = input.draftAfter?.trim();
+        const footer = `${after ? `
+После каретки: ${after}` : ""}
+
+Черновик: ${input.draftBefore}`;
+        const reserved = system.length + header.length + footer.length + 16;
+        const historyBudget = Math.max(0, input.maxChars - reserved);
+        const trimmed = trimHistory(input.messages, historyBudget);
+        const historyText = trimmed.messages.map((message) => formatChatMessage(message) + "\n").join("");
+        const userText = `${header}${historyText}${footer}`;
+        const imageParts = [];
+        if (input.imageDataUrls?.length) {
+          imageParts.push({ type: "text", text: "Фото из чата:" });
+          for (const url of input.imageDataUrls) {
+            imageParts.push(buildImagePart(url));
+          }
+        }
+        const content = imageParts.length ? [{ type: "text", text: userText }, ...imageParts] : userText;
+        return {
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content }
+          ],
+          usedMessages: trimmed.messages.length,
+          droppedMessages: trimmed.dropped,
+          truncated: trimmed.truncated
+        };
+      }
+      function estimatePromptTokens(prompt) {
+        const chars = prompt.messages.reduce((sum, message) => {
+          if (typeof message.content === "string") {
+            return sum + message.content.length;
+          }
+          return sum + message.content.reduce((inner, part) => inner + (part.type === "text" ? part.text.length : 1e3), 0);
+        }, 0);
+        return Math.ceil(chars / CHARS_PER_TOKEN);
+      }
+      class ApiError extends Error {
+        constructor(status, body) {
+          super(`API ${status}`);
+          this.status = status;
+          this.body = body;
+          this.name = "ApiError";
+        }
+        status;
+        body;
+      }
+      function shouldRetryWithSmallerContext(status, body) {
+        if (status !== 400 && status !== 413) {
+          return false;
+        }
+        return /context|too long|length|token/i.test(body);
+      }
+      function splitSseBuffer(buffer) {
+        const normalized = buffer.replace(/\r\n/g, "\n");
+        const blocks = normalized.split("\n\n");
+        const rest = blocks.pop() ?? "";
+        const payloads = [];
+        for (const block of blocks) {
+          for (const line of block.split("\n")) {
+            if (line.startsWith("data:")) {
+              payloads.push(line.slice(5).trim());
+            }
+          }
+        }
+        return { payloads, rest };
+      }
+      function createVariantParser() {
+        const variants = [];
+        let whole = "";
+        let started = false;
+        let closed = false;
+        let inString = false;
+        let escaped = false;
+        let rawString = "";
+        return {
+          push(chunk) {
+            whole += chunk;
+            for (const char of chunk) {
+              if (!started) {
+                if (char === "[") {
+                  started = true;
+                  closed = false;
+                }
+                continue;
+              }
+              if (inString) {
+                if (escaped) {
+                  rawString += char;
+                  escaped = false;
+                } else if (char === "\\") {
+                  rawString += char;
+                  escaped = true;
+                } else if (char === '"') {
+                  inString = false;
+                  try {
+                    const value = JSON.parse(`"${rawString}"`);
+                    if (typeof value === "string" && value.trim()) {
+                      variants.push(value);
+                    }
+                  } catch {
+                  }
+                  rawString = "";
+                } else {
+                  rawString += char;
+                }
+              } else if (char === '"') {
+                inString = true;
+              } else if (char === "]") {
+                started = false;
+                closed = true;
+              }
+            }
+            return [...variants];
+          },
+          finish() {
+            if (variants.length) {
+              return [...variants];
+            }
+            if (whole.includes("[") && !closed) {
+              return [];
+            }
+            return parseFallbackVariants(whole);
+          }
+        };
+      }
+      function parseFallbackVariants(text) {
+        const original = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+        if (!original) {
+          return [];
+        }
+        let candidate = original;
+        const start = candidate.indexOf("[");
+        const end = candidate.lastIndexOf("]");
+        if (start !== -1 && end > start) {
+          candidate = candidate.slice(start, end + 1);
+        }
+        try {
+          const parsed = JSON.parse(candidate);
+          if (Array.isArray(parsed)) {
+            return parsed.filter((item) => typeof item === "string" && item.trim() !== "").map((item) => item.trim());
+          }
+        } catch {
+        }
+        return [original];
+      }
+      function cleanVariant(variant, draft) {
+        let value = variant.replace(/\r\n/g, "\n").trim();
+        if (!value) {
+          return "";
+        }
+        if (value.startsWith('"') && value.endsWith('"') || value.startsWith("«") && value.endsWith("»")) {
+          value = value.slice(1, -1).trim();
+        }
+        if (draft && value.startsWith(draft)) {
+          value = value.slice(draft.length).trimStart();
+        }
+        return value;
+      }
+      function logRequestError(error) {
+        if (error?.name === "AbortError") {
+          return;
+        }
+        Logger.error("openaiClient: ошибка запроса подсказки", error);
+      }
+      async function requestVariants(options) {
+        const { settings: settings2, messages, signal, onVariants } = options;
+        const url = `${settings2.apiUrl}/chat/completions`;
+        const headers = { "Content-Type": "application/json" };
+        if (settings2.apiKey) {
+          headers.Authorization = `Bearer ${settings2.apiKey}`;
+        }
+        const body = {
+          model: settings2.model,
+          messages,
+          max_tokens: settings2.maxSuggestionTokens,
+          temperature: 0.7,
+          top_p: 0.9,
+          stream: true,
+          ...settings2.requestExtra
+        };
+        const response = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(body),
+          signal
+        });
+        if (!response.ok) {
+          const text = await response.text().catch(() => "");
+          throw new ApiError(response.status, text);
+        }
+        const parser = createVariantParser();
+        let variants = [];
+        let sawData = false;
+        let raw = "";
+        if (!response.body) {
+          const json = await response.json().catch(() => void 0);
+          const content = json?.choices?.[0]?.message?.content;
+          variants = typeof content === "string" ? parser.push(content) : [];
+          const final2 = parser.finish();
+          onVariants?.(final2);
+          return final2;
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        const handlePayload = (payload) => {
+          if (payload === "[DONE]") {
+            return;
+          }
+          sawData = true;
+          try {
+            const json = JSON.parse(payload);
+            const delta = json?.choices?.[0]?.delta?.content;
+            if (typeof delta === "string" && delta) {
+              variants = parser.push(delta);
+              onVariants?.([...variants]);
+            }
+          } catch {
+          }
+        };
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) {
+              break;
+            }
+            const chunk = decoder.decode(value, { stream: true });
+            raw += chunk;
+            buffer += chunk;
+            const { payloads, rest } = splitSseBuffer(buffer);
+            buffer = rest;
+            for (const payload of payloads) {
+              handlePayload(payload);
+            }
+          }
+        } finally {
+          reader.releaseLock();
+        }
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          for (const payload of splitSseBuffer(buffer + "\n\n").payloads) {
+            handlePayload(payload);
+          }
+        }
+        if (!sawData) {
+          try {
+            const json = JSON.parse(raw);
+            const content = json?.choices?.[0]?.message?.content;
+            if (typeof content === "string") {
+              variants = parser.push(content);
+            }
+          } catch {
+          }
+        }
+        const final = parser.finish();
+        onVariants?.(final);
+        return final;
+      }
+      const contextLengthCache = new Map();
+      async function getContextLength(settings2, signal) {
+        const cacheKey = `${settings2.apiUrl}|${settings2.model}`;
+        if (contextLengthCache.has(cacheKey)) {
+          return contextLengthCache.get(cacheKey);
+        }
+        try {
+          const headers = {};
+          if (settings2.apiKey) {
+            headers.Authorization = `Bearer ${settings2.apiKey}`;
+          }
+          const response = await fetch(`${settings2.apiUrl}/models`, { headers, signal });
+          if (!response.ok) {
+            return void 0;
+          }
+          const json = await response.json();
+          const list = Array.isArray(json?.data) ? json.data : [];
+          const entry = list.find((model) => model?.id === settings2.model) ?? list[0];
+          const length = typeof entry?.context_length === "number" ? entry.context_length : void 0;
+          if (length !== void 0) {
+            contextLengthCache.set(cacheKey, length);
+          }
+          return length;
+        } catch (error) {
+          if (error?.name !== "AbortError") {
+            logRequestError(error);
+          }
+          return void 0;
+        }
+      }
+      const MARGIN = 8;
+      const MIN_PANEL_WIDTH = 220;
+      function computeUiLayout(caret, editor, viewport, panel) {
+        const availableWidth = Math.max(MIN_PANEL_WIDTH, viewport.width - MARGIN * 2);
+        const panelWidth = Math.min(Math.max(MIN_PANEL_WIDTH, panel.width), Math.max(MIN_PANEL_WIDTH, editor.width), availableWidth);
+        const below = caret.bottom + panel.height + MARGIN <= viewport.height;
+        const placement = below ? "below" : "above";
+        const panelTop = below ? caret.bottom + 4 : Math.max(MARGIN, caret.top - panel.height - 4);
+        const panelLeft = Math.min(
+          Math.max(MARGIN, caret.left),
+          Math.max(MARGIN, viewport.width - panelWidth - MARGIN)
+        );
+        const ghostLeft = Math.min(Math.max(MARGIN, caret.left), Math.max(MARGIN, viewport.width - MARGIN));
+        const ghostMaxWidth = Math.max(120, Math.min(editor.right, viewport.width - MARGIN) - ghostLeft);
+        return {
+          ghostLeft,
+          ghostTop: caret.top,
+          ghostMaxWidth,
+          panelLeft,
+          panelTop,
+          panelWidth,
+          placement
+        };
+      }
+      let stylesInjected = false;
+      function injectStyles() {
+        if (stylesInjected) {
+          return;
+        }
+        stylesInjected = true;
+        GM_addStyle(`
+.vkfix-autocomplete-ghost {
+    position: fixed;
+    z-index: 100000;
+    pointer-events: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--vkui--color_text_secondary, #9a9a9a);
+    opacity: .85;
+}
+.vkfix-autocomplete-panel {
+    position: fixed;
+    z-index: 100001;
+    box-sizing: border-box;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--vkui--color_background_content, #19191a);
+    border: 1px solid var(--vkui--color_separator_primary, rgba(255, 255, 255, .12));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--vkui--color_text_primary, #e1e3e6);
+    overflow-y: auto;
+    max-height: 240px;
+}
+.vkfix-autocomplete-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.vkfix-autocomplete-item--active {
+    background: var(--vkui--color_background_secondary, rgba(255, 255, 255, .08));
+}
+.vkfix-autocomplete-item__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+}
+.vkfix-autocomplete-item__hint {
+    opacity: .5;
+    font-size: 11px;
+    flex-shrink: 0;
+}
+.vkfix-autocomplete-info {
+    padding: 8px;
+    opacity: .8;
+}
+`);
+      }
+      function toRect(rect) {
+        return {
+          left: rect.left,
+          top: rect.top,
+          right: rect.right,
+          bottom: rect.bottom,
+          width: rect.width,
+          height: rect.height
+        };
+      }
+      function createSuggestionUi() {
+        let ghostEl = null;
+        let panelEl = null;
+        function ensureGhost() {
+          if (!ghostEl) {
+            ghostEl = document.createElement("div");
+            ghostEl.className = "vkfix-autocomplete-ghost";
+            ghostEl.style.display = "none";
+            document.body.appendChild(ghostEl);
+          }
+          return ghostEl;
+        }
+        function ensurePanel() {
+          if (!panelEl) {
+            panelEl = document.createElement("div");
+            panelEl.className = "vkfix-autocomplete-panel";
+            panelEl.style.display = "none";
+            panelEl.addEventListener("mousedown", (event) => event.preventDefault());
+            document.body.appendChild(panelEl);
+          }
+          return panelEl;
+        }
+        function applyFont(element, editor) {
+          if (!editor) {
+            return;
+          }
+          const style2 = getComputedStyle(editor);
+          element.style.fontFamily = style2.fontFamily;
+          element.style.fontSize = style2.fontSize;
+          element.style.lineHeight = style2.lineHeight;
+          element.style.fontWeight = style2.fontWeight;
+          element.style.letterSpacing = style2.letterSpacing;
+        }
+        function place(element, layout, kind) {
+          if (kind === "ghost") {
+            element.style.left = `${layout.ghostLeft}px`;
+            element.style.top = `${layout.ghostTop}px`;
+            element.style.maxWidth = `${layout.ghostMaxWidth}px`;
+          } else {
+            element.style.left = `${layout.panelLeft}px`;
+            element.style.top = `${layout.panelTop}px`;
+            element.style.width = `${layout.panelWidth}px`;
+          }
+        }
+        function viewport() {
+          return { width: window.innerWidth, height: window.innerHeight };
+        }
+        function layoutFor(panel, caret, editorRect) {
+          return computeUiLayout(caret, editorRect, viewport(), {
+            width: panel.offsetWidth || MIN_PANEL_WIDTH,
+            height: panel.offsetHeight || 0
+          });
+        }
+        return {
+          showGhost(text, caret, editorRect) {
+            const trimmed = text.trimEnd();
+            if (!trimmed) {
+              this.hide();
+              return;
+            }
+            injectStyles();
+            const ghost = ensureGhost();
+            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
+            applyFont(ghost, editor);
+            ghost.textContent = trimmed;
+            ghost.style.display = "block";
+            place(ghost, computeUiLayout(caret, editorRect, viewport(), { width: 0, height: 0 }), "ghost");
+          },
+          showPanel(variants, selected, caret, editorRect, onPick) {
+            if (!variants.length) {
+              return;
+            }
+            injectStyles();
+            const panel = ensurePanel();
+            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
+            applyFont(panel, editor);
+            panel.replaceChildren();
+            variants.forEach((variant, index) => {
+              const item = document.createElement("div");
+              item.className = `vkfix-autocomplete-item${index === selected ? " vkfix-autocomplete-item--active" : ""}`;
+              const text = document.createElement("span");
+              text.className = "vkfix-autocomplete-item__text";
+              text.textContent = variant;
+              item.appendChild(text);
+              const hint = document.createElement("span");
+              hint.className = "vkfix-autocomplete-item__hint";
+              hint.textContent = index === selected ? "Tab" : String(index + 1);
+              item.appendChild(hint);
+              item.addEventListener("click", () => onPick(index));
+              panel.appendChild(item);
+            });
+            panel.style.display = "block";
+            place(panel, layoutFor(panel, caret, editorRect), "panel");
+          },
+          showInfo(text, caret, editorRect) {
+            injectStyles();
+            const panel = ensurePanel();
+            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
+            applyFont(panel, editor);
+            panel.replaceChildren();
+            const info = document.createElement("div");
+            info.className = "vkfix-autocomplete-info";
+            info.textContent = text;
+            panel.appendChild(info);
+            panel.style.display = "block";
+            place(panel, layoutFor(panel, caret, editorRect), "panel");
+          },
+          hide() {
+            if (ghostEl) {
+              ghostEl.style.display = "none";
+            }
+            if (panelEl) {
+              panelEl.style.display = "none";
+            }
+          },
+          isVisible() {
+            return ghostEl?.style.display === "block" || panelEl?.style.display === "block";
+          }
+        };
+      }
+      function resolveKeyAction(event, context) {
+        if (event.key === "Tab" && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
+          return "accept";
+        }
+        if (event.key === "ArrowDown" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
+          return "next";
+        }
+        if (event.key === "ArrowUp" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
+          return "prev";
+        }
+        if (event.key === "Escape" && (context.panelVisible || context.requestInFlight)) {
+          return "dismiss";
+        }
+        if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ")) {
+          return "request";
+        }
+        return "none";
+      }
+      function chooseEscapeLayer(context) {
+        if (context.panelVisible || context.requestInFlight) {
+          return "autocomplete";
+        }
+        return "gallery";
+      }
+      function shouldRequest(input) {
+        if (!input.enabled || !input.focused || !input.selectionCollapsed || input.composing || input.editing || input.pickerOpen) {
+          return false;
+        }
+        if (input.manual) {
+          return true;
+        }
+        if (input.dismissedForDraft) {
+          return false;
+        }
+        if (input.wholeEmpty) {
+          return input.focusTrigger;
+        }
+        return input.draftLength >= 2;
+      }
+      const IDLE_STATE = { status: "idle", variants: [], selected: 0 };
+      function reduceSuggestion(state2, event) {
+        switch (event.type) {
+          case "request":
+            return { status: "loading", requestId: event.requestId, variants: [], selected: 0, info: event.info };
+          case "variants":
+            if (state2.requestId !== event.requestId || state2.status === "idle" || state2.status === "info") {
+              return state2;
+            }
+            return {
+              ...state2,
+              status: "streaming",
+              variants: event.variants,
+              selected: Math.min(state2.selected, Math.max(0, event.variants.length - 1))
+            };
+          case "done":
+            if (state2.requestId !== event.requestId) {
+              return state2;
+            }
+            return state2.variants.length ? { ...state2, status: "ready" } : IDLE_STATE;
+          case "fail":
+            if (state2.requestId !== event.requestId) {
+              return state2;
+            }
+            return event.message ? { status: "info", variants: [], selected: 0, info: event.message } : IDLE_STATE;
+          case "info":
+            return { status: "info", variants: [], selected: 0, info: event.text };
+          case "reset":
+            return IDLE_STATE;
+          case "next":
+            return state2.variants.length ? { ...state2, selected: (state2.selected + 1) % state2.variants.length } : state2;
+          case "prev":
+            return state2.variants.length ? { ...state2, selected: (state2.selected - 1 + state2.variants.length) % state2.variants.length } : state2;
+          case "select":
+            return event.index >= 0 && event.index < state2.variants.length ? { ...state2, selected: event.index } : state2;
+          default:
+            return state2;
+        }
+      }
+      let settings = null;
+      let ui = null;
+      let state = IDLE_STATE;
+      let initialized = false;
+      let currentEditor = null;
+      let requestController = null;
+      let prefetchController = null;
+      let debounceTimer;
+      let requestSeq = 0;
+      let dismissedKey = null;
+      let emptyRequestedForFocus = false;
+      let composing = false;
+      let suppressNextInput = false;
+      let requestDraft = null;
+      function isDraftStillValid(requestDraftValue, currentDraft2) {
+        return requestDraftValue === null || requestDraftValue === currentDraft2;
+      }
+      function shouldAcceptSuggestion(requestDraftValue, currentDraft2, selectionCollapsed2) {
+        return selectionCollapsed2 && isDraftStillValid(requestDraftValue, currentDraft2);
+      }
+      function firstCodePoint(text) {
+        return [...text][0];
+      }
+      function lastCodePoint(text) {
+        return [...text].at(-1);
+      }
+      function isWordChar(char) {
+        return char !== void 0 && /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(char);
+      }
+      function isClosingPunctuation(char) {
+        return char !== void 0 && /[)\]}>»"'.!?…,;:—]/.test(char);
+      }
+      function isOpeningPunctuation(char) {
+        return char !== void 0 && /[(\[{<«"']/.test(char);
+      }
+      function needsSpaceBetween(left, right) {
+        if (left === void 0 || right === void 0) {
+          return false;
+        }
+        if (isWordChar(left) && isWordChar(right)) {
+          return true;
+        }
+        if (isClosingPunctuation(left) && isWordChar(right)) {
+          return true;
+        }
+        return isWordChar(left) && isOpeningPunctuation(right);
+      }
+      function joinSuggestion(before, variant, after) {
+        const core = variant.trim();
+        if (!core) {
+          return "";
+        }
+        const leading = needsSpaceBetween(lastCodePoint(before), firstCodePoint(core)) ? " " : "";
+        const trailing = needsSpaceBetween(lastCodePoint(core), firstCodePoint(after)) ? " " : "";
+        return `${leading}${core}${trailing}`;
+      }
+      function initComposerAutocomplete() {
+        const current = readAutocompleteSettings();
+        if (!current.enabled) {
+          return;
+        }
+        settings = current;
+        ui = ui ?? createSuggestionUi();
+        resetComposerAutocomplete();
+        startPrefetch();
+        if (initialized) {
+          return;
+        }
+        initialized = true;
+        document.addEventListener("keydown", onKeyDown, true);
+        document.addEventListener("input", onInput, true);
+        document.addEventListener("beforeinput", onBeforeInput, true);
+        document.addEventListener("compositionstart", onCompositionStart, true);
+        document.addEventListener("compositionend", onCompositionEnd, true);
+        document.addEventListener("focusin", onFocusIn, true);
+        document.addEventListener("focusout", onFocusOut, true);
+        document.addEventListener("selectionchange", onSelectionChange);
+        window.addEventListener("pagehide", onPageHide);
+        document.addEventListener("visibilitychange", onVisibilityChange);
+      }
+      function resetComposerAutocomplete() {
+        requestController?.abort();
+        requestController = null;
+        prefetchController?.abort();
+        prefetchController = null;
+        if (debounceTimer !== void 0) {
+          clearTimeout(debounceTimer);
+          debounceTimer = void 0;
+        }
+        state = IDLE_STATE;
+        dismissedKey = null;
+        emptyRequestedForFocus = false;
+        composing = false;
+        suppressNextInput = false;
+        requestDraft = null;
+        currentEditor = null;
+        ui?.hide();
+      }
+      function isAutocompletePanelVisible() {
+        return state.variants.length > 0 || state.status === "info";
+      }
+      function isAutocompleteBusy() {
+        return state.status === "loading";
+      }
+      function startPrefetch() {
+        prefetchController?.abort();
+        prefetchController = new AbortController();
+        const peerId = VKLocation.getPeerId();
+        if (peerId === void 0 || !settings) {
+          return;
+        }
+        prefetchHistory(peerId, {
+          signal: prefetchController.signal,
+          historyMessages: settings.historyMessages
+        }).catch(() => {
+        });
+      }
+      function editorFromEvent(event) {
+        const target = event.target;
+        if (!(target instanceof Element)) {
+          return null;
+        }
+        const editor = target.closest(".ComposerInput__input");
+        if (!(editor instanceof HTMLElement) || !editor.closest(".ConvoMain")) {
+          return null;
+        }
+        return editor;
+      }
+      function isFocused(editor) {
+        const active = document.activeElement;
+        return active === editor || active !== null && editor.contains(active);
+      }
+      function isEditing(editor) {
+        return Boolean(editor.closest(".ConvoMain")?.querySelector(".ConvoComposer__editing"));
+      }
+      function isPickerOpen(editor) {
+        const root2 = editor.closest(".ConvoMain") ?? document;
+        return Boolean(root2.querySelector(
+          '.ConvoComposer__mentionAutocomplete, .StickerEmojiMenuPopper, .ConvoComposer__stickersPanel, [role="listbox"]'
+        ));
+      }
+      function selectionCollapsed() {
+        const selection = window.getSelection();
+        return Boolean(selection && selection.rangeCount > 0 && selection.isCollapsed);
+      }
+      function draftKey(peerId, before, after) {
+        return `${peerId}|${before}\0${after}`;
+      }
+      function currentDraft(editor) {
+        return {
+          before: getComposerTextBeforeCaret(editor),
+          after: getComposerTextAfterCaret(editor)
+        };
+      }
+      function hasDraftModifyingKey(event) {
+        if (event.key.length === 1) {
+          return true;
+        }
+        return [
+          "Backspace",
+          "Delete",
+          "Enter",
+          "ArrowLeft",
+          "ArrowRight",
+          "ArrowUp",
+          "ArrowDown",
+          "Home",
+          "End"
+        ].includes(event.key);
+      }
+      function invalidate() {
+        requestController?.abort();
+        requestController = null;
+        if (debounceTimer !== void 0) {
+          clearTimeout(debounceTimer);
+          debounceTimer = void 0;
+        }
+        requestDraft = null;
+        state = IDLE_STATE;
+        ui?.hide();
+      }
+      function schedule(editor, delay = 350) {
+        if (debounceTimer !== void 0) {
+          clearTimeout(debounceTimer);
+        }
+        debounceTimer = setTimeout(() => {
+          debounceTimer = void 0;
+          void runRequest(editor, false);
+        }, delay);
+      }
+      function onInput(event) {
+        const editor = editorFromEvent(event);
+        if (!editor) {
+          return;
+        }
+        if (suppressNextInput) {
+          suppressNextInput = false;
+          return;
+        }
+        invalidate();
+        currentEditor = editor;
+        schedule(editor);
+      }
+      function onBeforeInput(event) {
+        const editor = editorFromEvent(event);
+        if (!editor || suppressNextInput) {
+          return;
+        }
+        invalidate();
+      }
+      function onCompositionStart(event) {
+        if (!editorFromEvent(event)) {
+          return;
+        }
+        composing = true;
+        invalidate();
+      }
+      function onCompositionEnd(event) {
+        const editor = editorFromEvent(event);
+        if (!editor) {
+          return;
+        }
+        composing = false;
+        schedule(editor);
+      }
+      function onFocusIn(event) {
+        const editor = editorFromEvent(event);
+        if (!editor) {
+          return;
+        }
+        currentEditor = editor;
+        emptyRequestedForFocus = false;
+        const draft = currentDraft(editor);
+        if (!(draft.before + draft.after).trim()) {
+          schedule(editor, 600);
+        }
+      }
+      function onFocusOut(event) {
+        const editor = editorFromEvent(event);
+        if (!editor) {
+          return;
+        }
+        setTimeout(() => {
+          if (!isFocused(editor)) {
+            invalidate();
+          }
+        }, 0);
+      }
+      function onSelectionChange() {
+        if (!currentEditor || !isFocused(currentEditor)) {
+          return;
+        }
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) {
+          invalidate();
+          return;
+        }
+        if (requestDraft !== null && !isDraftStillValid(requestDraft, getComposerTextBeforeCaret(currentEditor))) {
+          invalidate();
+        }
+      }
+      function onKeyDown(event) {
+        const editor = editorFromEvent(event);
+        if (!editor) {
+          return;
+        }
+        currentEditor = editor;
+        const action = resolveKeyAction(event, {
+          panelVisible: state.variants.length > 0 || state.status === "info",
+          variantsCount: state.variants.length,
+          requestInFlight: state.status === "loading"
+        });
+        switch (action) {
+          case "accept":
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            accept();
+            return;
+          case "next":
+            event.preventDefault();
+            state = reduceSuggestion(state, { type: "next" });
+            render$2();
+            return;
+          case "prev":
+            event.preventDefault();
+            state = reduceSuggestion(state, { type: "prev" });
+            render$2();
+            return;
+          case "dismiss":
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            dismissedKey = draftKey(
+              VKLocation.getPeerId() ?? 0,
+              currentDraft(editor).before,
+              currentDraft(editor).after
+            );
+            invalidate();
+            return;
+          case "request":
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            invalidate();
+            void runRequest(editor, true);
+            return;
+          default:
+            if (hasDraftModifyingKey(event)) {
+              invalidate();
+            }
+        }
+      }
+      function onPageHide() {
+        resetComposerAutocomplete();
+      }
+      function onVisibilityChange() {
+        if (document.hidden) {
+          resetComposerAutocomplete();
+        }
+      }
+      async function runRequest(editor, manual) {
+        if (!settings) {
+          return;
+        }
+        const peerId = VKLocation.getPeerId();
+        if (peerId === void 0) {
+          return;
+        }
+        const draft = currentDraft(editor);
+        const key = draftKey(peerId, draft.before, draft.after);
+        const allowed = shouldRequest({
+          manual,
+          enabled: settings.enabled,
+          focused: isFocused(editor),
+          selectionCollapsed: selectionCollapsed(),
+          composing,
+          editing: isEditing(editor),
+          pickerOpen: isPickerOpen(editor),
+          draftLength: draft.before.trim().length,
+          wholeEmpty: !(draft.before + draft.after).trim(),
+          focusTrigger: !emptyRequestedForFocus,
+          dismissedForDraft: dismissedKey === key
+        });
+        if (!allowed) {
+          return;
+        }
+        if (manual) {
+          dismissedKey = null;
+        } else if (!(draft.before + draft.after).trim()) {
+          emptyRequestedForFocus = true;
+        }
+        requestController?.abort();
+        const controller = new AbortController();
+        requestController = controller;
+        const requestId = ++requestSeq;
+        requestDraft = draft.before;
+        state = reduceSuggestion(state, { type: "request", requestId, info: manual ? "Загрузка…" : void 0 });
+        render$2();
+        if (!settings.apiKey) {
+          if (manual) {
+            state = reduceSuggestion(state, { type: "info", text: "API-ключ не задан - откройте настройки VK Fix" });
+            render$2();
+          } else {
+            state = IDLE_STATE;
+          }
+          return;
+        }
+        if (!settings.apiUrl) {
+          if (manual) {
+            state = reduceSuggestion(state, { type: "info", text: "API URL не задан - откройте настройки VK Fix" });
+            render$2();
+          } else {
+            state = IDLE_STATE;
+          }
+          return;
+        }
+        const activeSettings = settings;
+        const contextScope = withTimeout$1(controller.signal, 15e3);
+        let modelScope;
+        try {
+          const contextLength = await getContextLength(activeSettings, contextScope.signal);
+          const budget = computeCharBudget(activeSettings.maxContextChars, contextLength);
+          const context = await readHistory(peerId, {
+            signal: contextScope.signal,
+            historyMessages: activeSettings.historyMessages,
+            budgetChars: budget
+          });
+          if (requestId !== requestSeq) {
+            return;
+          }
+          if (contextScope.signal.aborted) {
+            if (!controller.signal.aborted) {
+              state = reduceSuggestion(state, { type: "fail", requestId });
+              render$2();
+            }
+            return;
+          }
+          const imageDataUrls = [];
+          if (activeSettings.sendImages && activeSettings.maxImages > 0) {
+            const urls = selectRecentImageUrls(context.messages, activeSettings.maxImages);
+            const loaded = await Promise.allSettled(urls.map((url) => loadImageDataUrl(url, contextScope.signal)));
+            for (const result of loaded) {
+              if (result.status === "fulfilled" && result.value) {
+                imageDataUrls.push(result.value);
+              }
+            }
+          }
+          if (contextScope.signal.aborted) {
+            if (!controller.signal.aborted) {
+              state = reduceSuggestion(state, { type: "fail", requestId });
+              render$2();
+            }
+            return;
+          }
+          const makePrompt = (maxChars) => buildPrompt({
+            draftBefore: draft.before,
+            draftAfter: draft.after,
+            messages: context.messages,
+            title: context.title,
+            maxChars,
+            variants: activeSettings.variants,
+            imageDataUrls
+          });
+          contextScope.clear();
+          modelScope = withTimeout$1(controller.signal, 6e4);
+          await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after);
+        } catch (error) {
+          if (isAbortError(error)) {
+            if (!controller.signal.aborted) {
+              state = reduceSuggestion(state, { type: "fail", requestId });
+              render$2();
+            }
+            return;
+          }
+          if (error instanceof ApiError && manual) {
+            state = reduceSuggestion(state, { type: "fail", requestId, message: `Ошибка API: ${error.status}` });
+            render$2();
+            return;
+          }
+          Logger.error("composerAutocomplete: ошибка запроса", error);
+          state = reduceSuggestion(state, { type: "fail", requestId });
+          render$2();
+        } finally {
+          contextScope.clear();
+          modelScope?.clear();
+          if (requestController === controller) {
+            requestController = null;
+          }
+        }
+      }
+      async function requestWithRetry(activeSettings, makePrompt, budget, signal, requestId, draft, draftAfter) {
+        const run = async (maxChars) => {
+          const prompt = makePrompt(maxChars);
+          Logger.info("composerAutocomplete: промпт", {
+            messages: prompt.usedMessages,
+            dropped: prompt.droppedMessages,
+            tokens: estimatePromptTokens(prompt)
+          });
+          return requestVariants({
+            settings: activeSettings,
+            messages: prompt.messages,
+            signal,
+            onVariants: (variants) => {
+              if (requestId !== requestSeq || signal.aborted) {
+                return;
+              }
+              const cleaned = variants.map((variant) => joinSuggestion(draft, cleanVariant(variant, draft), draftAfter)).filter(Boolean);
+              state = reduceSuggestion(state, { type: "variants", requestId, variants: cleaned });
+              render$2();
+            }
+          });
+        };
+        try {
+          await run(budget);
+        } catch (error) {
+          if (error instanceof ApiError && shouldRetryWithSmallerContext(error.status, error.body) && !signal.aborted) {
+            await run(Math.max(1e3, Math.floor(budget / 2)));
+          } else {
+            throw error;
+          }
+        }
+        if (requestId === requestSeq && !signal.aborted) {
+          state = reduceSuggestion(state, { type: "done", requestId });
+          render$2();
+        }
+      }
+      function render$2() {
+        if (!ui || !currentEditor) {
+          return;
+        }
+        const caret = caretRect();
+        if (!caret) {
+          ui.hide();
+          return;
+        }
+        const caretLike = toRect(caret);
+        const editorLike = toRect(currentEditor.getBoundingClientRect());
+        if (state.status === "loading" && state.info) {
+          ui.hide();
+          ui.showInfo(state.info, caretLike, editorLike);
+          return;
+        }
+        if (state.status === "info" && state.info) {
+          ui.hide();
+          ui.showInfo(state.info, caretLike, editorLike);
+          return;
+        }
+        if (!state.variants.length) {
+          ui.hide();
+          return;
+        }
+        ui.showGhost(state.variants[state.selected] ?? "", caretLike, editorLike);
+        ui.showPanel(state.variants, state.selected, caretLike, editorLike, (index) => {
+          state = reduceSuggestion(state, { type: "select", index });
+          accept();
+        });
+      }
+      function caretRect() {
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) {
+          return null;
+        }
+        const range = selection.getRangeAt(0).cloneRange();
+        let rect = range.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+          const node = range.startContainer;
+          const element = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+          rect = element?.getBoundingClientRect() ?? null;
+        }
+        return rect;
+      }
+      function accept() {
+        const variant = state.variants[state.selected];
+        if (!variant || !currentEditor) {
+          return;
+        }
+        if (!shouldAcceptSuggestion(requestDraft, getComposerTextBeforeCaret(currentEditor), selectionCollapsed())) {
+          state = IDLE_STATE;
+          requestDraft = null;
+          ui?.hide();
+          return;
+        }
+        const editor = currentEditor;
+        state = IDLE_STATE;
+        requestDraft = null;
+        ui?.hide();
+        suppressNextInput = true;
+        insertText(editor, variant);
+        setTimeout(() => {
+          suppressNextInput = false;
+        }, 0);
+      }
+      function insertText(editor, text) {
+        editor.focus();
+        try {
+          if (document.execCommand("insertText", false, text)) {
+            return true;
+          }
+        } catch {
+        }
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) {
+          return false;
+        }
+        const range = selection.getRangeAt(0);
+        range.deleteContents();
+        const fragment = document.createDocumentFragment();
+        text.split("\n").forEach((line, index) => {
+          if (index > 0) {
+            fragment.appendChild(document.createElement("br"));
+          }
+          fragment.appendChild(document.createTextNode(line));
+        });
+        const lastNode = fragment.lastChild;
+        range.insertNode(fragment);
+        if (lastNode) {
+          const after = document.createRange();
+          after.setStartAfter(lastNode);
+          after.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(after);
+        }
+        editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
+        return true;
+      }
       const STICKERS_POPUP_LIMIT = 30;
       const PHOTOS_GET_COUNT = 1e3;
       const MESSENGER_RENDER_TIMEOUT_MS = 15e3;
@@ -11163,18 +13173,33 @@ sortAndLimitResults(results, limit) {
         });
       }, { capture: true });
       useEventListener("keydown", (e) => {
-        if (e.ctrlKey && e.code === "Space") {
-          e.preventDefault();
-          e.stopPropagation();
-          galleryState.visible = !galleryState.visible;
+        if (!isEnabledPhotoStickers) {
+          return;
         }
+        if (!(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === "Space")) {
+          return;
+        }
+        if (!isMessengerComposerFocused()) {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        galleryState.visible = !galleryState.visible;
       }, { capture: true });
       useEventListener("keydown", (e) => {
-        if (e.key === "Escape" && galleryState.visible) {
-          e.preventDefault();
-          e.stopPropagation();
-          galleryState.visible = false;
+        if (e.key !== "Escape" || !galleryState.visible) {
+          return;
         }
+        const layer = chooseEscapeLayer({
+          panelVisible: isAutocompletePanelVisible(),
+          requestInFlight: isAutocompleteBusy()
+        });
+        if (layer !== "gallery") {
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        galleryState.visible = false;
       }, { capture: true });
       useEventListener(composerInputInput, "input", () => {
         if (albumIds !== void 0 && needUpdatePhotos) {
@@ -11261,8 +13286,14 @@ sortAndLimitResults(results, limit) {
       function getConvoComposerEditing() {
         return popupStickerEl.value?.querySelector(".ConvoComposer__editing");
       }
+      function isMessengerComposerFocused() {
+        const active = document.activeElement;
+        const composer = active instanceof Element ? active.closest(".ComposerInput__input") : null;
+        return Boolean(composer && composer.closest(".ConvoMain"));
+      }
       async function messenger() {
         stickersStore.stickers = [];
+        initComposerAutocomplete();
         if (!isEnabledPhotoStickers) {
           return;
         }
@@ -11439,14 +13470,6 @@ sortAndLimitResults(results, limit) {
         setPhotos(photos);
         Logger.info("messenger: update cache photos", photos);
       }
-      function getComposerText(element) {
-        if (!element) return "";
-        const innerHTML = element.innerHTML;
-        const withEmoji = innerHTML.replace(/<img[^>]*class="Emoji[^>]*alt="([^"]*)"[^>]*>/g, "$1");
-        const temp = document.createElement("div");
-        temp.innerHTML = withEmoji;
-        return temp.textContent || "";
-      }
       async function showStickers(text) {
         if (text === "" || !composerInputInput.value) {
           stickersStore.stickers = [];
@@ -11613,6 +13636,8 @@ sortAndLimitResults(results, limit) {
         if (cp.startsWith("/im/convo/")) {
           Logger.info("execute messenger");
           messenger();
+        } else {
+          resetComposerAutocomplete();
         }
         initGroupInfoTeleport();
       }
@@ -13437,7 +15462,7 @@ k >>> 24;
         return isIos;
       }
       function useKeyboard(options = {}, enabledRef) {
-        const state = reactive({
+        const state2 = reactive({
           ctrl: false,
           command: false,
           win: false,
@@ -13448,17 +15473,17 @@ k >>> 24;
         const keydownHandler = (e) => {
           switch (e.key) {
             case "Control":
-              state.ctrl = true;
+              state2.ctrl = true;
               break;
             case "Meta":
-              state.command = true;
-              state.win = true;
+              state2.command = true;
+              state2.win = true;
               break;
             case "Shift":
-              state.shift = true;
+              state2.shift = true;
               break;
             case "Tab":
-              state.tab = true;
+              state2.tab = true;
               break;
           }
           if (keydown !== void 0) {
@@ -13482,17 +15507,17 @@ k >>> 24;
         const keyupHandler = (e) => {
           switch (e.key) {
             case "Control":
-              state.ctrl = false;
+              state2.ctrl = false;
               break;
             case "Meta":
-              state.command = false;
-              state.win = false;
+              state2.command = false;
+              state2.win = false;
               break;
             case "Shift":
-              state.shift = false;
+              state2.shift = false;
               break;
             case "Tab":
-              state.tab = false;
+              state2.tab = false;
               break;
           }
           if (keyup !== void 0) {
@@ -13541,7 +15566,7 @@ k >>> 24;
         } else {
           setup();
         }
-        return readonly(state);
+        return readonly(state2);
       }
       function createInjectionKey(key) {
         return key;
@@ -23389,14 +25414,14 @@ showPasswordToggle: Boolean
             const {
               onUpdateValue,
               "onUpdate:value": _onUpdateValue,
-              onInput
+              onInput: onInput2
             } = props;
             const {
               nTriggerFormInput
             } = formItem;
             if (onUpdateValue) call(onUpdateValue, value, meta);
             if (_onUpdateValue) call(_onUpdateValue, value, meta);
-            if (onInput) call(onInput, value, meta);
+            if (onInput2) call(onInput2, value, meta);
             uncontrolledValueRef.value = value;
             nTriggerFormInput();
           }
@@ -34344,11 +36369,12 @@ as: {
                     key: 1,
                     id: _ctx.field.key,
                     value: String(localValue.value),
-                    type: "text",
+                    type: _ctx.field.secret ? "password" : "text",
+                    "show-password-on": _ctx.field.secret ? "click" : void 0,
                     class: "v-config-field__input",
                     placeholder: String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
                     "onUpdate:value": updateValue
-                  }, null, 8, ["id", "value", "placeholder"])) : createCommentVNode("", true)
+                  }, null, 8, ["id", "value", "type", "show-password-on", "placeholder"])) : createCommentVNode("", true)
                 ])
               ])
             ], 2);
@@ -34362,7 +36388,7 @@ as: {
         }
         return target;
       };
-      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-30003b1f"]]);
+      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-dba3b78b"]]);
       const configSections = [
         {
           id: "general",
@@ -34390,7 +36416,21 @@ as: {
           id: "messenger",
           title: "Мессенджер",
           icon: Lct,
-          fieldKeys: ["messenger.photo-stickers", "messenger.photo-stickers.albums"]
+          fieldKeys: [
+            "messenger.photo-stickers",
+            "messenger.photo-stickers.albums",
+            "messenger.tab-autocomplete",
+            "messenger.tab-autocomplete.api-url",
+            "messenger.tab-autocomplete.api-key",
+            "messenger.tab-autocomplete.model",
+            "messenger.tab-autocomplete.variants",
+            "messenger.tab-autocomplete.history-messages",
+            "messenger.tab-autocomplete.max-context-chars",
+            "messenger.tab-autocomplete.max-suggestion-tokens",
+            "messenger.tab-autocomplete.send-images",
+            "messenger.tab-autocomplete.max-images",
+            "messenger.tab-autocomplete.request-extra"
+          ]
         },
         {
           id: "groups",
@@ -34481,7 +36521,7 @@ as: {
           label: "Всплывающие подсказки из фотографий с описанием",
           type: "checkbox",
           icon: "🎭",
-          description: "Дополнительно: в чате по нажатию на Ctrl+Space открывается модальное окно со всеми доступными фотографиями."
+          description: "Дополнительно: в чате по нажатию на Ctrl+Shift+Space открывается модальное окно со всеми доступными фотографиями."
         },
         "messenger.photo-stickers.albums": {
           key: "messenger.photo-stickers.albums",
@@ -34489,6 +36529,80 @@ as: {
           type: "text",
           icon: "🗂️",
           description: "Сохранённые фотографии: -15. Оставьте пустым для всех альбомов"
+        },
+        "messenger.tab-autocomplete": {
+          key: "messenger.tab-autocomplete",
+          label: "Автодополнение сообщений по Tab (OpenAI API)",
+          type: "checkbox",
+          icon: "✨",
+          description: "Подсказки-варианты по истории чата: Tab - принять, Esc - закрыть, Ctrl+Space - открыть вручную. По умолчанию выключено"
+        },
+        "messenger.tab-autocomplete.api-url": {
+          key: "messenger.tab-autocomplete.api-url",
+          label: "API URL (OpenAI-совместимый)",
+          type: "text",
+          icon: "🌐",
+          description: "Например, http://127.0.0.1:47831/v1 для локального сервера"
+        },
+        "messenger.tab-autocomplete.api-key": {
+          key: "messenger.tab-autocomplete.api-key",
+          label: "API-ключ",
+          type: "text",
+          icon: "🔑",
+          secret: true,
+          description: "Хранится локально в настройках скрипта и не попадает в репозиторий"
+        },
+        "messenger.tab-autocomplete.model": {
+          key: "messenger.tab-autocomplete.model",
+          label: "Модель",
+          type: "text",
+          icon: "🤖",
+          description: "Id модели из GET /v1/models. По умолчанию - локальная Qwen4 на Strata"
+        },
+        "messenger.tab-autocomplete.variants": {
+          key: "messenger.tab-autocomplete.variants",
+          label: "Сколько вариантов предлагать (1-5)",
+          type: "text",
+          icon: "🔢"
+        },
+        "messenger.tab-autocomplete.history-messages": {
+          key: "messenger.tab-autocomplete.history-messages",
+          label: "Сколько сообщений истории загружать (20-1000)",
+          type: "text",
+          icon: "🗨️"
+        },
+        "messenger.tab-autocomplete.max-context-chars": {
+          key: "messenger.tab-autocomplete.max-context-chars",
+          label: "Бюджет контекста, символов (1000-500000)",
+          type: "text",
+          icon: "📏",
+          description: "Больше истории - умнее подсказки, но первый запрос в чате дольше (дальше работает кэш промпта)"
+        },
+        "messenger.tab-autocomplete.max-suggestion-tokens": {
+          key: "messenger.tab-autocomplete.max-suggestion-tokens",
+          label: "Максимум токенов на ответ (16-1024)",
+          type: "text",
+          icon: "✂️"
+        },
+        "messenger.tab-autocomplete.send-images": {
+          key: "messenger.tab-autocomplete.send-images",
+          label: "Отправлять картинки из чата модели",
+          type: "checkbox",
+          icon: "🖼️",
+          description: "Дороже по контексту и медленнее: картинки скачиваются, уменьшаются и кодируются. По умолчанию выключено"
+        },
+        "messenger.tab-autocomplete.max-images": {
+          key: "messenger.tab-autocomplete.max-images",
+          label: "Сколько последних картинок отправлять (0-5)",
+          type: "text",
+          icon: "🖼️"
+        },
+        "messenger.tab-autocomplete.request-extra": {
+          key: "messenger.tab-autocomplete.request-extra",
+          label: "Дополнительные поля запроса (JSON)",
+          type: "text",
+          icon: "🧩",
+          description: 'По умолчанию отключает reasoning у Qwen4: {"chat_template_kwargs":{"enable_thinking":false}}'
         },
         switchTextLayout: {
           key: "switchTextLayout",
@@ -34892,7 +37006,7 @@ as: {
             buttonApp.mount(buttonContainer);
           }
           const initModules = () => {
-            injectStyles();
+            injectStyles$1();
             initFixImagesZooming();
             pvAddons();
             appActions();

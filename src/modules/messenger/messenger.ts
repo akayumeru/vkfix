@@ -13,6 +13,13 @@ import {debounce} from "es-toolkit";
 import {useEventListener} from "@vueuse/core";
 import {PhotoCache} from "../../classes/PhotoCache";
 import {getPhotoImageKey, getPhotoKey} from "./photoStickerUtils";
+import {getComposerText} from "./composerText";
+import {
+    chooseEscapeLayer,
+    initComposerAutocomplete,
+    isAutocompleteBusy,
+    isAutocompletePanelVisible,
+} from "./autocomplete/composerAutocomplete";
 
 
 /**
@@ -177,19 +184,42 @@ useEventListener(composerInputInput, 'keydown', (e: KeyboardEvent) => {
 }, {capture: true})
 
 useEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.ctrlKey && e.code === 'Space') {
-        e.preventDefault()
-        e.stopPropagation()
-        galleryState.visible = !galleryState.visible
+    if (!isEnabledPhotoStickers) {
+        return
     }
+
+    // Галерея - на Ctrl+Shift+Space. Голый Shift+Space остаётся обычным пробелом,
+    // пробел подавляем только в composer'е
+    if (!(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === 'Space')) {
+        return
+    }
+
+    if (!isMessengerComposerFocused()) {
+        return
+    }
+
+    e.preventDefault()
+    e.stopPropagation()
+    galleryState.visible = !galleryState.visible
 }, {capture: true})
 
 useEventListener('keydown', (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && galleryState.visible) {
-        e.preventDefault()
-        e.stopPropagation()
-        galleryState.visible = false
+    if (e.key !== 'Escape' || !galleryState.visible) {
+        return
     }
+
+    const layer = chooseEscapeLayer({
+        panelVisible: isAutocompletePanelVisible(),
+        requestInFlight: isAutocompleteBusy(),
+        galleryVisible: true,
+    })
+    if (layer !== 'gallery') {
+        return
+    }
+
+    e.preventDefault()
+    e.stopPropagation()
+    galleryState.visible = false
 }, {capture: true})
 
 useEventListener(composerInputInput, 'input', () => {
@@ -301,9 +331,17 @@ function getConvoComposerEditing() {
     return popupStickerEl.value?.querySelector('.ConvoComposer__editing')
 }
 
+/** Фокус в поле ввода сообщений мессенджера (а не в поиске или другом input) */
+function isMessengerComposerFocused(): boolean {
+    const active = document.activeElement
+    const composer = active instanceof Element ? active.closest('.ComposerInput__input') : null
+    return Boolean(composer && composer.closest('.ConvoMain'))
+}
+
 export async function messenger() {
     // при повторной инициализации сбрасываем предыдущие подсказки
     stickersStore.stickers = []
+    initComposerAutocomplete()
 
     if (!isEnabledPhotoStickers) {
         return
@@ -517,26 +555,6 @@ async function loadPhotos(albumIds: number[]) {
 
     setPhotos(photos)
     Logger.info('messenger: update cache photos', photos)
-}
-
-/**
- * Извлекает текст из composer input, включая эмодзи
- * VK заменяет эмодзи на <img> элементы, поэтому textContent не работает
- */
-function getComposerText(element: HTMLElement | null): string {
-    if (!element) return '';
-    
-    // Получаем innerHTML и извлекаем эмодзи из alt атрибутов
-    const innerHTML = element.innerHTML;
-    
-    // Заменяем <img class="Emoji ..."> на их alt значения (эмодзи)
-    const withEmoji = innerHTML.replace(/<img[^>]*class="Emoji[^>]*alt="([^"]*)"[^>]*>/g, '$1');
-    
-    // Создаём временный элемент для извлечения текста
-    const temp = document.createElement('div');
-    temp.innerHTML = withEmoji;
-    
-    return temp.textContent || '';
 }
 
 async function showStickers(text: string) {
