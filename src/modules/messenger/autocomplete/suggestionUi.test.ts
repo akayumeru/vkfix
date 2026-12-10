@@ -1,5 +1,13 @@
 import {describe, it, expect} from 'vitest'
-import {computeUiLayout, RectLike} from './suggestionUi'
+import {
+  computeUiLayout,
+  hidesComposerPlaceholder,
+  PLACEHOLDER_CLASS,
+  PlaceholderContainerLike,
+  PlaceholderState,
+  RectLike,
+  syncPlaceholderVisibility,
+} from './suggestionUi'
 
 const editor: RectLike = {left: 0, top: 0, right: 800, bottom: 60, width: 800, height: 60}
 
@@ -39,5 +47,51 @@ describe('suggestionUi: computeUiLayout', () => {
     const layout = computeUiLayout(caret(10, 100), narrowEditor, {width: 1000, height: 800}, {width: 500, height: 100})
 
     expect(layout.panelWidth).toBe(220)
+  })
+})
+
+function fakeContainer(): PlaceholderContainerLike & {classes: Set<string>} {
+  const classes = new Set<string>()
+  return {
+    classes,
+    classList: {
+      add: (className: string) => classes.add(className),
+      remove: (className: string) => classes.delete(className),
+    },
+  }
+}
+
+describe('suggestionUi: syncPlaceholderVisibility', () => {
+  it('ставит класс и переносит его при show в другом контейнере', () => {
+    const a = fakeContainer()
+    const b = fakeContainer()
+    let state: PlaceholderState = {active: null}
+
+    state = syncPlaceholderVisibility(state, a, true)
+    expect(a.classes.has(PLACEHOLDER_CLASS)).toBe(true)
+
+    state = syncPlaceholderVisibility(state, b, true)
+    expect(a.classes.has(PLACEHOLDER_CLASS)).toBe(false)
+    expect(b.classes.has(PLACEHOLDER_CLASS)).toBe(true)
+
+    state = syncPlaceholderVisibility(state, null, false)
+    expect(b.classes.has(PLACEHOLDER_CLASS)).toBe(false)
+    expect(state.active).toBeNull()
+  })
+
+  it('идемпотентен при повторном show', () => {
+    const a = fakeContainer()
+    let state: PlaceholderState = {active: null}
+
+    state = syncPlaceholderVisibility(state, a, true)
+    state = syncPlaceholderVisibility(state, a, true)
+
+    expect(a.classes.size).toBe(1)
+  })
+
+  it('info-строка не скрывает плейсхолдер', () => {
+    expect(hidesComposerPlaceholder('ghost')).toBe(true)
+    expect(hidesComposerPlaceholder('panel')).toBe(true)
+    expect(hidesComposerPlaceholder('info')).toBe(false)
   })
 })

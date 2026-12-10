@@ -75,22 +75,39 @@ function intSetting(key: string, min: number, max: number): number {
     return clampInt(GlobalConfig.Config.get(key), fallback, min, max);
 }
 
-export function readAutocompleteSettings(): AutocompleteSettings {
-    const text = (key: string): string => String(GlobalConfig.Config.get(key) ?? '');
+/** Текстовая настройка: boolean из старого хранилища не превращаем в "true" */
+function textSetting(key: string, allowEmpty = false): string {
+    const value = GlobalConfig.Config.get(key);
+    const text = typeof value === 'string' ? value : String(getDefaultValue(key, 'text') ?? '');
 
+    // Пустая строка для обязательной настройки - это то же, что её отсутствие
+    if (!allowEmpty && !text.trim()) {
+        return String(getDefaultValue(key, 'text') ?? '');
+    }
+
+    return text;
+}
+
+/** Checkbox-настройка: true или строка "true" из старого хранилища */
+function boolSetting(key: string): boolean {
+    const value = GlobalConfig.Config.get(key);
+    return value === true || value === 'true';
+}
+
+export function readAutocompleteSettings(): AutocompleteSettings {
     return {
-        enabled: GlobalConfig.Config.get('messenger.tab-autocomplete') === true,
-        apiUrl: text('messenger.tab-autocomplete.api-url').trim().replace(/\/+$/, ''),
-        apiKey: text('messenger.tab-autocomplete.api-key').trim(),
-        model: text('messenger.tab-autocomplete.model').trim(),
+        enabled: boolSetting('messenger.tab-autocomplete'),
+        apiUrl: textSetting('messenger.tab-autocomplete.api-url').trim().replace(/\/+$/, ''),
+        apiKey: textSetting('messenger.tab-autocomplete.api-key', true).trim(),
+        model: textSetting('messenger.tab-autocomplete.model').trim(),
         variants: intSetting('messenger.tab-autocomplete.variants', 1, 5),
         historyMessages: intSetting('messenger.tab-autocomplete.history-messages', 20, 1000),
         maxContextChars: intSetting('messenger.tab-autocomplete.max-context-chars', 1000, 500000),
         maxSuggestionTokens: intSetting('messenger.tab-autocomplete.max-suggestion-tokens', 16, 1024),
-        sendImages: GlobalConfig.Config.get('messenger.tab-autocomplete.send-images') === true,
+        sendImages: boolSetting('messenger.tab-autocomplete.send-images'),
         maxImages: intSetting('messenger.tab-autocomplete.max-images', 0, 5),
         requestExtra: parseRequestExtra(
-            text('messenger.tab-autocomplete.request-extra'),
+            textSetting('messenger.tab-autocomplete.request-extra'),
             message => Logger.warn(message),
         ),
     };

@@ -69,18 +69,28 @@ const emit = defineEmits<{
   update: [fieldKey: string, value: boolean | string]
 }>()
 
-const localValue = ref(props.value)
+/** Текстовое поле не должно показывать boolean из старого хранилища */
+function normalize(value: boolean | string): boolean | string {
+  if (props.field.type === 'text' && typeof value !== 'string') {
+    return String(getDefaultValue(props.field.key, 'text') ?? '')
+  }
+
+  return value
+}
+
+const localValue = ref(normalize(props.value))
 
 watch(
   () => props.value,
   (newValue) => {
-    localValue.value = newValue
+    localValue.value = normalize(newValue)
   },
 )
 
 function updateValue(val: boolean | string) {
-  localValue.value = val
-  emit('update', props.field.key, val)
+  const normalized = normalize(val)
+  localValue.value = normalized
+  emit('update', props.field.key, normalized)
 }
 
 function handleContainerClick(event: MouseEvent) {

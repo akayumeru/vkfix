@@ -1,5 +1,6 @@
-import {describe, it, expect} from 'vitest'
-import {configFieldsMeta, configSections} from './configData'
+import {describe, it, expect, vi} from 'vitest'
+import {configFieldsMeta, configSections, normalizeFieldValue, setConfigValue} from './configData'
+import {GlobalConfig} from '../../GlobalConfig'
 import {Icon28MagicWandOutline} from 'vue-vkontakte-icons'
 
 describe('configData', () => {
@@ -47,5 +48,29 @@ describe('configData', () => {
     }
 
     expect(Object.keys(configFieldsMeta).sort()).toEqual([...sectionKeys].sort())
+  })
+
+  it('нормализует значение по типу поля', () => {
+    const model = configFieldsMeta['messenger.tab-autocomplete.model']
+    // boolean из старого хранилища не должен отображаться как "true"
+    expect(normalizeFieldValue(model, true)).toBe('qwen4-35b-a3b-gsq-rco-iq3_s')
+    expect(normalizeFieldValue(model, null as unknown as string)).toBe('qwen4-35b-a3b-gsq-rco-iq3_s')
+    expect(normalizeFieldValue(model, 'custom-model')).toBe('custom-model')
+
+    const toggle = configFieldsMeta['messenger.tab-autocomplete']
+    expect(normalizeFieldValue(toggle, false)).toBe(false)
+    expect(normalizeFieldValue(toggle, 'true')).toBe(true)
+  })
+
+  it('нормализует значение и при записи в хранилище', () => {
+    const set = vi.spyOn(GlobalConfig.Config, 'set').mockImplementation(() => undefined)
+
+    setConfigValue('messenger.tab-autocomplete.model', true)
+    expect(set).toHaveBeenCalledWith('messenger.tab-autocomplete.model', 'qwen4-35b-a3b-gsq-rco-iq3_s')
+
+    setConfigValue('messenger.tab-autocomplete', 'true')
+    expect(set).toHaveBeenCalledWith('messenger.tab-autocomplete', true)
+
+    set.mockRestore()
   })
 })

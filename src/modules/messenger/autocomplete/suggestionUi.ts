@@ -67,17 +67,65 @@ export function computeUiLayout(
 }
 
 export interface SuggestionUi {
-    showGhost(text: string, caret: RectLike, editorRect: RectLike): void;
+    showGhost(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
     showPanel(
         variants: string[],
         selected: number,
         caret: RectLike,
         editorRect: RectLike,
         onPick: (index: number) => void,
+        editor: HTMLElement,
     ): void;
-    showInfo(text: string, caret: RectLike, editorRect: RectLike): void;
+    showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
     hide(): void;
     isVisible(): boolean;
+}
+
+/** Класс на контейнере composer'а, пока виден ghost/панель */
+export const PLACEHOLDER_CLASS = 'vkfix-autocomplete-active';
+
+export interface ClassListLike {
+    add(className: string): void;
+    remove(className: string): void;
+}
+
+export interface PlaceholderContainerLike {
+    classList: ClassListLike;
+}
+
+export interface PlaceholderState {
+    active: PlaceholderContainerLike | null;
+}
+
+/**
+ * Владеет контейнером, на котором стоит класс: show в другом контейнере
+ * снимает класс со старого, hide - с активного. Идемпотентно.
+ */
+export function syncPlaceholderVisibility(
+    state: PlaceholderState,
+    container: PlaceholderContainerLike | null,
+    visible: boolean,
+): PlaceholderState {
+    if (!visible) {
+        state.active?.classList.remove(PLACEHOLDER_CLASS);
+        return {active: null};
+    }
+
+    if (container && container !== state.active) {
+        state.active?.classList.remove(PLACEHOLDER_CLASS);
+    }
+
+    if (container) {
+        container.classList.add(PLACEHOLDER_CLASS);
+        return {active: container};
+    }
+
+    return state;
+}
+
+/** Скрывать плейсхолдер нужно под ghost/панелью, но не под info-строкой */
+export function hidesComposerPlaceholder(kind: 'ghost' | 'panel' | 'info'): boolean {
+    return kind !== 'info';
 }
 
 let stylesInjected = false;
@@ -89,6 +137,10 @@ function injectStyles(): void {
 
     stylesInjected = true;
     GM_addStyle(`
+.vkfix-autocomplete-active .ComposerInput__placeholder,
+.vkfix-autocomplete-active [data-placeholder]:not([contenteditable]):not(input):not(textarea) {
+    visibility: hidden !important;
+}
 .vkfix-autocomplete-ghost {
     position: fixed;
     z-index: 100000;
@@ -160,6 +212,17 @@ function toRect(rect: DOMRect | ClientRect): RectLike {
 export function createSuggestionUi(): SuggestionUi {
     let ghostEl: HTMLDivElement | null = null;
     let panelEl: HTMLDivElement | null = null;
+    let placeholderState: PlaceholderState = {active: null};
+
+    /** Ставит класс на текущий composer и запоминает его */
+    function activatePlaceholder(editor: HTMLElement, kind: 'ghost' | 'panel' | 'info'): void {
+        if (!hidesComposerPlaceholder(kind)) {
+            return;
+        }
+
+        const container = editor.closest('.ConvoComposer') as PlaceholderContainerLike | null;
+        placeholderState = syncPlaceholderVisibility(placeholderState, container, true);
+    }
 
     function ensureGhost(): HTMLDivElement {
         if (!ghostEl) {
@@ -222,7 +285,7 @@ export function createSuggestionUi(): SuggestionUi {
     }
 
     return {
-        showGhost(text: string, caret: RectLike, editorRect: RectLike): void {
+        showGhost(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void {
             const trimmed = text.trimEnd();
             if (!trimmed) {
                 this.hide();
@@ -231,8 +294,8 @@ export function createSuggestionUi(): SuggestionUi {
 
             injectStyles();
             const ghost = ensureGhost();
-            const editor = document.querySelector<HTMLElement>('.ComposerInput__input') ?? undefined;
             applyFont(ghost, editor);
+            activatePlaceholder(editor, 'ghost');
             ghost.textContent = trimmed;
             ghost.style.display = 'block';
             place(ghost, computeUiLayout(caret, editorRect, viewport(), {width: 0, height: 0}), 'ghost');
@@ -244,6 +307,7 @@ export function createSuggestionUi(): SuggestionUi {
             caret: RectLike,
             editorRect: RectLike,
             onPick: (index: number) => void,
+            editor: HTMLElement,
         ): void {
             if (!variants.length) {
                 return;
@@ -251,8 +315,8 @@ export function createSuggestionUi(): SuggestionUi {
 
             injectStyles();
             const panel = ensurePanel();
-            const editor = document.querySelector<HTMLElement>('.ComposerInput__input') ?? undefined;
             applyFont(panel, editor);
+            activatePlaceholder(editor, 'panel');
             panel.replaceChildren();
 
             variants.forEach((variant, index) => {
@@ -277,11 +341,11 @@ export function createSuggestionUi(): SuggestionUi {
             place(panel, layoutFor(panel, caret, editorRect), 'panel');
         },
 
-        showInfo(text: string, caret: RectLike, editorRect: RectLike): void {
+        showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void {
             injectStyles();
             const panel = ensurePanel();
-            const editor = document.querySelector<HTMLElement>('.ComposerInput__input') ?? undefined;
             applyFont(panel, editor);
+            activatePlaceholder(editor, 'info');
             panel.replaceChildren();
 
             const info = document.createElement('div');
@@ -294,6 +358,7 @@ export function createSuggestionUi(): SuggestionUi {
         },
 
         hide(): void {
+            placeholderState = syncPlaceholderVisibility(placeholderState, null, false);
             if (ghostEl) {
                 ghostEl.style.display = 'none';
             }

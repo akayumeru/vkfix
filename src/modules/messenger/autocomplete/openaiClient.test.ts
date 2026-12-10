@@ -77,6 +77,18 @@ describe('openaiClient: инкрементальный парсер вариан
   it('не калечит свободный текст со скобками', () => {
     expect(parseFallbackVariants('Привет [Иван] как дела')).toEqual(['Привет [Иван] как дела'])
   })
+
+  it('достаёт массив из объекта, даже если в хвосте есть скобки', () => {
+    // старый срез по первой [ и последней ] давал невалидный JSON и весь объект одним вариантом
+    expect(parseFallbackVariants('{"variants":["а","б"],"note":"см. [c]"}')).toEqual(['а', 'б'])
+  })
+
+  it('явный пустой массив не превращается в вариант "[]"', () => {
+    expect(parseFallbackVariants('[]')).toEqual([])
+    expect(parseFallbackVariants('[1,2]')).toEqual([])
+    expect(parseFallbackVariants('[""]')).toEqual([])
+    expect(parseFallbackVariants('{"variants":[]}')).toEqual([])
+  })
 })
 
 describe('openaiClient: очистка и решения', () => {

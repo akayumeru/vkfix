@@ -137,7 +137,50 @@ export function parseFallbackVariants(text: string): string[] {
         return [];
     }
 
-    // Кандидат для JSON-разбора - отдельная переменная: при неудаче вернуть нужно исходный текст
+    const stringsFromArray = (value: unknown): string[] | undefined => {
+        if (!Array.isArray(value)) {
+            return undefined;
+        }
+
+        return value
+            .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
+            .map(item => item.trim());
+    };
+
+    // 1. Сначала пробуем весь текст как JSON: массив строк или объект-обёртка с ним.
+    // Это надёжнее среза по скобкам, если в хвосте объекта есть свои [ ].
+    try {
+        const parsed = JSON.parse(original);
+        const direct = stringsFromArray(parsed);
+        if (direct) {
+            // [] - тоже валидный ответ (модель явно отказалась от вариантов)
+            return direct;
+        }
+
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            let sawArray = false;
+
+            for (const value of Object.values(parsed)) {
+                const nested = stringsFromArray(value);
+                if (nested === undefined) {
+                    continue;
+                }
+
+                sawArray = true;
+                if (nested.length) {
+                    return nested;
+                }
+            }
+
+            if (sawArray) {
+                return [];
+            }
+        }
+    } catch {
+        // не JSON - ниже запасной путь
+    }
+
+    // 2. Запасной путь: фрагмент от первой [ до последней ]
     let candidate = original;
     const start = candidate.indexOf('[');
     const end = candidate.lastIndexOf(']');
@@ -147,15 +190,13 @@ export function parseFallbackVariants(text: string): string[] {
 
     try {
         const parsed = JSON.parse(candidate);
-        if (Array.isArray(parsed)) {
-            return parsed
-                .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
-                .map(item => item.trim());
+        const strings = stringsFromArray(parsed);
+        if (strings) {
+            return strings;
         }
     } catch {
         // не JSON - отдадим исходным текстом
     }
-
     return [original];
 }
 

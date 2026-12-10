@@ -832,6 +832,7 @@ function render(): void {
         return;
     }
 
+    const editor = currentEditor;
     const caret = caretRect();
     if (!caret) {
         ui.hide();
@@ -839,17 +840,17 @@ function render(): void {
     }
 
     const caretLike = toRect(caret);
-    const editorLike = toRect(currentEditor.getBoundingClientRect());
+    const editorLike = toRect(editor.getBoundingClientRect());
 
     if (state.status === 'loading' && state.info) {
         ui.hide();
-        ui.showInfo(state.info, caretLike, editorLike);
+        ui.showInfo(state.info, caretLike, editorLike, editor);
         return;
     }
 
     if (state.status === 'info' && state.info) {
         ui.hide();
-        ui.showInfo(state.info, caretLike, editorLike);
+        ui.showInfo(state.info, caretLike, editorLike, editor);
         return;
     }
 
@@ -858,11 +859,11 @@ function render(): void {
         return;
     }
 
-    ui.showGhost(state.variants[state.selected] ?? '', caretLike, editorLike);
+    ui.showGhost(state.variants[state.selected] ?? '', caretLike, editorLike, editor);
     ui.showPanel(state.variants, state.selected, caretLike, editorLike, index => {
         state = reduceSuggestion(state, {type: 'select', index});
         accept();
-    });
+    }, editor);
 }
 
 function caretRect(): DOMRect | null {

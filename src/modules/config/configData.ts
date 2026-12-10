@@ -7,7 +7,7 @@ import {
   Icon28AdvertisingOutline,
   Icon28MagicWandOutline,
 } from 'vue-vkontakte-icons'
-import { GlobalConfig } from '../../GlobalConfig'
+import { GlobalConfig, getDefaultValue } from '../../GlobalConfig'
 
 export interface ConfigFieldInfo {
   key: string
@@ -276,17 +276,33 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
 }
 
 /**
+ * Приводит значение настройки к типу поля: text - всегда строка
+ * (иначе в поле попадало boolean-значение из старого хранилища и
+ * отображалось как "true"), checkbox - boolean.
+ */
+export function normalizeFieldValue(field: ConfigFieldInfo, value: boolean | string): boolean | string {
+  if (field.type === 'checkbox') {
+    return value === true || value === 'true'
+  }
+
+  return typeof value === 'string' ? value : String(getDefaultValue(field.key, 'text') ?? '')
+}
+
+/**
  * Получить значение поля из GM_config
  */
 export function getConfigValue(key: string): boolean | string {
-  return GlobalConfig.Config.get(key)
+  const value = GlobalConfig.Config.get(key)
+  const meta = configFieldsMeta[key]
+  return meta ? normalizeFieldValue(meta, value) : value
 }
 
 /**
  * Установить значение поля в GM_config
  */
 export function setConfigValue(key: string, value: boolean | string): void {
-  GlobalConfig.Config.set(key, value)
+  const meta = configFieldsMeta[key]
+  GlobalConfig.Config.set(key, meta ? normalizeFieldValue(meta, value) : value)
 }
 
 /**

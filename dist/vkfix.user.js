@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-dba3b78b]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-dba3b78b]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-dba3b78b]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-dba3b78b]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-dba3b78b]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-dba3b78b]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-dba3b78b]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-dba3b78b]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-dba3b78b]{flex-shrink:0}.v-config-field__input[data-v-dba3b78b] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-dba3b78b]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-dba3b78b]{width:100%}.v-config-field--checkbox[data-v-dba3b78b]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-ebfa3335]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-ebfa3335]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-ebfa3335]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-ebfa3335]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-ebfa3335]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-ebfa3335]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-ebfa3335]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-ebfa3335]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-ebfa3335]{flex-shrink:0}.v-config-field__input[data-v-ebfa3335] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-ebfa3335]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-ebfa3335]{width:100%}.v-config-field--checkbox[data-v-ebfa3335]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-B7P94gN6.js"(exports$1, module) {
+    "index-CThqhaLH.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -11816,21 +11816,32 @@ sortAndLimitResults(results, limit) {
         const fallback = clampInt(getDefaultValue(key, "text"), min, min, max);
         return clampInt(GlobalConfig.Config.get(key), fallback, min, max);
       }
+      function textSetting(key, allowEmpty = false) {
+        const value = GlobalConfig.Config.get(key);
+        const text = typeof value === "string" ? value : String(getDefaultValue(key, "text") ?? "");
+        if (!allowEmpty && !text.trim()) {
+          return String(getDefaultValue(key, "text") ?? "");
+        }
+        return text;
+      }
+      function boolSetting(key) {
+        const value = GlobalConfig.Config.get(key);
+        return value === true || value === "true";
+      }
       function readAutocompleteSettings() {
-        const text = (key) => String(GlobalConfig.Config.get(key) ?? "");
         return {
-          enabled: GlobalConfig.Config.get("messenger.tab-autocomplete") === true,
-          apiUrl: text("messenger.tab-autocomplete.api-url").trim().replace(/\/+$/, ""),
-          apiKey: text("messenger.tab-autocomplete.api-key").trim(),
-          model: text("messenger.tab-autocomplete.model").trim(),
+          enabled: boolSetting("messenger.tab-autocomplete"),
+          apiUrl: textSetting("messenger.tab-autocomplete.api-url").trim().replace(/\/+$/, ""),
+          apiKey: textSetting("messenger.tab-autocomplete.api-key", true).trim(),
+          model: textSetting("messenger.tab-autocomplete.model").trim(),
           variants: intSetting("messenger.tab-autocomplete.variants", 1, 5),
           historyMessages: intSetting("messenger.tab-autocomplete.history-messages", 20, 1e3),
           maxContextChars: intSetting("messenger.tab-autocomplete.max-context-chars", 1e3, 5e5),
           maxSuggestionTokens: intSetting("messenger.tab-autocomplete.max-suggestion-tokens", 16, 1024),
-          sendImages: GlobalConfig.Config.get("messenger.tab-autocomplete.send-images") === true,
+          sendImages: boolSetting("messenger.tab-autocomplete.send-images"),
           maxImages: intSetting("messenger.tab-autocomplete.max-images", 0, 5),
           requestExtra: parseRequestExtra(
-            text("messenger.tab-autocomplete.request-extra"),
+            textSetting("messenger.tab-autocomplete.request-extra"),
             (message) => Logger.warn(message)
           )
         };
@@ -11859,7 +11870,7 @@ sortAndLimitResults(results, limit) {
         return `Ты - автодополнение поля ввода в мессенджере ВКонтакте.
 Тебе дают историю переписки и черновик пользователя. Верни JSON-массив из 1-${variants} вариантов продолжения.
 - Если черновик не пуст: каждый вариант - ТОЛЬКО недостающий текст, который продолжает черновик; не повторяй уже написанное.
-- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту.
+- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту. Предложи хотя бы один вариант, если в истории есть сообщения.
 - Если черновик пуст, но после каретки есть текст: предложи начало, с которым текст после каретки образует связное сообщение.
 - Учитывай имена, стиль общения, факты и договорённости из истории.
 - Пиши кратко, как живой человек. Без markdown и пояснений. Экранируй кавычки внутри строк как в JSON.
@@ -11902,8 +11913,10 @@ sortAndLimitResults(results, limit) {
 ` : ""}История (старые → новые):
 `;
         const after = input.draftAfter?.trim();
+        const wholeEmpty = !input.draftBefore.trim() && !after;
+        const emptyNudge = wholeEmpty ? "\nПоле пустое: предложи, что ответить следующим сообщением." : "";
         const footer = `${after ? `
-После каретки: ${after}` : ""}
+После каретки: ${after}` : ""}${emptyNudge}
 
 Черновик: ${input.draftBefore}`;
         const reserved = system.length + header.length + footer.length + 16;
@@ -12032,6 +12045,36 @@ sortAndLimitResults(results, limit) {
         if (!original) {
           return [];
         }
+        const stringsFromArray = (value) => {
+          if (!Array.isArray(value)) {
+            return void 0;
+          }
+          return value.filter((item) => typeof item === "string" && item.trim() !== "").map((item) => item.trim());
+        };
+        try {
+          const parsed = JSON.parse(original);
+          const direct = stringsFromArray(parsed);
+          if (direct) {
+            return direct;
+          }
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            let sawArray = false;
+            for (const value of Object.values(parsed)) {
+              const nested = stringsFromArray(value);
+              if (nested === void 0) {
+                continue;
+              }
+              sawArray = true;
+              if (nested.length) {
+                return nested;
+              }
+            }
+            if (sawArray) {
+              return [];
+            }
+          }
+        } catch {
+        }
         let candidate = original;
         const start = candidate.indexOf("[");
         const end = candidate.lastIndexOf("]");
@@ -12040,8 +12083,9 @@ sortAndLimitResults(results, limit) {
         }
         try {
           const parsed = JSON.parse(candidate);
-          if (Array.isArray(parsed)) {
-            return parsed.filter((item) => typeof item === "string" && item.trim() !== "").map((item) => item.trim());
+          const strings = stringsFromArray(parsed);
+          if (strings) {
+            return strings;
           }
         } catch {
         }
@@ -12214,6 +12258,24 @@ sortAndLimitResults(results, limit) {
           placement
         };
       }
+      const PLACEHOLDER_CLASS = "vkfix-autocomplete-active";
+      function syncPlaceholderVisibility(state2, container, visible) {
+        if (!visible) {
+          state2.active?.classList.remove(PLACEHOLDER_CLASS);
+          return { active: null };
+        }
+        if (container && container !== state2.active) {
+          state2.active?.classList.remove(PLACEHOLDER_CLASS);
+        }
+        if (container) {
+          container.classList.add(PLACEHOLDER_CLASS);
+          return { active: container };
+        }
+        return state2;
+      }
+      function hidesComposerPlaceholder(kind) {
+        return kind !== "info";
+      }
       let stylesInjected = false;
       function injectStyles() {
         if (stylesInjected) {
@@ -12221,6 +12283,10 @@ sortAndLimitResults(results, limit) {
         }
         stylesInjected = true;
         GM_addStyle(`
+.vkfix-autocomplete-active .ComposerInput__placeholder,
+.vkfix-autocomplete-active [data-placeholder]:not([contenteditable]):not(input):not(textarea) {
+    visibility: hidden !important;
+}
 .vkfix-autocomplete-ghost {
     position: fixed;
     z-index: 100000;
@@ -12286,6 +12352,14 @@ sortAndLimitResults(results, limit) {
       function createSuggestionUi() {
         let ghostEl = null;
         let panelEl = null;
+        let placeholderState = { active: null };
+        function activatePlaceholder(editor, kind) {
+          if (!hidesComposerPlaceholder(kind)) {
+            return;
+          }
+          const container = editor.closest(".ConvoComposer");
+          placeholderState = syncPlaceholderVisibility(placeholderState, container, true);
+        }
         function ensureGhost() {
           if (!ghostEl) {
             ghostEl = document.createElement("div");
@@ -12337,7 +12411,7 @@ sortAndLimitResults(results, limit) {
           });
         }
         return {
-          showGhost(text, caret, editorRect) {
+          showGhost(text, caret, editorRect, editor) {
             const trimmed = text.trimEnd();
             if (!trimmed) {
               this.hide();
@@ -12345,20 +12419,20 @@ sortAndLimitResults(results, limit) {
             }
             injectStyles();
             const ghost = ensureGhost();
-            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
             applyFont(ghost, editor);
+            activatePlaceholder(editor, "ghost");
             ghost.textContent = trimmed;
             ghost.style.display = "block";
             place(ghost, computeUiLayout(caret, editorRect, viewport(), { width: 0, height: 0 }), "ghost");
           },
-          showPanel(variants, selected, caret, editorRect, onPick) {
+          showPanel(variants, selected, caret, editorRect, onPick, editor) {
             if (!variants.length) {
               return;
             }
             injectStyles();
             const panel = ensurePanel();
-            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
             applyFont(panel, editor);
+            activatePlaceholder(editor, "panel");
             panel.replaceChildren();
             variants.forEach((variant, index) => {
               const item = document.createElement("div");
@@ -12377,11 +12451,11 @@ sortAndLimitResults(results, limit) {
             panel.style.display = "block";
             place(panel, layoutFor(panel, caret, editorRect), "panel");
           },
-          showInfo(text, caret, editorRect) {
+          showInfo(text, caret, editorRect, editor) {
             injectStyles();
             const panel = ensurePanel();
-            const editor = document.querySelector(".ComposerInput__input") ?? void 0;
             applyFont(panel, editor);
+            activatePlaceholder(editor, "info");
             panel.replaceChildren();
             const info = document.createElement("div");
             info.className = "vkfix-autocomplete-info";
@@ -12391,6 +12465,7 @@ sortAndLimitResults(results, limit) {
             place(panel, layoutFor(panel, caret, editorRect), "panel");
           },
           hide() {
+            placeholderState = syncPlaceholderVisibility(placeholderState, null, false);
             if (ghostEl) {
               ghostEl.style.display = "none";
             }
@@ -12987,32 +13062,33 @@ pickerOpen: isPickerOpenIn(document),
         if (!ui || !currentEditor) {
           return;
         }
+        const editor = currentEditor;
         const caret = caretRect();
         if (!caret) {
           ui.hide();
           return;
         }
         const caretLike = toRect(caret);
-        const editorLike = toRect(currentEditor.getBoundingClientRect());
+        const editorLike = toRect(editor.getBoundingClientRect());
         if (state.status === "loading" && state.info) {
           ui.hide();
-          ui.showInfo(state.info, caretLike, editorLike);
+          ui.showInfo(state.info, caretLike, editorLike, editor);
           return;
         }
         if (state.status === "info" && state.info) {
           ui.hide();
-          ui.showInfo(state.info, caretLike, editorLike);
+          ui.showInfo(state.info, caretLike, editorLike, editor);
           return;
         }
         if (!state.variants.length) {
           ui.hide();
           return;
         }
-        ui.showGhost(state.variants[state.selected] ?? "", caretLike, editorLike);
+        ui.showGhost(state.variants[state.selected] ?? "", caretLike, editorLike, editor);
         ui.showPanel(state.variants, state.selected, caretLike, editorLike, (index) => {
           state = reduceSuggestion(state, { type: "select", index });
           accept();
-        });
+        }, editor);
       }
       function caretRect() {
         const selection = window.getSelection();
@@ -36351,16 +36427,23 @@ as: {
         setup(__props, { emit: __emit }) {
           const props = __props;
           const emit2 = __emit;
-          const localValue = ref(props.value);
+          function normalize(value) {
+            if (props.field.type === "text" && typeof value !== "string") {
+              return String(getDefaultValue(props.field.key, "text") ?? "");
+            }
+            return value;
+          }
+          const localValue = ref(normalize(props.value));
           watch(
             () => props.value,
             (newValue) => {
-              localValue.value = newValue;
+              localValue.value = normalize(newValue);
             }
           );
           function updateValue(val) {
-            localValue.value = val;
-            emit2("update", props.field.key, val);
+            const normalized = normalize(val);
+            localValue.value = normalized;
+            emit2("update", props.field.key, normalized);
           }
           function handleContainerClick(event) {
             if (props.field.type !== "checkbox") {
@@ -36441,7 +36524,7 @@ as: {
         }
         return target;
       };
-      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-dba3b78b"]]);
+      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-ebfa3335"]]);
       const configSections = [
         {
           id: "general",
@@ -36685,11 +36768,20 @@ as: {
           icon: "ℹ️"
         }
       };
+      function normalizeFieldValue(field, value) {
+        if (field.type === "checkbox") {
+          return value === true || value === "true";
+        }
+        return typeof value === "string" ? value : String(getDefaultValue(field.key, "text") ?? "");
+      }
       function getConfigValue(key) {
-        return GlobalConfig.Config.get(key);
+        const value = GlobalConfig.Config.get(key);
+        const meta = configFieldsMeta[key];
+        return meta ? normalizeFieldValue(meta, value) : value;
       }
       function setConfigValue(key, value) {
-        GlobalConfig.Config.set(key, value);
+        const meta = configFieldsMeta[key];
+        GlobalConfig.Config.set(key, meta ? normalizeFieldValue(meta, value) : value);
       }
       function getSectionFields(sectionId) {
         const section = configSections.find((s) => s.id === sectionId);

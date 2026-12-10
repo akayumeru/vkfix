@@ -1,5 +1,10 @@
-import {describe, it, expect} from 'vitest'
+import {afterEach, describe, it, expect, vi} from 'vitest'
+import {GlobalConfig} from '../../../GlobalConfig'
 import {clampInt, computeCharBudget, parseRequestExtra, readAutocompleteSettings} from './settings'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('settings: clampInt', () => {
   it('парсит и зажимает в диапазон', () => {
@@ -49,5 +54,36 @@ describe('settings: дефолты', () => {
       maxImages: 2,
     })
     expect(settings.requestExtra).toEqual({chat_template_kwargs: {enable_thinking: false}})
+  })
+})
+
+describe('settings: нормализация значений из хранилища', () => {
+  it('пустая строка обязательного текста заменяется дефолтом, ключ может быть пустым', () => {
+    vi.spyOn(GlobalConfig.Config, 'get').mockReturnValue('')
+
+    const settings = readAutocompleteSettings()
+
+    expect(settings.model).toBe('qwen4-35b-a3b-gsq-rco-iq3_s')
+    expect(settings.apiUrl).toBe('http://127.0.0.1:47831/v1')
+    expect(settings.apiKey).toBe('')
+    expect(settings.requestExtra).toEqual({chat_template_kwargs: {enable_thinking: false}})
+  })
+
+  it('boolean в текстовом ключе не превращается в "true"', () => {
+    vi.spyOn(GlobalConfig.Config, 'get').mockReturnValue(true)
+
+    const settings = readAutocompleteSettings()
+
+    expect(settings.model).toBe('qwen4-35b-a3b-gsq-rco-iq3_s')
+    expect(settings.enabled).toBe(true)
+  })
+
+  it('строка "true" включает checkbox', () => {
+    vi.spyOn(GlobalConfig.Config, 'get').mockReturnValue('true')
+
+    const settings = readAutocompleteSettings()
+
+    expect(settings.enabled).toBe(true)
+    expect(settings.sendImages).toBe(true)
   })
 })

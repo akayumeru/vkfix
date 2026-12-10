@@ -56,7 +56,7 @@ export function buildSystemPrompt(variants: number): string {
     return `Ты - автодополнение поля ввода в мессенджере ВКонтакте.
 Тебе дают историю переписки и черновик пользователя. Верни JSON-массив из 1-${variants} вариантов продолжения.
 - Если черновик не пуст: каждый вариант - ТОЛЬКО недостающий текст, который продолжает черновик; не повторяй уже написанное.
-- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту.
+- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту. Предложи хотя бы один вариант, если в истории есть сообщения.
 - Если черновик пуст, но после каретки есть текст: предложи начало, с которым текст после каретки образует связное сообщение.
 - Учитывай имена, стиль общения, факты и договорённости из истории.
 - Пиши кратко, как живой человек. Без markdown и пояснений. Экранируй кавычки внутри строк как в JSON.
@@ -120,7 +120,9 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
     const title = input.title?.trim();
     const header = `${title ? `Чат: ${title}\n` : ''}История (старые → новые):\n`;
     const after = input.draftAfter?.trim();
-    const footer = `${after ? `\nПосле каретки: ${after}` : ''}\n\nЧерновик: ${input.draftBefore}`;
+    const wholeEmpty = !input.draftBefore.trim() && !after;
+    const emptyNudge = wholeEmpty ? '\nПоле пустое: предложи, что ответить следующим сообщением.' : '';
+    const footer = `${after ? `\nПосле каретки: ${after}` : ''}${emptyNudge}\n\nЧерновик: ${input.draftBefore}`;
 
     const reserved = system.length + header.length + footer.length + 16;
     const historyBudget = Math.max(0, input.maxChars - reserved);

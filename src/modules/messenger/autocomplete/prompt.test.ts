@@ -64,6 +64,32 @@ describe('prompt: buildPrompt', () => {
     expect(buildSystemPrompt(3)).toContain('после каретки есть текст')
   })
 
+  it('для пустого поля просит хотя бы один вариант', () => {
+    const prompt = buildPrompt({
+      draftBefore: '',
+      messages: [message()],
+      maxChars: 4000,
+      variants: 3,
+    })
+
+    expect(prompt.messages[0].content as string).toContain('хотя бы один вариант')
+    expect(prompt.messages[1].content as string).toContain('Поле пустое')
+  })
+
+  it('не просит готовый ответ, если после каретки есть текст', () => {
+    const prompt = buildPrompt({
+      draftBefore: '',
+      draftAfter: 'как дела',
+      messages: [message()],
+      maxChars: 4000,
+      variants: 3,
+    })
+
+    const user = prompt.messages[1].content as string
+    expect(user).toContain('После каретки: как дела')
+    expect(user).not.toContain('Поле пустое')
+  })
+
   it('кладёт черновик в конец, остаток после каретки - отдельной строкой', () => {
     const prompt = buildPrompt({
       draftBefore: 'начало',
