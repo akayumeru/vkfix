@@ -17,6 +17,8 @@ export interface ConfigFieldInfo {
   description?: string
   /** Прятать значение под паролем (ключи, токены) */
   secret?: boolean
+  /** Свой плейсхолдер вместо значения по умолчанию */
+  placeholder?: string
 }
 
 export interface ConfigSectionInfo {
@@ -74,6 +76,9 @@ export const configSections: ConfigSectionInfo[] = [
       'messenger.tab-autocomplete.max-suggestion-tokens',
       'messenger.tab-autocomplete.send-images',
       'messenger.tab-autocomplete.max-images',
+      'messenger.tab-autocomplete.image-suggestions',
+      'messenger.tab-autocomplete.max-image-suggestions',
+      'messenger.tab-autocomplete.auto-panel',
       'messenger.tab-autocomplete.request-extra',
     ],
   },
@@ -206,7 +211,8 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Модель',
     type: 'text',
     icon: '🤖',
-    description: 'Id модели из GET /v1/models. По умолчанию - локальная Qwen4 на Strata'
+    placeholder: 'пусто - первая доступная',
+    description: 'Id модели из GET /v1/models. Пусто - первая доступная модель сервера'
   },
   'messenger.tab-autocomplete.variants': {
     key: 'messenger.tab-autocomplete.variants',
@@ -229,7 +235,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
   },
   'messenger.tab-autocomplete.max-suggestion-tokens': {
     key: 'messenger.tab-autocomplete.max-suggestion-tokens',
-    label: 'Максимум токенов на ответ (16-1024)',
+    label: 'Максимум токенов на вариант (16-1024)',
     type: 'text',
     icon: '✂️'
   },
@@ -245,6 +251,26 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Сколько последних картинок отправлять (0-5)',
     type: 'text',
     icon: '🖼️'
+  },
+  'messenger.tab-autocomplete.image-suggestions': {
+    key: 'messenger.tab-autocomplete.image-suggestions',
+    label: 'Подбирать фото-стикеры по вариантам',
+    type: 'checkbox',
+    icon: '🎯',
+    description: 'Модель ищет стикер по ключевым словам вариантов; найденные показываются в попапе и галерее. Нужны включённые фото-стикеры. По умолчанию выключено'
+  },
+  'messenger.tab-autocomplete.max-image-suggestions': {
+    key: 'messenger.tab-autocomplete.max-image-suggestions',
+    label: 'Сколько фото-стикеров подбирать (0-5)',
+    type: 'text',
+    icon: '🎯'
+  },
+  'messenger.tab-autocomplete.auto-panel': {
+    key: 'messenger.tab-autocomplete.auto-panel',
+    label: 'Открывать панель вариантов автоматически',
+    type: 'checkbox',
+    icon: '📋',
+    description: 'По умолчанию панель открывается только по Ctrl+Space, а автоматические подсказки показываются ghost-текстом в поле'
   },
   'messenger.tab-autocomplete.request-extra': {
     key: 'messenger.tab-autocomplete.request-extra',

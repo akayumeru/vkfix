@@ -43,7 +43,7 @@
           :type="field.secret ? 'password' : 'text'"
           :show-password-on="field.secret ? 'click' : undefined"
           class="v-config-field__input"
-          :placeholder="String(getDefaultValue(field.key, field.type) || '')"
+          :placeholder="field.placeholder ?? String(getDefaultValue(field.key, field.type) || '')"
           @update:value="updateValue"
         />
       </div>

@@ -52,18 +52,22 @@ describe('settings: дефолты', () => {
       maxSuggestionTokens: 160,
       sendImages: false,
       maxImages: 2,
+      imageSuggestions: false,
+      maxImageSuggestions: 2,
+      autoPanel: false,
     })
     expect(settings.requestExtra).toEqual({chat_template_kwargs: {enable_thinking: false}})
   })
 })
 
 describe('settings: нормализация значений из хранилища', () => {
-  it('пустая строка обязательного текста заменяется дефолтом, ключ может быть пустым', () => {
+  it('пустая строка обязательного текста заменяется дефолтом, модель и ключ могут быть пустыми', () => {
     vi.spyOn(GlobalConfig.Config, 'get').mockReturnValue('')
 
     const settings = readAutocompleteSettings()
 
-    expect(settings.model).toBe('qwen4-35b-a3b-gsq-rco-iq3_s')
+    // Пустая модель - валидное значение: запрос подставит первую доступную
+    expect(settings.model).toBe('')
     expect(settings.apiUrl).toBe('http://127.0.0.1:47831/v1')
     expect(settings.apiKey).toBe('')
     expect(settings.requestExtra).toEqual({chat_template_kwargs: {enable_thinking: false}})
@@ -85,5 +89,6 @@ describe('settings: нормализация значений из хранил�
 
     expect(settings.enabled).toBe(true)
     expect(settings.sendImages).toBe(true)
+    expect(settings.autoPanel).toBe(true)
   })
 })

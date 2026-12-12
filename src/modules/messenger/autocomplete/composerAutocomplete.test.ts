@@ -1,25 +1,58 @@
 import {describe, it, expect, vi} from 'vitest'
+import {clearSuggestedImagesFor} from './composerAutocomplete'
 import {
+  canAdoptComposer,
   chooseEscapeLayer,
+  emptyRequestDelay,
+  freshHiddenVariants,
   IDLE_STATE,
   isDraftStillValid,
   isPickerOpenIn,
-  joinSuggestion,
+  loadingMessage,
+  nextPanelChoice,
+  nextSelection,
   PickerRootLike,
   reduceSuggestion,
+  resolveCtrlSpaceAction,
+  resolveDigitSelect,
+  resolveFocusOut,
+  resolveFocusRestore,
   resolveKeyAction,
+  resolvePanelMode,
+  resolveSuggestionToggle,
   shouldAcceptSuggestion,
   shouldRequest,
   SuggestionState,
+  tickLoading,
   timeoutMessage,
-} from './composerAutocomplete'
+  variantView,
+} from './suggestionState'
 import {isAbortError, withTimeout} from './errors'
+import {PhotoSticker} from '../types'
+
+function sticker(id: number): PhotoSticker {
+  return {
+    photo: {
+      id,
+      owner_id: -15,
+      album_id: -15,
+      date: 0,
+      orig_photo: {height: 1, width: 1, type: 'base', url: 'u'},
+      sizes: [{height: 1, width: 1, type: 'x', url: 'u'}],
+      text: 'x',
+    },
+    suggestions: ['x'],
+    lowerSuggestions: ['x'],
+    lowerWords: ['x'],
+  }
+}
 
 describe('composerAutocomplete: resolveKeyAction', () => {
-  const visible = {panelVisible: true, variantsCount: 2, requestInFlight: false}
+  const visible = {panelOpen: true, variantsCount: 2}
 
-  it('Tab принимает только при видимой панели с вариантами', () => {
+  it('Tab принимает вариант и из панели, и из ghost', () => {
     expect(resolveKeyAction({key: 'Tab'}, visible)).toBe('accept')
+    expect(resolveKeyAction({key: 'Tab'}, {...visible, panelOpen: false})).toBe('accept')
     expect(resolveKeyAction({key: 'Tab'}, {...visible, variantsCount: 0})).toBe('none')
     expect(resolveKeyAction({key: 'Tab', shiftKey: true}, visible)).toBe('none')
   })
@@ -30,25 +63,127 @@ describe('composerAutocomplete: resolveKeyAction', () => {
     expect(resolveKeyAction({key: 'Enter'}, visible)).toBe('none')
   })
 
+  it('стрелки перехватываются и при info/loading без вариантов', () => {
+    expect(resolveKeyAction({key: 'ArrowDown'}, {panelOpen: true, variantsCount: 0}))
+      .toBe('next')
+    expect(resolveKeyAction({key: 'ArrowUp'}, {panelOpen: false, variantsCount: 0}))
+      .toBe('none')
+  })
+
+  it('при одном ghost стрелки двигают каретку, а не листают варианты', () => {
+    expect(resolveKeyAction({key: 'ArrowUp'}, {...visible, panelOpen: false})).toBe('none')
+    expect(resolveKeyAction({key: 'ArrowDown'}, {...visible, panelOpen: false})).toBe('none')
+  })
+
   it('Ctrl+Space - только точная комбинация', () => {
     expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true}, visible)).toBe('request')
     expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true, shiftKey: true}, visible)).toBe('none')
     expect(resolveKeyAction({key: ' ', code: 'Space'}, visible)).toBe('none')
   })
 
-  it('Esc срабатывает и во время невидимого запроса', () => {
-    expect(resolveKeyAction({key: 'Escape'}, {...visible, panelVisible: false, requestInFlight: true}))
-      .toBe('dismiss')
-    expect(resolveKeyAction({key: 'Escape'}, {...visible, panelVisible: false})).toBe('none')
+  it('Esc закрывает только открытую панель, при одном ghost уходит VK', () => {
+    expect(resolveKeyAction({key: 'Escape'}, visible)).toBe('dismiss')
+    expect(resolveKeyAction({key: 'Escape'}, {...visible, panelOpen: false})).toBe('none')
+    expect(resolveKeyAction({key: 'Escape'}, {panelOpen: false, variantsCount: 0})).toBe('none')
   })
 })
 
 describe('composerAutocomplete: chooseEscapeLayer', () => {
-  it('приоритет: подсказка → галерея → VK', () => {
-    expect(chooseEscapeLayer({panelVisible: true, requestInFlight: false, galleryVisible: true})).toBe('autocomplete')
-    expect(chooseEscapeLayer({panelVisible: false, requestInFlight: true, galleryVisible: true})).toBe('autocomplete')
-    expect(chooseEscapeLayer({panelVisible: false, requestInFlight: false, galleryVisible: true})).toBe('gallery')
-    expect(chooseEscapeLayer({panelVisible: false, requestInFlight: false, galleryVisible: false})).toBe('pass')
+  const none = {panelVisible: false, galleryVisible: false, stickersVisible: false, stickersInContext: true}
+
+  it('приоритет: подсказка → галерея → стикеры → VK', () => {
+    expect(chooseEscapeLayer({...none, panelVisible: true, galleryVisible: true, stickersVisible: true})).toBe('autocomplete')
+    expect(chooseEscapeLayer({...none, galleryVisible: true, stickersVisible: true})).toBe('gallery')
+    expect(chooseEscapeLayer({...none, stickersVisible: true})).toBe('stickers')
+    expect(chooseEscapeLayer(none)).toBe('pass')
+  })
+
+  it('в чужом оверлее VK стикеры Esc не перехватывают', () => {
+    expect(chooseEscapeLayer({...none, stickersVisible: true, stickersInContext: false})).toBe('pass')
+  })
+})
+
+describe('composerAutocomplete: freshHiddenVariants', () => {
+  const hidden = {draftKey: '1|a', variants: [], selected: 0}
+
+  it('отдаёт только варианты текущей каретки', () => {
+    expect(freshHiddenVariants(hidden, '1|a')).toBe(hidden)
+    expect(freshHiddenVariants(hidden, '1|b')).toBeNull()
+    expect(freshHiddenVariants(null, '1|a')).toBeNull()
+  })
+})
+
+describe('composerAutocomplete: resolveSuggestionToggle', () => {
+  it('текст виден или идёт запрос → показать стикеры', () => {
+    expect(resolveSuggestionToggle({textVisible: true, textBusy: false, hasFreshHiddenVariants: false, hasVariants: true}))
+      .toBe('show-stickers')
+    expect(resolveSuggestionToggle({textVisible: false, textBusy: true, hasFreshHiddenVariants: true, hasVariants: false}))
+      .toBe('show-stickers')
+  })
+
+  it('готовые варианты при закрытой панели → раскрыть панель без запроса', () => {
+    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: false, hasVariants: true}))
+      .toBe('show-text-panel')
+  })
+
+  it('иначе текст: готовый из hidden без запроса или новый запрос', () => {
+    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: true, hasVariants: false}))
+      .toBe('show-text-restored')
+    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: false, hasVariants: false}))
+      .toBe('show-text-request')
+  })
+})
+
+describe('composerAutocomplete: resolvePanelMode и nextPanelChoice', () => {
+  const base = {autoPanel: false, panelChoice: 'auto' as const, hasContent: true, hasVariants: true}
+
+  it('авто-режим: только ghost, панель - по явному вызову или настройке', () => {
+    expect(resolvePanelMode(base)).toBe('ghost-only')
+    expect(resolvePanelMode({...base, panelChoice: 'open'})).toBe('panel')
+    expect(resolvePanelMode({...base, autoPanel: true})).toBe('panel')
+  })
+
+  it('Esc закрывает панель, но ghost остаётся - даже с автопоказом панели', () => {
+    expect(resolvePanelMode({...base, panelChoice: 'closed'})).toBe('ghost-only')
+    expect(resolvePanelMode({...base, panelChoice: 'closed', autoPanel: true})).toBe('ghost-only')
+    expect(resolvePanelMode({...base, panelChoice: 'closed', hasVariants: false})).toBe('hidden')
+  })
+
+  it('без вариантов панель не открывается без явного вызова', () => {
+    expect(resolvePanelMode({...base, hasVariants: false})).toBe('hidden')
+    expect(resolvePanelMode({...base, hasVariants: false, panelChoice: 'open'})).toBe('panel')
+  })
+
+  it('пустое содержимое прячет всё', () => {
+    expect(resolvePanelMode({...base, hasContent: false, hasVariants: false})).toBe('hidden')
+  })
+
+  it('выбор панели сбрасывается к настройке только в hidden', () => {
+    expect(nextPanelChoice('open', 'hidden')).toBe('auto')
+    expect(nextPanelChoice('closed', 'hidden')).toBe('auto')
+    expect(nextPanelChoice('open', 'panel')).toBe('open')
+    expect(nextPanelChoice('closed', 'ghost-only')).toBe('closed')
+  })
+})
+
+describe('composerAutocomplete: suggested', () => {
+  it('clearSuggestedImagesFor эмитит [] и возвращает пустую карту, не мутируя вход', () => {
+    const onSuggestedImages = vi.fn()
+    const images = new Map([['k', sticker(1)]])
+
+    const next = clearSuggestedImagesFor({searchStickers: () => [], onSuggestedImages}, images)
+
+    expect(onSuggestedImages).toHaveBeenCalledWith([])
+    expect(next.size).toBe(0)
+    expect(images.size).toBe(1)
+  })
+
+  it('пустая карта не дёргает каталог', () => {
+    const onSuggestedImages = vi.fn()
+    const images = new Map<string, PhotoSticker>()
+
+    expect(clearSuggestedImagesFor({searchStickers: () => [], onSuggestedImages}, images)).toBe(images)
+    expect(onSuggestedImages).not.toHaveBeenCalled()
   })
 })
 
@@ -64,7 +199,7 @@ describe('composerAutocomplete: shouldRequest', () => {
     draftLength: 5,
     wholeEmpty: false,
     focusTrigger: true,
-    dismissedForDraft: false,
+    alreadyShown: false,
   }
 
   it('базовые guard\'ы блокируют и ручной запрос', () => {
@@ -89,9 +224,48 @@ describe('composerAutocomplete: shouldRequest', () => {
     expect(shouldRequest({...base, wholeEmpty: true, draftLength: 0, focusTrigger: true})).toBe(true)
   })
 
-  it('dismissed блокирует авто, но не ручной запрос', () => {
-    expect(shouldRequest({...base, dismissedForDraft: true})).toBe(false)
-    expect(shouldRequest({...base, dismissedForDraft: true, manual: true})).toBe(true)
+
+  it('уже показанные подсказки не запрашиваются повторно, ручной - да', () => {
+    expect(shouldRequest({...base, alreadyShown: true})).toBe(false)
+    expect(shouldRequest({...base, alreadyShown: true, manual: true})).toBe(true)
+    expect(shouldRequest({...base, alreadyShown: true, wholeEmpty: true, draftLength: 0, focusTrigger: true}))
+      .toBe(false)
+  })
+})
+
+describe('composerAutocomplete: фокус', () => {
+  it('готовые подсказки при потере фокуса только прячутся', () => {
+    expect(resolveFocusOut('ready', 3, false)).toBe('hide-only')
+    expect(resolveFocusOut('ready', 0, false)).toBe('invalidate')
+    expect(resolveFocusOut('loading', 0, false)).toBe('invalidate')
+    expect(resolveFocusOut('streaming', 1, false)).toBe('invalidate')
+  })
+
+  it('в свёрнутом окне потеря фокуса ничего не трогает', () => {
+    expect(resolveFocusOut('loading', 0, true)).toBe('keep')
+    expect(resolveFocusOut('ready', 3, true)).toBe('keep')
+  })
+
+  const restore = {
+    status: 'ready' as const,
+    variantsCount: 3,
+    hasRequestKey: true,
+    sameDraft: true,
+    editing: false,
+  }
+
+  it('возврат фокуса на тот же черновик возвращает варианты', () => {
+    expect(resolveFocusRestore(restore)).toBe('restore')
+  })
+
+  it('несовпадение черновика сбрасывает сохранённое состояние', () => {
+    expect(resolveFocusRestore({...restore, sameDraft: false})).toBe('invalidate')
+    expect(resolveFocusRestore({...restore, sameDraft: false, hasRequestKey: false})).toBe('default')
+  })
+
+  it('редактирование и отсутствие вариантов не восстанавливают', () => {
+    expect(resolveFocusRestore({...restore, editing: true})).toBe('default')
+    expect(resolveFocusRestore({...restore, status: 'idle', variantsCount: 0})).toBe('default')
   })
 })
 
@@ -117,6 +291,8 @@ describe('composerAutocomplete: isPickerOpenIn', () => {
 })
 
 describe('composerAutocomplete: reduceSuggestion', () => {
+  const v = (text: string) => ({text, variantKey: text})
+
   function request(): SuggestionState {
     return reduceSuggestion(IDLE_STATE, {type: 'request', requestId: 1})
   }
@@ -125,8 +301,9 @@ describe('composerAutocomplete: reduceSuggestion', () => {
     let state = request()
     expect(state.status).toBe('loading')
 
-    state = reduceSuggestion(state, {type: 'variants', requestId: 1, variants: ['а', 'б']})
-    expect(state).toMatchObject({status: 'streaming', variants: ['а', 'б'], selected: 0})
+    state = reduceSuggestion(state, {type: 'variants', requestId: 1, variants: [v('а'), v('б')]})
+    expect(state.variants.map(item => item.text)).toEqual(['а', 'б'])
+    expect(state).toMatchObject({status: 'streaming', selected: 0})
 
     state = reduceSuggestion(state, {type: 'done', requestId: 1})
     expect(state.status).toBe('ready')
@@ -134,14 +311,14 @@ describe('composerAutocomplete: reduceSuggestion', () => {
 
   it('игнорирует чанки старого запроса', () => {
     const state = request()
-    expect(reduceSuggestion(state, {type: 'variants', requestId: 999, variants: ['старое']}))
+    expect(reduceSuggestion(state, {type: 'variants', requestId: 999, variants: [v('старое')]}))
       .toMatchObject({status: 'loading', variants: []})
   })
 
   it('ручной запрос показывает «Загрузка…» до первого варианта', () => {
     const state = reduceSuggestion(IDLE_STATE, {type: 'request', requestId: 1, info: 'Загрузка…'})
     expect(state).toMatchObject({status: 'loading', info: 'Загрузка…'})
-    expect(reduceSuggestion(state, {type: 'variants', requestId: 1, variants: ['а']}).status)
+    expect(reduceSuggestion(state, {type: 'variants', requestId: 1, variants: [v('а')]}).status)
       .toBe('streaming')
   })
 
@@ -151,7 +328,7 @@ describe('composerAutocomplete: reduceSuggestion', () => {
   })
 
   it('next/prev листают по кругу, select проверяет индекс', () => {
-    let state: SuggestionState = {status: 'ready', requestId: 1, variants: ['а', 'б', 'в'], selected: 0}
+    let state: SuggestionState = {status: 'ready', requestId: 1, variants: [v('а'), v('б'), v('в')], selected: 0}
     state = reduceSuggestion(state, {type: 'prev'})
     expect(state.selected).toBe(2)
     state = reduceSuggestion(state, {type: 'next'})
@@ -160,6 +337,18 @@ describe('composerAutocomplete: reduceSuggestion', () => {
     expect(state.selected).toBe(1)
     state = reduceSuggestion(state, {type: 'select', index: 9})
     expect(state.selected).toBe(1)
+  })
+
+  it('variantView отдаёт ghost и элемент панели из одного варианта', () => {
+    const variants = [{text: ' привет', moodLabel: 'Смешное', variantKey: '1:0:привет'}]
+    expect(variantView(variants, 0)).toEqual({
+      ghostText: ' привет',
+      panelItem: {text: ' привет', moodLabel: 'Смешное', moodEmoji: undefined},
+    })
+    expect(variantView(variants, 5)).toEqual({
+      ghostText: '',
+      panelItem: {text: '', moodLabel: undefined, moodEmoji: undefined},
+    })
   })
 
   it('info-состояние и reset', () => {
@@ -176,32 +365,30 @@ describe('composerAutocomplete: защита от устаревшей подс�
     expect(isDraftStillValid('привет', 'привет, как')).toBe(false)
   })
 
+  it('nextSelection принимает только валидный индекс', () => {
+    expect(nextSelection(1, 2, 3)).toBe(2)
+    expect(nextSelection(1, 9, 3)).toBe(1)
+    expect(nextSelection(1, -1, 3)).toBe(1)
+    expect(nextSelection(1, 1.5, 3)).toBe(1)
+  })
+
+  it('resolveCtrlSpaceAction: открытая панель - refresh, готовые - show, иначе request', () => {
+    expect(resolveCtrlSpaceAction({panelVisible: true, hasFreshVariants: true})).toBe('refresh')
+    expect(resolveCtrlSpaceAction({panelVisible: true, hasFreshVariants: false})).toBe('refresh')
+    expect(resolveCtrlSpaceAction({panelVisible: false, hasFreshVariants: true})).toBe('show')
+    expect(resolveCtrlSpaceAction({panelVisible: false, hasFreshVariants: false})).toBe('request')
+  })
+
+  it('emptyRequestDelay: 0 без прошлого запроса и остаток cooldown', () => {
+    expect(emptyRequestDelay(undefined, 1000)).toBe(0)
+    expect(emptyRequestDelay(1000, 3000)).toBe(3000)
+    expect(emptyRequestDelay(1000, 6000)).toBe(0)
+  })
+
   it('принятие запрещено при непустом выделении', () => {
     expect(shouldAcceptSuggestion(null, 'x', true)).toBe(true)
     expect(shouldAcceptSuggestion('a', 'a', false)).toBe(false)
     expect(shouldAcceptSuggestion('a', 'b', true)).toBe(false)
-  })
-
-  it('joinSuggestion не склеивает слова и не добавляет лишний пробел', () => {
-    expect(joinSuggestion('Привет, как', 'дела', '')).toBe(' дела')
-    expect(joinSuggestion('Привет, ', 'как', 'дела')).toBe('как ')
-    expect(joinSuggestion('Привет, ', 'как', ' дела')).toBe('как')
-    expect(joinSuggestion('', 'привет', '')).toBe('привет')
-    expect(joinSuggestion('Привет', '!', '')).toBe('!')
-    expect(joinSuggestion('Привет', 'мир', '!')).toBe(' мир')
-  })
-
-  it('joinSuggestion видит эмодзи и закрывающую пунктуацию', () => {
-    // эмодзи - суррогатная пара: по code unit она не распознавалась бы
-    expect(joinSuggestion('Привет 😀', 'как дела', '')).toBe(' как дела')
-    expect(joinSuggestion('(привет)', 'мир', '')).toBe(' мир')
-    expect(joinSuggestion('Привет', ', как дела', '')).toBe(', как дела')
-    // запятая/двоеточие/точка с запятой на конце черновика - самый частый стык
-    expect(joinSuggestion('Привет,', 'как дела', '')).toBe(' как дела')
-    expect(joinSuggestion('Привет:', 'как дела', '')).toBe(' как дела')
-    expect(joinSuggestion('Привет;', 'как дела', '')).toBe(' как дела')
-    // дефис внутри слова пробел не добавляет
-    expect(joinSuggestion('какой-', 'то', '')).toBe('то')
   })
 
   it('withTimeout отменяет сигнал обычным AbortError и сообщает фазу', async () => {
@@ -225,5 +412,46 @@ describe('composerAutocomplete: защита от устаревшей подс�
 
     scoped.clear()
     vi.useRealTimers()
+  })
+})
+
+describe('composerAutocomplete: resolveDigitSelect', () => {  it('цифра выбирает вариант по индексу', () => {
+    expect(resolveDigitSelect({key: '1'}, 3)).toBe(0)
+    expect(resolveDigitSelect({key: '3'}, 3)).toBe(2)
+    expect(resolveDigitSelect({key: '9', code: 'Numpad9'}, 9)).toBe(8)
+  })
+
+  it('вне количества, с модификаторами и не цифра - не перехватываем', () => {
+    expect(resolveDigitSelect({key: '4'}, 3)).toBeNull()
+    expect(resolveDigitSelect({key: '2', ctrlKey: true}, 3)).toBeNull()
+    expect(resolveDigitSelect({key: 'а'}, 3)).toBeNull()
+    expect(resolveDigitSelect({key: '0'}, 3)).toBeNull()
+    // Numpad без NumLock: key - навигация, хотя code выглядит цифрой
+    expect(resolveDigitSelect({key: 'End', code: 'Numpad1'}, 3)).toBeNull()
+  })
+})
+
+describe('composerAutocomplete: индикатор хода', () => {
+  it('сообщение зависит от фазы и секунд', () => {
+    expect(loadingMessage('request', 0)).toBe('Запрашиваю… 0 с')
+    expect(loadingMessage('context', 7)).toBe('Собираю контекст… 7 с')
+    expect(loadingMessage('model', 12)).toBe('Жду модель… 12 с')
+  })
+
+  it('тик обновляет info только у идущего запроса', () => {
+    const state: SuggestionState = {status: 'loading', requestId: 5, variants: [], selected: 0, info: 'Загрузка…'}
+    expect(tickLoading(state, 5, 'model', 3)).toMatchObject({status: 'loading', info: 'Жду модель… 3 с'})
+    // варианты пришли - индикатор больше не нужен
+    expect(tickLoading({...state, status: 'streaming'}, 5, 'model', 3)).toBeNull()
+    // ответ уже другого запроса
+    expect(tickLoading({...state, requestId: 6}, 5, 'model', 3)).toBeNull()
+  })
+
+  it('Ctrl+Space не забирает поле у чужих инпутов и галереи', () => {
+    const base = {activeEditable: false, overlayOpen: false, galleryOpen: false}
+    expect(canAdoptComposer(base)).toBe(true)
+    expect(canAdoptComposer({...base, activeEditable: true})).toBe(false)
+    expect(canAdoptComposer({...base, galleryOpen: true})).toBe(false)
+    expect(canAdoptComposer({...base, overlayOpen: true})).toBe(false)
   })
 })

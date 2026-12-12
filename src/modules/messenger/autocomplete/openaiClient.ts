@@ -10,6 +10,44 @@ export interface OpenAiMessage {
     content: string | OpenAiContentPart[];
 }
 
+/** Один батч-запрос к модели: разобранный JSON-массив строк */
+export type RequestBatch = (
+    messages: OpenAiMessage[],
+    maxTokens: number,
+    signal: AbortSignal,
+    responseFormat?: object,
+) => Promise<string[]>;
+
+/**
+ * response_format с JSON Schema ответа-объекта с одним полем-массивом: сервер с грамматикой
+ * не даст модели сломать формат. Потоковый парсер берёт элементы из первого массива,
+ * так что обёртка-объект ему не мешает.
+ */
+export function arrayFieldFormat(field: string, array: object): object {
+    return {
+        type: 'json_schema',
+        json_schema: {
+            name: field,
+            strict: true,
+            schema: {
+                type: 'object',
+                additionalProperties: false,
+                required: [field],
+                properties: {[field]: {type: 'array', ...array}},
+            },
+        },
+    };
+}
+
+/** response_format для `{"items": [...]}`: от min до max строк, при values - только из списка */
+export function stringListFormat(count: {min?: number; max: number}, values?: string[]): object {
+    return arrayFieldFormat('items', {
+        minItems: count.min ?? 0,
+        maxItems: count.max,
+        items: values ? {type: 'string', enum: values} : {type: 'string'},
+    });
+}
+
 export type ChatRequestSettings = Pick<
     AutocompleteSettings,
     'apiUrl' | 'apiKey' | 'model' | 'maxSuggestionTokens' | 'requestExtra'
@@ -54,7 +92,8 @@ export function splitSseBuffer(buffer: string): { payloads: string[]; rest: stri
 
 /**
  * Инкрементальный разбор JSON-массива строк: возвращает уже закрытые
- * строковые литералы, не дожидаясь конца ответа.
+ * строковые литералы, не дожидаясь конца ответа. Ключи объектов
+ * (строка перед двоеточием) вариантами не считаются.
  */
 export function createVariantParser(): { push(chunk: string): string[]; finish(): string[] } {
     const variants: string[] = [];
@@ -64,6 +103,31 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
     let inString = false;
     let escaped = false;
     let rawString = '';
+    /** Закрытая строка, про которую ещё неясно: ключ это или значение */
+    let pending: string | null = null;
+    /** Сырой текст объекта внутри верхнего массива, пока он не закрыт */
+    let objectRaw = '';
+    let objectDepth = 0;
+
+    const flushPending = (): void => {
+        if (pending !== null) {
+            variants.push(pending);
+            pending = null;
+        }
+    };
+
+    /** Объект разбираем целиком: служебные поля не должны стать вариантами */
+    const flushObject = (): void => {
+        try {
+            const parsed = JSON.parse(objectRaw);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                variants.push(...variantTextsFromObject(parsed));
+            }
+        } catch {
+            // оборванный или кривой объект - пропускаем
+        }
+        objectRaw = '';
+    };
 
     return {
         push(chunk: string): string[] {
@@ -74,6 +138,30 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
                     if (char === '[') {
                         started = true;
                         closed = false;
+                    }
+                    continue;
+                }
+
+                if (objectDepth > 0) {
+                    // Внутри объекта: копим как есть, следя за строками и вложенностью
+                    objectRaw += char;
+                    if (inString) {
+                        if (escaped) {
+                            escaped = false;
+                        } else if (char === '\\') {
+                            escaped = true;
+                        } else if (char === '"') {
+                            inString = false;
+                        }
+                    } else if (char === '"') {
+                        inString = true;
+                    } else if (char === '{') {
+                        objectDepth++;
+                    } else if (char === '}') {
+                        objectDepth--;
+                        if (objectDepth === 0) {
+                            flushObject();
+                        }
                     }
                     continue;
                 }
@@ -90,7 +178,9 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
                         try {
                             const value = JSON.parse(`"${rawString}"`);
                             if (typeof value === 'string' && value.trim()) {
-                                variants.push(value);
+                                // Предыдущая строка оказалась значением - отдаём её
+                                flushPending();
+                                pending = value;
                             }
                         } catch {
                             // невалидная строка - пропускаем вариант
@@ -101,9 +191,20 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
                     }
                 } else if (char === '"') {
                     inString = true;
+                } else if (char === '{') {
+                    objectDepth = 1;
+                    objectRaw = '{';
+                    pending = null;
+                } else if (char === ':') {
+                    // Строка перед двоеточием - ключ объекта, не вариант
+                    pending = null;
                 } else if (char === ']') {
+                    flushPending();
                     started = false;
                     closed = true;
+                } else if (!/\s/.test(char)) {
+                    // Значение закончилось: запятая, закрывающая скобка объекта и т.п.
+                    flushPending();
                 }
             }
 
@@ -111,6 +212,10 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
         },
 
         finish(): string[] {
+            if (closed) {
+                flushPending();
+            }
+
             if (variants.length) {
                 return [...variants];
             }
@@ -124,6 +229,73 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
             return parseFallbackVariants(whole);
         },
     };
+}
+
+/** Известные поля, в которых модель держит сам текст варианта */
+const VARIANT_TEXT_KEYS = ['text', 'variant', 'content', 'message', 'response'] as const;
+
+/**
+ * Текст варианта из объекта: известное поле, иначе единственное строковое значение.
+ * Настроение из поля mood превращается в тег `[mood] текст` - дальше его снимает общий конвейер.
+ */
+export function variantTextFromObject(item: object): string | undefined {
+    const record = item as Record<string, unknown>;
+
+    for (const key of VARIANT_TEXT_KEYS) {
+        const value = record[key];
+        if (typeof value === 'string' && value.trim()) {
+            const mood = typeof record.mood === 'string' ? record.mood.trim() : '';
+            return mood ? `[${mood}] ${value.trim()}` : value.trim();
+        }
+    }
+
+    const strings = Object.values(record)
+        .filter((value): value is string => typeof value === 'string' && value.trim() !== '');
+
+    return strings.length === 1 ? strings[0].trim() : undefined;
+}
+
+/**
+ * Все тексты варианта из объекта: известное поле, иначе строки вложенных массивов
+ * (обёртка `{"variants": ["а", "б"]}`), иначе единственное строковое значение.
+ */
+export function variantTextsFromObject(item: object): string[] {
+    const text = variantTextFromObject(item);
+    if (text) {
+        return [text];
+    }
+
+    const record = item as Record<string, unknown>;
+    return Object.values(record)
+        .filter((value): value is unknown[] => Array.isArray(value))
+        .flatMap(value => value
+            .filter((nested): nested is string => typeof nested === 'string' && nested.trim() !== '')
+            .map(nested => nested.trim()));
+}
+
+/** Потолок ответа: даже пять вариантов по максимуму настройки не должны улетать в модель */
+const MAX_ANSWER_TOKENS = 4096;
+/** Минимум, ниже которого ответ обрежется даже на длинном промпте */
+const MIN_ANSWER_TOKENS = 64;
+/** Запас на служебные токены чата */
+const ANSWER_TOKENS_SAFETY = 128;
+
+/**
+ * Бюджет ответа: на каждый вариант свой лимит, но не больше потолка
+ * и не больше свободного места в окне модели.
+ */
+export function answerTokenBudget(input: {
+    maxPerVariant: number;
+    variants: number;
+    promptTokens: number;
+    contextLength?: number;
+}): number {
+    const wanted = Math.min(MAX_ANSWER_TOKENS, input.maxPerVariant * Math.min(5, Math.max(1, input.variants)));
+    const room = input.contextLength
+        ? Math.max(MIN_ANSWER_TOKENS, input.contextLength - input.promptTokens - ANSWER_TOKENS_SAFETY)
+        : wanted;
+
+    return Math.max(MIN_ANSWER_TOKENS, Math.min(wanted, room));
 }
 
 /** Разбор готового текста без стрима: JSON-массив, иначе весь текст как один вариант */
@@ -142,9 +314,20 @@ export function parseFallbackVariants(text: string): string[] {
             return undefined;
         }
 
-        return value
-            .filter((item): item is string => typeof item === 'string' && item.trim() !== '')
-            .map(item => item.trim());
+        const result: string[] = [];
+        for (const item of value) {
+            if (typeof item === 'string' && item.trim() !== '') {
+                result.push(item.trim());
+                continue;
+            }
+
+            // Массив объектов вида {"[полезное]": "текст"} или {"mood": "…", "text": "…"}
+            if (item && typeof item === 'object' && !Array.isArray(item)) {
+                result.push(...variantTextsFromObject(item));
+            }
+        }
+
+        return result;
     };
 
     // 1. Сначала пробуем весь текст как JSON: массив строк или объект-обёртка с ним.
@@ -200,26 +383,6 @@ export function parseFallbackVariants(text: string): string[] {
     return [original];
 }
 
-/**
- * Чистит один вариант: кавычки, повтор черновика в начале.
- */
-export function cleanVariant(variant: string, draft: string): string {
-    let value = variant.replace(/\r\n/g, '\n').trim();
-    if (!value) {
-        return '';
-    }
-
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith('«') && value.endsWith('»'))) {
-        value = value.slice(1, -1).trim();
-    }
-
-    if (draft && value.startsWith(draft)) {
-        value = value.slice(draft.length).trimStart();
-    }
-
-    return value;
-}
-
 /** Ошибка/таймаут не должны ломать ввод - логируем и молчим */
 function logRequestError(error: unknown): void {
     if ((error as {name?: string} | undefined)?.name === 'AbortError') {
@@ -234,6 +397,21 @@ export interface RequestVariantsOptions {
     messages: OpenAiMessage[];
     signal: AbortSignal;
     onVariants?: (variants: string[]) => void;
+    /** JSON Schema ответа; сервер, который её не понимает, получит запрос без неё */
+    responseFormat?: object;
+}
+
+/** apiUrl серверов, отвергших response_format: дальше шлём им запросы без схемы */
+const unsupportedResponseFormat = new Set<string>();
+
+/** Только для тестов: забыть, какие серверы отвергли response_format */
+export function resetResponseFormatSupport(): void {
+    unsupportedResponseFormat.clear();
+}
+
+/** Ошибка именно про response_format, а не про переполнение контекста и прочее */
+export function rejectsResponseFormat(status: number, body: string): boolean {
+    return (status === 400 || status === 422) && /response_format|json_schema|schema|grammar/i.test(body);
 }
 
 /**
@@ -241,8 +419,28 @@ export interface RequestVariantsOptions {
  * Возвращает накопленные варианты; отмена - AbortError.
  */
 export async function requestVariants(options: RequestVariantsOptions): Promise<string[]> {
-    const {settings, messages, signal, onVariants} = options;
+    const {apiUrl} = options.settings;
+    if (!options.responseFormat || unsupportedResponseFormat.has(apiUrl)) {
+        return streamVariants({...options, responseFormat: undefined});
+    }
+
+    try {
+        return await streamVariants(options);
+    } catch (error) {
+        if (!(error instanceof ApiError && rejectsResponseFormat(error.status, error.body))) {
+            throw error;
+        }
+
+        unsupportedResponseFormat.add(apiUrl);
+        Logger.info('openaiClient: сервер не принимает response_format, повторяю без схемы', apiUrl);
+        return streamVariants({...options, responseFormat: undefined});
+    }
+}
+
+async function streamVariants(options: RequestVariantsOptions): Promise<string[]> {
+    const {settings, messages, signal, onVariants, responseFormat} = options;
     const url = `${settings.apiUrl}/chat/completions`;
+    const model = await resolveAvailableModel(settings, signal);
 
     const headers: Record<string, string> = {'Content-Type': 'application/json'};
     if (settings.apiKey) {
@@ -250,12 +448,13 @@ export async function requestVariants(options: RequestVariantsOptions): Promise<
     }
 
     const body = {
-        model: settings.model,
+        model,
         messages,
         max_tokens: settings.maxSuggestionTokens,
         temperature: 0.7,
         top_p: 0.9,
         stream: true,
+        ...(responseFormat && {response_format: responseFormat}),
         ...settings.requestExtra,
     };
 
@@ -356,14 +555,28 @@ export async function requestVariants(options: RequestVariantsOptions): Promise<
 
 const contextLengthCache = new Map<string, number | undefined>();
 
-/**
- * context_length модели из /v1/models (если сервер его отдаёт). Кэш на сессию.
- * Ошибки не кэшируются, чтобы отмена не «залипла» навсегда.
- */
-export async function getContextLength(settings: ChatRequestSettings, signal?: AbortSignal): Promise<number | undefined> {
-    const cacheKey = `${settings.apiUrl}|${settings.model}`;
-    if (contextLengthCache.has(cacheKey)) {
-        return contextLengthCache.get(cacheKey);
+/** Список моделей сервера: один запрос /models на apiUrl в течение TTL */
+interface ModelListEntry {
+    ids: string[];
+    contextLengths: Map<string, number>;
+    at: number;
+}
+
+const MODEL_LIST_TTL = 60_000;
+const modelListCache = new Map<string, ModelListEntry>();
+/** Чтобы подмена модели не спамила лог на каждый батч */
+const loggedModelFallbacks = new Set<string>();
+
+/** Только для тестов: сбросить кэш списка моделей */
+export function resetModelListCache(): void {
+    modelListCache.clear();
+    loggedModelFallbacks.clear();
+}
+
+async function fetchModelList(settings: ChatRequestSettings, signal?: AbortSignal): Promise<ModelListEntry | undefined> {
+    const cached = modelListCache.get(settings.apiUrl);
+    if (cached && Date.now() - cached.at < MODEL_LIST_TTL) {
+        return cached;
     }
 
     try {
@@ -380,8 +593,65 @@ export async function getContextLength(settings: ChatRequestSettings, signal?: A
 
         const json = await response.json();
         const list = Array.isArray(json?.data) ? json.data : [];
-        const entry = list.find((model: {id?: string}) => model?.id === settings.model) ?? list[0];
-        const length = typeof entry?.context_length === 'number' ? entry.context_length : undefined;
+        const entry: ModelListEntry = {ids: [], contextLengths: new Map(), at: Date.now()};
+        for (const model of list) {
+            const id = typeof model?.id === 'string' ? model.id : undefined;
+            if (!id) {
+                continue;
+            }
+            entry.ids.push(id);
+            if (typeof model?.context_length === 'number') {
+                entry.contextLengths.set(id, model.context_length);
+            }
+        }
+        modelListCache.set(settings.apiUrl, entry);
+        return entry;
+    } catch (error) {
+        if ((error as {name?: string} | undefined)?.name === 'AbortError') {
+            throw error;
+        }
+        logRequestError(error);
+        return undefined;
+    }
+}
+
+/**
+ * Модель для запроса: пустое поле модели заменяется на первую доступную из /v1/models.
+ * Непустое значение не подменяется - даже если такой модели нет на сервере.
+ */
+export async function resolveAvailableModel(settings: ChatRequestSettings, signal?: AbortSignal): Promise<string> {
+    if (settings.model) {
+        return settings.model;
+    }
+
+    const list = await fetchModelList(settings, signal);
+    const first = list?.ids[0];
+    if (first) {
+        const logKey = `${settings.apiUrl}|`;
+        if (!loggedModelFallbacks.has(logKey)) {
+            loggedModelFallbacks.add(logKey);
+            Logger.info('openaiClient: модель не задана, использую первую доступную', first);
+        }
+        return first;
+    }
+
+    return settings.model;
+}
+
+/**
+ * context_length модели из /v1/models (если сервер его отдаёт). Кэш на сессию.
+ * Ошибки не кэшируются, чтобы отмена не «залипла» навсегда.
+ */
+export async function getContextLength(settings: ChatRequestSettings, signal?: AbortSignal): Promise<number | undefined> {
+    try {
+        const model = await resolveAvailableModel(settings, signal);
+        const cacheKey = `${settings.apiUrl}|${model}`;
+        if (contextLengthCache.has(cacheKey)) {
+            return contextLengthCache.get(cacheKey);
+        }
+
+        const list = await fetchModelList(settings, signal);
+        const length = list?.contextLengths.get(model);
         if (length !== undefined) {
             contextLengthCache.set(cacheKey, length);
         }

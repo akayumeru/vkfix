@@ -1,11 +1,12 @@
 <template>
   <teleport v-if="teleportEl" :to="teleportEl">
     <transition>
-      <div v-if="stickers.length" class="v-photo-stickers-popup">
+      <div v-if="visibleStickers.length" class="v-photo-stickers-popup">
         <VPhotoSticker
-            v-for="sticker in lastStickers"
+            v-for="sticker in visibleStickers"
             :key="sticker.photo.id"
             :sticker="sticker"
+            :ai="suggestedIds.has(sticker.photo.id)"
             @sendSticker="emit('sendSticker', sticker)"
             @loadFailed="emit('loadFailed', sticker)"
         />
@@ -32,10 +33,15 @@ import {PhotoSticker} from "./types"
 import {isDev} from "../../common/consts"
 import {computed} from "vue"
 import VPhotoSticker from "./VPhotoSticker.vue";
+import {visiblePopupStickers} from "./photoStickerUtils";
 
 const props = defineProps<{
   photos: PhotoSticker[]
   stickers: PhotoSticker[]
+  suggested: PhotoSticker[]
+  popupSuppressed: boolean
+  suggestionPanelVisible: boolean
+  draftEmpty: boolean
   teleportEl?: HTMLDivElement
 }>();
 
@@ -46,6 +52,17 @@ const lastStickers = computed<PhotoSticker[]>((prev) => {
 
   return props.stickers;
 })
+
+/** Предложенные нейросетью - первыми; дубли с обычной выдачей схлопываются по id фото.
+ *  Пока видна панель текстовых подсказок, попап скрыт: lastStickers сохраняет антимигание. */
+const visibleStickers = computed<PhotoSticker[]>(() => visiblePopupStickers(props.suggested, lastStickers.value, {
+  popupSuppressed: props.popupSuppressed,
+  suggestionPanelVisible: props.suggestionPanelVisible,
+  draftEmpty: props.draftEmpty,
+}))
+
+/** Id стикеров, подобранных нейросетью: на них рисуем значок AI */
+const suggestedIds = computed(() => new Set(props.suggested.map(item => item.photo.id)))
 
 const emit = defineEmits<{
   (e: "sendSticker", sticker: PhotoSticker): void

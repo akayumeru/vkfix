@@ -43,21 +43,28 @@ export function computeUiLayout(
 ): UiLayout {
     const availableWidth = Math.max(MIN_PANEL_WIDTH, viewport.width - MARGIN * 2);
     const panelWidth = Math.min(Math.max(MIN_PANEL_WIDTH, panel.width), Math.max(MIN_PANEL_WIDTH, editor.width), availableWidth);
-    const below = caret.bottom + panel.height + MARGIN <= viewport.height;
-    const placement: 'below' | 'above' = below ? 'below' : 'above';
-    const panelTop = below
-        ? caret.bottom + 4
-        : Math.max(MARGIN, caret.top - panel.height - 4);
+    // Якорь панели - само поле ввода, а не каретка: при длинном черновике каретка справа,
+    // и панель уезжала за пределы поля
     const panelLeft = Math.min(
-        Math.max(MARGIN, caret.left),
+        Math.max(MARGIN, editor.left),
         Math.max(MARGIN, viewport.width - panelWidth - MARGIN),
     );
+    const aboveTop = editor.top - panel.height - 4;
+    const belowTop = editor.bottom + 4;
+    const placement: 'below' | 'above' = aboveTop >= MARGIN ? 'above' : 'below';
+    const panelTop = placement === 'above'
+        ? aboveTop
+        : Math.min(Math.max(MARGIN, belowTop), Math.max(MARGIN, viewport.height - panel.height - MARGIN));
     const ghostLeft = Math.min(Math.max(MARGIN, caret.left), Math.max(MARGIN, viewport.width - MARGIN));
     const ghostMaxWidth = Math.max(120, Math.min(editor.right, viewport.width - MARGIN) - ghostLeft);
+    // ghost не должен вылезать за нижнюю границу поля даже у последней строки
+    const ghostTop = caret.top <= editor.bottom
+        ? Math.min(caret.top, Math.max(editor.top, editor.bottom - Math.max(caret.height, 1)))
+        : caret.top;
 
     return {
         ghostLeft,
-        ghostTop: caret.top,
+        ghostTop,
         ghostMaxWidth,
         panelLeft,
         panelTop,
@@ -66,17 +73,33 @@ export function computeUiLayout(
     };
 }
 
+export interface PanelItem {
+    text: string;
+    moodLabel?: string;
+    moodEmoji?: string;
+}
+
+/** Подписи строк: у выбранной - Tab, у остальных - номер */
+export function panelHints(count: number, selected: number): string[] {
+    return Array.from({length: count}, (_, index) => index === selected ? 'Tab' : String(index + 1));
+}
+
 export interface SuggestionUi {
     showGhost(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
     showPanel(
-        variants: string[],
+        items: PanelItem[],
         selected: number,
         caret: RectLike,
         editorRect: RectLike,
         onPick: (index: number) => void,
+        onHover: (index: number) => void,
         editor: HTMLElement,
     ): void;
     showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
+    /** Скрыть панель (варианты или info), не трогая ghost */
+    hidePanel(): void;
+    /** Обновить выбор без перестроения панели (hover) */
+    setSelected(index: number, ghostText: string): void;
     hide(): void;
     isVisible(): boolean;
 }
@@ -145,8 +168,10 @@ function injectStyles(): void {
     position: fixed;
     z-index: 100000;
     pointer-events: none;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    /* одна строка в пределах поля: длинная подсказка обрезается, а не вылезает вниз */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--vkui--color_text_secondary, #9a9a9a);
     opacity: .85;
 }
@@ -176,11 +201,21 @@ function injectStyles(): void {
 }
 .vkfix-autocomplete-item--active {
     background: var(--vkui--color_background_secondary, rgba(255, 255, 255, .08));
+    /* выбранный вариант (наведение, стрелки) - целиком, остальные в одну строку */
+    align-items: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .vkfix-autocomplete-item__text {
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1;
+}
+.vkfix-autocomplete-item__mood {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1;
+    opacity: .8;
 }
 .vkfix-autocomplete-item__hint {
     opacity: .5;
@@ -213,6 +248,10 @@ export function createSuggestionUi(): SuggestionUi {
     let ghostEl: HTMLDivElement | null = null;
     let panelEl: HTMLDivElement | null = null;
     let placeholderState: PlaceholderState = {active: null};
+    let panelItems: HTMLElement[] = [];
+    let panelHintEls: HTMLElement[] = [];
+    /** Якорь последнего показа панели: выбранная строка раскрывается, и высоту надо пересчитать */
+    let panelAnchor: {caret: RectLike; editorRect: RectLike} | null = null;
 
     /** Ставит класс на текущий composer и запоминает его */
     function activatePlaceholder(editor: HTMLElement, kind: 'ghost' | 'panel' | 'info'): void {
@@ -302,14 +341,15 @@ export function createSuggestionUi(): SuggestionUi {
         },
 
         showPanel(
-            variants: string[],
+            items: PanelItem[],
             selected: number,
             caret: RectLike,
             editorRect: RectLike,
             onPick: (index: number) => void,
+            onHover: (index: number) => void,
             editor: HTMLElement,
         ): void {
-            if (!variants.length) {
+            if (!items.length) {
                 return;
             }
 
@@ -319,26 +359,65 @@ export function createSuggestionUi(): SuggestionUi {
             activatePlaceholder(editor, 'panel');
             panel.replaceChildren();
 
-            variants.forEach((variant, index) => {
+            panelItems = [];
+            panelHintEls = [];
+            const hints = panelHints(items.length, selected);
+
+            items.forEach((itemData, index) => {
                 const item = document.createElement('div');
                 item.className = `vkfix-autocomplete-item${index === selected ? ' vkfix-autocomplete-item--active' : ''}`;
 
+                if (itemData.moodLabel || itemData.moodEmoji) {
+                    const mood = document.createElement('span');
+                    mood.className = 'vkfix-autocomplete-item__mood';
+                    // Эмодзи вместо слова: короче и не съедает ширину строки
+                    mood.textContent = itemData.moodEmoji ?? itemData.moodLabel ?? '';
+                    mood.title = itemData.moodLabel ?? '';
+                    item.appendChild(mood);
+                }
+
                 const text = document.createElement('span');
                 text.className = 'vkfix-autocomplete-item__text';
-                text.textContent = variant;
+                text.textContent = itemData.text;
                 item.appendChild(text);
 
                 const hint = document.createElement('span');
                 hint.className = 'vkfix-autocomplete-item__hint';
-                hint.textContent = index === selected ? 'Tab' : String(index + 1);
+                hint.textContent = hints[index];
                 item.appendChild(hint);
 
                 item.addEventListener('click', () => onPick(index));
+                // mousemove, а не mouseenter: срабатывает только при реальном движении
+                // и не перебивает клавиатурный выбор под неподвижным курсором
+                item.addEventListener('mousemove', () => onHover(index));
+
                 panel.appendChild(item);
+                panelItems.push(item);
+                panelHintEls.push(hint);
             });
 
             panel.style.display = 'block';
+            panelAnchor = {caret, editorRect};
             place(panel, layoutFor(panel, caret, editorRect), 'panel');
+        },
+
+        setSelected(index: number, ghostText: string): void {
+            panelItems.forEach((item, itemIndex) => {
+                item.classList.toggle('vkfix-autocomplete-item--active', itemIndex === index);
+            });
+
+            const hints = panelHints(panelHintEls.length, index);
+            panelHintEls.forEach((hint, hintIndex) => {
+                hint.textContent = hints[hintIndex];
+            });
+
+            if (ghostEl) {
+                ghostEl.textContent = ghostText.trimEnd();
+            }
+
+            if (panelEl?.style.display === 'block' && panelAnchor) {
+                place(panelEl, layoutFor(panelEl, panelAnchor.caret, panelAnchor.editorRect), 'panel');
+            }
         },
 
         showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void {
@@ -362,6 +441,12 @@ export function createSuggestionUi(): SuggestionUi {
             if (ghostEl) {
                 ghostEl.style.display = 'none';
             }
+            if (panelEl) {
+                panelEl.style.display = 'none';
+            }
+        },
+
+        hidePanel(): void {
             if (panelEl) {
                 panelEl.style.display = 'none';
             }

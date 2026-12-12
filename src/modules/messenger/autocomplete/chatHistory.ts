@@ -31,6 +31,9 @@ export interface ChatMessage {
 export interface ChatContext {
     messages: ChatMessage[];
     title?: string;
+    /** Имя владельца аккаунта и его id: модель отличает пользователя от собеседников */
+    ownerName?: string;
+    ownerId?: number;
 }
 
 const ATTACHMENT_LABELS: Record<string, string> = {
@@ -390,7 +393,30 @@ export function mergeMessages(...lists: ChatMessage[][]): ChatMessage[] {
         }
     }
 
-    return [...byId.values()].sort((a, b) => a.sentAtMs - b.sentAtMs || a.id.localeCompare(b.id));
+    return [...byId.values()].sort(compareMessages);
+}
+
+/** Числовые части id: «vk:5:10» → [5, 10] */
+function idParts(id: string): number[] {
+    return id.split(/\D+/).filter(Boolean).map(Number).filter(Number.isFinite);
+}
+
+/** Порядок сообщений: по времени, при равенстве - численно по id (10 после 9) */
+export function compareMessages(a: ChatMessage, b: ChatMessage): number {
+    if (a.sentAtMs !== b.sentAtMs) {
+        return a.sentAtMs - b.sentAtMs;
+    }
+
+    const left = idParts(a.id);
+    const right = idParts(b.id);
+    for (let index = 0; index < Math.max(left.length, right.length); index++) {
+        const diff = (left[index] ?? 0) - (right[index] ?? 0);
+        if (diff) {
+            return diff;
+        }
+    }
+
+    return a.id.localeCompare(b.id);
 }
 
 interface VkStoreState {
@@ -399,24 +425,72 @@ interface VkStoreState {
     ownerId?: unknown;
 }
 
+type VkStore = NonNullable<Awaited<typeof MECommonContext>>['store'];
+
 /**
- * Состояние Redux-стора VK или undefined. MECommonContext - Promise|undefined,
+ * Redux-стор VK или undefined. MECommonContext - Promise|undefined,
  * поэтому доступ асинхронный, с таймаутом и защитой от исключений.
  */
-async function getVkState(): Promise<VkStoreState | undefined> {
+async function getVkStore(): Promise<VkStore | undefined> {
     if (typeof MECommonContext === 'undefined') {
         return undefined;
     }
 
     try {
-        const context = await withTimeout(MECommonContext, 1500);
-        const store = context?.store;
-        const state = store && typeof store.getState === 'function' ? store.getState() : undefined;
-        return state ? state as VkStoreState : undefined;
+        const store = (await withTimeout(MECommonContext, 1500))?.store;
+        return typeof store?.getState === 'function' ? store : undefined;
     } catch (error) {
-        Logger.info('chatHistory: состояние VK недоступно', error);
+        Logger.info('chatHistory: стор VK недоступен', error);
         return undefined;
     }
+}
+
+async function getVkState(): Promise<VkStoreState | undefined> {
+    return (await getVkStore())?.getState() as VkStoreState | undefined;
+}
+
+/** Последний подтверждённый cmid диалога: меняется, когда сообщение отправлено или пришло */
+export function lastConfirmedCmid(convos: unknown, peerId: number): number | undefined {
+    const convo = convos instanceof Map ? convos.get(peerId) : undefined;
+    const confirmed = toRecord(toRecord(convo)?.history)?.confirmed;
+    if (!Array.isArray(confirmed)) {
+        return undefined;
+    }
+
+    const cmid = toRecord(toRecord(confirmed.findLast(patch => toRecord(patch)?.kind === 'Node'))?.item)?.cmid;
+    return typeof cmid === 'number' ? cmid : undefined;
+}
+
+/**
+ * Следит за новыми сообщениями открытого диалога. Стор VK уведомляет на каждый dispatch
+ * (набор текста, онлайн, реакции), поэтому сравнивается только последний cmid.
+ * Смена диалога сама по себе не считается новым сообщением.
+ */
+export async function watchHistory(getPeerId: () => number | undefined, onChange: () => void): Promise<void> {
+    if (typeof MECommonContext === 'undefined') {
+        return;
+    }
+
+    // Фоновая подписка ждёт стор без таймаута: на медленной загрузке VK он появляется позже 1,5 с
+    const store = await MECommonContext.then(context => context?.store, () => undefined);
+    if (typeof store?.subscribe !== 'function') {
+        Logger.info('chatHistory: стор VK без subscribe - новые сообщения не отслеживаются');
+        return;
+    }
+
+    let peerId = getPeerId();
+    let cmid = peerId === undefined ? undefined : lastConfirmedCmid(store.getState().convos, peerId);
+    store.subscribe(() => {
+        const nextPeerId = getPeerId();
+        const nextCmid = nextPeerId === undefined ? undefined : lastConfirmedCmid(store.getState().convos, nextPeerId);
+        const changed = nextPeerId === peerId && nextCmid !== cmid;
+        peerId = nextPeerId;
+        cmid = nextCmid;
+        if (changed) {
+            Logger.info('chatHistory: новое сообщение в диалоге', {peerId, cmid});
+            onChange();
+        }
+    });
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
@@ -444,12 +518,21 @@ export async function readFromStore(peerId: number): Promise<ChatContext | undef
         return undefined;
     }
 
+    const peers = state.peers;
+    const title = peerName(peers instanceof Map ? peers.get(peerId) : undefined);
+    const rawOwnerId = Number(state.ownerId);
+    const ownerId = Number.isFinite(rawOwnerId) ? rawOwnerId : undefined;
+    // Имя владельца из peers; без имени - id строкой (пользователь: «ну или по ID можно ещё»)
+    const ownerName = peerName(lookupPeer(peers, ownerId))
+        ?? (ownerId !== undefined ? String(ownerId) : undefined);
+
     const convos = state.convos;
     const convo = convos instanceof Map ? convos.get(peerId) : undefined;
     const history = toRecord(toRecord(convo)?.history);
     const confirmed = history?.confirmed;
     if (!Array.isArray(confirmed)) {
-        return undefined;
+        // Сообщений ещё нет, но владельца уже знаем: легенда в промпте не потеряет имя
+        return {messages: [], title, ownerName, ownerId};
     }
 
     const messages: ChatMessage[] = [];
@@ -465,10 +548,7 @@ export async function readFromStore(peerId: number): Promise<ChatContext | undef
         }
     }
 
-    const peers = state.peers;
-    const title = peerName(peers instanceof Map ? peers.get(peerId) : undefined);
-
-    return {messages, title};
+    return {messages, title, ownerName, ownerId};
 }
 
 /**
@@ -610,9 +690,12 @@ async function runPrefetch(peerId: number, options: PrefetchOptions): Promise<Hi
     const limit = options.historyMessages ?? 200;
 
     let entry = getCached(peerId);
+    /** Просроченная запись: нужно перечитать хотя бы одну страницу с конца */
+    let needPage = false;
     if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL) {
-        // Устарело: сообщения оставляем, но страницы перезапросим
-        entry = {messages: entry.messages, nextCursor: entry.nextCursor, fetchedAt: Number.NEGATIVE_INFINITY};
+        // Устарело: сообщения оставляем, но перечитываем самые новые страницы
+        entry = {messages: entry.messages, nextCursor: undefined, fetchedAt: Number.NEGATIVE_INFINITY};
+        needPage = true;
     }
 
     // История уже выгружена целиком и кэш свежий - сеть не нужна
@@ -625,13 +708,18 @@ async function runPrefetch(peerId: number, options: PrefetchOptions): Promise<Hi
     }
 
     let failed = false;
+    /** Была ли хоть одна сетевая страница: без неё TTL не продлеваем */
+    let fetchedPage = false;
 
-    while (entry.messages.length < limit) {
+    while (needPage || entry.messages.length < limit) {
         if (signal?.aborted) {
             throw abortError();
         }
 
-        const requested = Math.min(HISTORY_PAGE_SIZE, limit - entry.messages.length);
+        const requested = needPage
+            ? Math.min(HISTORY_PAGE_SIZE, Math.max(1, limit))
+            : Math.min(HISTORY_PAGE_SIZE, limit - entry.messages.length);
+        needPage = false;
         let page: HistoryApiPage;
         try {
             page = await api.getHistory({
@@ -649,6 +737,8 @@ async function runPrefetch(peerId: number, options: PrefetchOptions): Promise<Hi
             failed = true;
             break;
         }
+
+        fetchedPage = true;
 
         const items = Array.isArray(page.items) ? page.items : [];
         if (!items.length) {
@@ -671,8 +761,16 @@ async function runPrefetch(peerId: number, options: PrefetchOptions): Promise<Hi
         entry.nextCursor = cursor;
     }
 
-    // При ошибке не считаем историю выгруженной: следующий вызов снова пойдёт в сеть
-    entry.fetchedAt = failed ? Number.NEGATIVE_INFINITY : now();
+    // После TTL-обновления могла добавиться страница сверх лимита - держим последние limit
+    if (entry.messages.length > limit) {
+        entry.messages = entry.messages.slice(entry.messages.length - limit);
+    }
+
+    // TTL продлеваем только реальным сетевым чтением: частые чтения не должны
+    // замораживать устаревшую историю. При ошибке - не считаем историю выгруженной.
+    if (fetchedPage || failed) {
+        entry.fetchedAt = failed ? Number.NEGATIVE_INFINITY : now();
+    }
     saveCached(peerId, entry);
     return entry;
 }
@@ -731,9 +829,12 @@ export async function readHistory(peerId: number, options: ReadHistoryOptions = 
     }
 
     const messages = mergeMessages(api?.messages ?? [], store?.messages ?? []);
+    // Владелец аккаунта известен только из стора; передаём его и в DOM-фолбэк
+    const owner = {ownerName: store?.ownerName, ownerId: store?.ownerId};
     if (messages.length) {
-        return {messages, title: store?.title ?? api?.title};
+        return {messages, title: store?.title ?? api?.title, ...owner};
     }
 
-    return readFromDom() ?? {messages: []};
+    const fromDom = readFromDom();
+    return {...(fromDom ?? {messages: []}), title: fromDom?.title ?? store?.title, ...owner};
 }

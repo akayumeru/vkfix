@@ -58,6 +58,10 @@ export class BoundedCache<T> {
     get size(): number {
         return this.map.size;
     }
+
+    delete(key: string): boolean {
+        return this.map.delete(key);
+    }
 }
 
 export const MAX_IMAGE_SIDE = 768;

@@ -1,8 +1,10 @@
 import {describe, it, expect, vi, afterEach} from 'vitest'
 import {APIInteractor} from '../../../classes/ApiInteractor'
 import {
+  compareMessages,
   fromApiItem,
   fromStoreItem,
+  lastConfirmedCmid,
   mergeMessages,
   prefetchHistory,
   readFromStore,
@@ -10,6 +12,7 @@ import {
   resetHistoryCache,
   vkHistoryApi,
   waitAtMost,
+  watchHistory,
   HistoryApi,
 } from './chatHistory'
 
@@ -106,6 +109,14 @@ describe('chatHistory: адаптеры', () => {
 
     expect(merged).toHaveLength(1)
     expect(merged[0].text).toBe('из стора')
+  })
+
+  it('слияние: при равном времени порядок числовой по id, а не лексикографический', () => {
+    const nine = fromApiItem(apiItem(9, 9, 'девять'))!
+    const ten = fromApiItem(apiItem(10, 10, 'десять'))!
+
+    expect(compareMessages(nine, ten)).toBeLessThan(0)
+    expect(mergeMessages([ten], [nine]).map(m => m.text)).toEqual(['девять', 'десять'])
   })
 })
 
@@ -230,6 +241,58 @@ describe('chatHistory: prefetch и кэш', () => {
     expect(calls).toBe(2)
   })
 
+  it('TTL: полный кэш тоже перечитывается и не растёт сверх лимита', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+
+    const api = fakeApi({
+      1: [
+        [apiItem(100, 10, 'один')],
+        [apiItem(100, 10, 'один'), apiItem(101, 11, 'два')],
+      ],
+    })
+
+    await prefetchHistory(1, {api, historyMessages: 1, now: () => Date.now()})
+    expect(api.calls).toHaveLength(1)
+
+    vi.setSystemTime(11 * 60 * 1000)
+    const refreshed = await prefetchHistory(1, {api, historyMessages: 1, now: () => Date.now()})
+
+    // кэш был полон, но устарел - страницу всё равно перечитали
+    expect(api.calls).toHaveLength(2)
+    expect(api.calls[1].startMessageId).toBeUndefined()
+    // и урезали до лимита, оставив самое новое
+    expect(refreshed.messages.map(m => m.text)).toEqual(['два'])
+  })
+
+  it('TTL: частые чтения не продлевают срок', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(0)
+
+    const api = fakeApi({
+      1: [
+        [apiItem(100, 10, 'один'), apiItem(99, 9, 'два')],
+        [apiItem(100, 10, 'один'), apiItem(99, 9, 'два')],
+      ],
+    })
+
+    // лимит 1: в кэше остаётся nextCursor, запись не «выгружена целиком»
+    await prefetchHistory(1, {api, historyMessages: 1, now: () => Date.now()})
+    expect(api.calls).toHaveLength(1)
+
+    // чтения каждую минуту не должны обновлять fetchedAt
+    for (let minute = 1; minute <= 9; minute++) {
+      vi.setSystemTime(minute * 60 * 1000)
+      await prefetchHistory(1, {api, historyMessages: 1, now: () => Date.now()})
+    }
+    expect(api.calls).toHaveLength(1)
+
+    // ровно 10 минут от первой загрузки - TTL истёк, несмотря на частые чтения
+    vi.setSystemTime(10 * 60 * 1000)
+    await prefetchHistory(1, {api, historyMessages: 1, now: () => Date.now()})
+    expect(api.calls).toHaveLength(2)
+  })
+
   it('отмена прерывает загрузку', async () => {
     const controller = new AbortController()
     const api: HistoryApi = {
@@ -278,7 +341,11 @@ describe('chatHistory: Redux-стор', () => {
               }],
             },
           }]]),
-          peers: new Map([[1, {kind: 'Chat', title: 'Рабочий чат'}]]),
+          peers: new Map([
+            [1, {kind: 'Chat', title: 'Рабочий чат'}],
+            [42, {kind: 'User', firstName: 'Иван', lastName: 'Менделеев'}],
+          ]),
+          ownerId: 42,
         }),
       },
     }))
@@ -286,6 +353,48 @@ describe('chatHistory: Redux-стор', () => {
     const context = await readFromStore(1)
     expect(context?.messages).toHaveLength(1)
     expect(context?.title).toBe('Рабочий чат')
+    // владелец аккаунта - чтобы модель отличала его сообщения от собеседников
+    expect(context?.ownerName).toBe('Иван Менделеев')
+    expect(context?.ownerId).toBe(42)
+  })
+
+  it('владелец известен даже при пустой истории; без id имени нет', async () => {
+    vi.stubGlobal('MECommonContext', Promise.resolve({
+      store: {
+        getState: () => ({
+          convos: new Map(),
+          peers: new Map([[42, {kind: 'User', firstName: 'Иван'}]]),
+          ownerId: 42,
+        }),
+      },
+    }))
+    expect((await readFromStore(1))?.ownerName).toBe('Иван')
+
+    vi.stubGlobal('MECommonContext', Promise.resolve({
+      store: {getState: () => ({convos: new Map(), peers: new Map()})},
+    }))
+    const noOwner = await readFromStore(1)
+    expect(noOwner?.ownerId).toBeUndefined()
+    expect(noOwner?.ownerName).toBeUndefined()
+  })
+
+  it('readHistory несёт владельца и в путь DOM-фолбэка', async () => {
+    vi.stubGlobal('MECommonContext', Promise.resolve({
+      store: {
+        getState: () => ({
+          convos: new Map([[1, {history: {confirmed: []}}]]),
+          peers: new Map([[42, {kind: 'User', firstName: 'Иван', lastName: 'Менделеев'}]]),
+          ownerId: 42,
+        }),
+      },
+    }))
+    const api: HistoryApi = {async getHistory() { return {items: []} }}
+
+    // сообщений нет ни в сторе, ни в API, DOM недоступен - но владелец сохраняется
+    const context = await readHistory(1, {api})
+    expect(context.messages).toEqual([])
+    expect(context.ownerName).toBe('Иван Менделеев')
+    expect(context.ownerId).toBe(42)
   })
 
   it('не зависает, если контекст не разрешается', async () => {
@@ -296,6 +405,54 @@ describe('chatHistory: Redux-стор', () => {
     await vi.advanceTimersByTimeAsync(1500)
 
     await expect(promise).resolves.toBeUndefined()
+  })
+})
+
+describe('chatHistory: новые сообщения', () => {
+  function convos(peerId: number, cmids: number[], pending = 0) {
+    return new Map([[peerId, {
+      history: {
+        confirmed: [{kind: 'GapNode', fromCmid: 1, toCmid: 2}, ...cmids.map(cmid => ({kind: 'Node', item: {cmid}}))],
+        pending: Array.from({length: pending}, () => ({kind: 'PendingNode', item: {}})),
+      },
+    }]])
+  }
+
+  it('lastConfirmedCmid берёт последний Node и пропускает разрывы', () => {
+    expect(lastConfirmedCmid(convos(1, [3, 4]), 1)).toBe(4)
+    expect(lastConfirmedCmid(convos(1, []), 1)).toBeUndefined()
+    expect(lastConfirmedCmid(convos(1, [3]), 2)).toBeUndefined()
+  })
+
+  it('watchHistory срабатывает на подтверждённое сообщение, но не на pending и не на смену чата', async () => {
+    let state = {convos: convos(1, [3])}
+    let listener = () => {}
+    vi.stubGlobal('MECommonContext', Promise.resolve({
+      store: {getState: () => state, subscribe: (fn: () => void) => { listener = fn }},
+    }))
+    let peerId = 1
+    const onChange = vi.fn()
+    await watchHistory(() => peerId, onChange)
+
+    // отправка: поле очищено, сообщение ещё в pending
+    state = {convos: convos(1, [3], 1)}
+    listener()
+    expect(onChange).not.toHaveBeenCalled()
+
+    // подтверждение сервером
+    state = {convos: convos(1, [3, 4])}
+    listener()
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    // посторонний dispatch (набор текста, онлайн) не считается новым сообщением
+    listener()
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    // переход в другой чат - не новое сообщение
+    peerId = 2
+    state = {convos: new Map([...convos(1, [3, 4]), ...convos(2, [9])])}
+    listener()
+    expect(onChange).toHaveBeenCalledTimes(1)
   })
 })
 

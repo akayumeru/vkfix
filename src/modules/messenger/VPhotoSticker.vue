@@ -1,5 +1,6 @@
 <template>
     <a class="v-photo-sticker" tabindex="-1" :href="getPhotoStickerHref(sticker)">
+    <span v-if="ai" class="v-photo-sticker__ai" aria-hidden="true">AI</span>
     <div :key="sticker.photo.id" class="v-photo-sticker__text">
       {{ sticker.suggestions[0] }}
     </div>
@@ -27,6 +28,8 @@ import {Logger} from "../../classes/Logger";
 
 const props = defineProps<{
   sticker: PhotoSticker;
+  /** Стикер подобран нейросетью - рисуем значок AI */
+  ai?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -120,6 +123,23 @@ function onError() {
   flex-direction: column;
   justify-content: flex-end;
   transition: all 0.2s ease;
+
+  // значок у стикеров, подобранных нейросетью
+  .v-photo-sticker__ai {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    z-index: 2;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 10px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    pointer-events: none;
+  }
 
   .v-photo-sticker__text {
     color: #fff;

@@ -36,6 +36,9 @@ describe('configData', () => {
       'messenger.tab-autocomplete.max-suggestion-tokens',
       'messenger.tab-autocomplete.send-images',
       'messenger.tab-autocomplete.max-images',
+      'messenger.tab-autocomplete.image-suggestions',
+      'messenger.tab-autocomplete.max-image-suggestions',
+      'messenger.tab-autocomplete.auto-panel',
       'messenger.tab-autocomplete.request-extra',
     ])
   })

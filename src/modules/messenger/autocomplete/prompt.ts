@@ -1,15 +1,20 @@
 import {ChatAttachment, ChatMessage, attachmentLabel} from './chatHistory';
 import {buildImagePart} from './chatImages';
 import {CHARS_PER_TOKEN} from './settings';
-import {OpenAiContentPart, OpenAiMessage} from './openaiClient';
+import {arrayFieldFormat, OpenAiContentPart, OpenAiMessage} from './openaiClient';
 
 export interface BuildPromptInput {
     /** Текст черновика до каретки - именно его продолжает модель */
     draftBefore: string;
     /** Текст после каретки - только как контекст */
     draftAfter?: string;
+    /** Сообщение, на которое отвечает пользователь (если composer в режиме ответа) */
+    replyTo?: string;
     messages: ChatMessage[];
     title?: string;
+    /** Имя владельца аккаунта и его id: модель отличает пользователя от собеседников */
+    ownerName?: string;
+    ownerId?: number;
     maxChars: number;
     variants: number;
     imageDataUrls?: string[];
@@ -20,6 +25,125 @@ export interface BuiltPrompt {
     usedMessages: number;
     droppedMessages: number;
     truncated: boolean;
+    replyChars: number;
+    /** Последние отправленные пользователем тексты: вариант-повтор одного из них бесполезен */
+    sentTexts: string[];
+}
+
+export interface Mood {
+    id: string;
+    tag: string;
+    label: string;
+    emoji: string;
+}
+
+/**
+ * Настроения вариантов: N вариантов = первые N настроений. Порядок - по полезности:
+ * придирчивое реже всего годится в продолжение, поэтому последнее.
+ */
+export const MOODS: Mood[] = [
+    {id: 'useful', tag: 'полезное', label: 'Полезное', emoji: '💡'},
+    {id: 'funny', tag: 'смешное', label: 'Смешное', emoji: '😄'},
+    {id: 'warm', tag: 'тёплое', label: 'Тёплое', emoji: '🤗'},
+    {id: 'short', tag: 'короткое', label: 'Короткое', emoji: '✂️'},
+    {id: 'critical', tag: 'придирчивое', label: 'Придирчивое', emoji: '🧐'},
+];
+
+/** Первые N настроений: столько, сколько просим вариантов */
+function moodsFor(variants: number): Mood[] {
+    return MOODS.slice(0, Math.max(0, variants));
+}
+
+/** Инструкция с ровно N настроениями в фиксированном порядке */
+export function buildMoodInstruction(variants: number): string {
+    const moods = moodsFor(variants);
+    if (!moods.length) {
+        return '';
+    }
+
+    return `- mood - настроение варианта, все разные: ${moods.map(mood => mood.tag).join(', ')}. `
+        + 'Настроение меняет только тон: вариант всё равно продолжает черновик.';
+}
+
+/** response_format вариантов: модель не сломает формат и не выдумает настроение */
+export function buildResponseFormat(variants: number): object {
+    const moods = moodsFor(variants);
+
+    // Пустой ответ при живом контексте - бесполезный запрос: хоть один вариант обязателен
+    return arrayFieldFormat('variants', {
+        minItems: Math.min(1, moods.length),
+        maxItems: moods.length,
+        items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['mood', 'text'],
+            properties: {
+                mood: {type: 'string', enum: moods.map(mood => mood.tag)},
+                text: {type: 'string'},
+            },
+        },
+    });
+}
+
+/** Совпадение тега настроения в начале строки: форма написания и настроение */
+function moodPrefix(value: string): {form: string; mood: Mood} | undefined {
+    const lower = value.toLowerCase();
+
+    for (const mood of MOODS) {
+        const forms = [`[${mood.tag}]`, `[${mood.tag}:`, `${mood.tag}:`, `${mood.tag}.`, `.${mood.tag} `];
+        const form = forms.find(item => lower.startsWith(item));
+        if (form) {
+            return {form, mood};
+        }
+    }
+
+    return undefined;
+}
+
+/**
+ * Модель иногда возвращает один элемент массива с несколькими строками-настроениями.
+ * Режем такой вариант на отдельные: новая строка с тегом начинает новый вариант.
+ */
+export function splitMoodLines(variant: string): string[] {
+    const groups: string[] = [];
+    let current: string[] = [];
+
+    for (const line of variant.split(/\r?\n/)) {
+        if (moodPrefix(line.trim())) {
+            if (current.length) {
+                groups.push(current.join('\n').trim());
+            }
+            current = [line];
+        } else {
+            current.push(line);
+        }
+    }
+
+    if (current.length) {
+        groups.push(current.join('\n').trim());
+    }
+
+    return groups.filter(Boolean);
+}
+
+/**
+ * Отделяет тег настроения от текста варианта. Понимает `[тег]`, `тег:`, `тег.`
+ * и `.тег` - модель иногда выбирает форму сама.
+ * Неизвестный тег не трогаем - вариант останется с ним как с обычным текстом.
+ */
+export function splitMoodTag(variant: string): {text: string; moodId?: string; moodLabel?: string; moodEmoji?: string} {
+    const value = variant.trim();
+    const prefix = moodPrefix(value);
+    if (!prefix) {
+        return {text: value};
+    }
+
+    return {
+        text: value.slice(prefix.form.length).trim(),
+        moodId: prefix.mood.id,
+        moodLabel: prefix.mood.label,
+        moodEmoji: prefix.mood.emoji,
+    };
 }
 
 /** Маркер одного вложения: [фото: подпись], [стикер], [видео: …] */
@@ -53,14 +177,16 @@ export function formatChatMessage(message: ChatMessage): string {
 }
 
 export function buildSystemPrompt(variants: number): string {
-    return `Ты - автодополнение поля ввода в мессенджере ВКонтакте.
-Тебе дают историю переписки и черновик пользователя. Верни JSON-массив из 1-${variants} вариантов продолжения.
-- Если черновик не пуст: каждый вариант - ТОЛЬКО недостающий текст, который продолжает черновик; не повторяй уже написанное.
-- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту. Предложи хотя бы один вариант, если в истории есть сообщения.
-- Если черновик пуст, но после каретки есть текст: предложи начало, с которым текст после каретки образует связное сообщение.
-- Учитывай имена, стиль общения, факты и договорённости из истории.
-- Пиши кратко, как живой человек. Без markdown и пояснений. Экранируй кавычки внутри строк как в JSON.
-- Если подходящих вариантов нет - верни [].`;
+    return `Ты - автодополнение поля ввода в мессенджере ВКонтакте: дописываешь сообщение пользователя («Я») по истории переписки.
+Верни JSON {"variants": [{"mood": "...", "text": "..."}]} из 1-${variants} вариантов.
+- text - всё сообщение целиком, каким его отправят: дословно начни с черновика, допиши его. Если в черновике есть каретка ▌, допиши текст на её месте, а текст после неё дословно оставь в конце; сам знак ▌ не пиши.
+- Продолжай черновик с того места, где он оборвался, даже посреди слова. Не меняй уже написанное и не начинай новую реплику.
+- Если черновик и текст после каретки пусты: короткое следующее сообщение - ответ собеседникам, а если последнее сообщение твоё, то продолжение мысли. Предложи хотя бы один вариант, если в истории есть сообщения.
+- Пиши от лица пользователя и его стилем: длина, регистр, пунктуация и эмодзи - как в его сообщениях «Я».
+- Опирайся на имена, факты и договорённости из истории; не выдумывай новых.
+- Не повторяй уже отправленные сообщения - ни свои, ни чужие.
+- Без markdown, пояснений и мета-комментариев - только текст, который человек отправит в чат.
+${buildMoodInstruction(variants)}`;
 }
 
 export interface TrimmedHistory {
@@ -111,6 +237,24 @@ export function trimHistory(messages: ChatMessage[], budgetChars: number): Trimm
     return {messages: kept, dropped: messages.length - kept.length, truncated};
 }
 
+/** Сколько последних своих сообщений сверяем с вариантами */
+const SENT_CHECK_COUNT = 3;
+
+const FOOTER_RESERVE_MIN = 400;
+const FOOTER_RESERVE_MAX = 2000;
+
+/**
+ * Запас под меняющийся хвост промпта (черновик, ответ, «после каретки»). Фиксирован,
+ * чтобы бюджет истории не зависел от того, что печатают прямо сейчас: иначе каждый символ
+ * сдвигает границу обрезки и промахивается мимо prompt-cache. Не забирает больше половины
+ * свободного места - история должна остаться.
+ */
+export function footerReserve(maxChars: number, fixedChars = 0): number {
+    const free = Math.max(0, maxChars - fixedChars);
+    const wanted = Math.min(FOOTER_RESERVE_MAX, Math.max(FOOTER_RESERVE_MIN, Math.floor(maxChars / 10)));
+    return Math.min(wanted, Math.floor(free / 2));
+}
+
 /**
  * Собирает сообщения для модели: system + транскрипт истории + черновик в конце.
  * Стабильный длинный префикс и меняющийся хвост дают попадания в prompt-cache.
@@ -118,30 +262,42 @@ export function trimHistory(messages: ChatMessage[], budgetChars: number): Trimm
 export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
     const system = buildSystemPrompt(input.variants);
     const title = input.title?.trim();
-    const header = `${title ? `Чат: ${title}\n` : ''}История (старые → новые):\n`;
+    // Легенда: модель должна знать, кто в транскрипте пользователь, а кто собеседники.
+    // Стоит в стабильном префиксе - prompt-cache не страдает от набора текста.
+    const owner = `${input.ownerName ? ` ${input.ownerName}` : ''}${input.ownerId !== undefined ? ` (id ${input.ownerId})` : ''}`;
+    const header = `${title ? `Чат: ${title}\n` : ''}История (старые → новые):\n`
+        + `«Я» - сообщения пользователя${owner}; остальные авторы - собеседники, даже если имя совпадает.\n`;
     const after = input.draftAfter?.trim();
-    const wholeEmpty = !input.draftBefore.trim() && !after;
-    const emptyNudge = wholeEmpty ? '\nПоле пустое: предложи, что ответить следующим сообщением.' : '';
-    const footer = `${after ? `\nПосле каретки: ${after}` : ''}${emptyNudge}\n\nЧерновик: ${input.draftBefore}`;
+    const lastIsOwn = input.messages.at(-1)?.isOut ?? false;
+    const emptyNudge = input.draftBefore.trim()
+        ? ''
+        : lastIsOwn
+            // Иначе модель «отвечает» самому пользователю, повторяя его же сообщение
+            ? '\nПоле пустое, последнее сообщение - твоё и уже отправлено: предложи, чем его дополнить следующим сообщением, не повторяя его.'
+            : '\nПоле пустое: предложи, что ответить следующим сообщением.';
+    const reply = input.replyTo?.trim();
+    const replyLine = reply ? `\nОтвет на: ${reply}` : '';
+    // Каретка - маркером внутри черновика: так модель не путает, что идёт до неё, а что после
+    const footer = after
+        ? `${replyLine}\n\nЧерновик (▌ - каретка): ${input.draftBefore}▌${input.draftAfter}`
+        : `${emptyNudge}${replyLine}\n\nЧерновик: ${input.draftBefore}`;
 
-    const reserved = system.length + header.length + footer.length + 16;
+    const fixed = system.length + header.length;
+    const reserved = fixed + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
     const historyBudget = Math.max(0, input.maxChars - reserved);
     const trimmed = trimHistory(input.messages, historyBudget);
 
     const historyText = trimmed.messages.map(message => formatChatMessage(message) + '\n').join('');
-    const userText = `${header}${historyText}${footer}`;
+    const images = input.imageDataUrls ?? [];
 
-    const imageParts: OpenAiContentPart[] = [];
-    if (input.imageDataUrls?.length) {
-        imageParts.push({type: 'text', text: 'Фото из чата:'});
-        for (const url of input.imageDataUrls) {
-            imageParts.push(buildImagePart(url));
-        }
-    }
-
-    const content: string | OpenAiContentPart[] = imageParts.length
-        ? [{type: 'text', text: userText}, ...imageParts]
-        : userText;
+    // Картинки - до черновика: меняющийся хвост не должен выбивать их из prompt-cache
+    const content: string | OpenAiContentPart[] = images.length
+        ? [
+            {type: 'text', text: `${header}${historyText}\nФото из чата:`},
+            ...images.map(buildImagePart),
+            {type: 'text', text: footer},
+        ]
+        : `${header}${historyText}${footer}`;
 
     return {
         messages: [
@@ -151,6 +307,11 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
         usedMessages: trimmed.messages.length,
         droppedMessages: trimmed.dropped,
         truncated: trimmed.truncated,
+        replyChars: reply?.length ?? 0,
+        sentTexts: input.messages
+            .filter(message => message.isOut && message.text.trim())
+            .slice(-SENT_CHECK_COUNT)
+            .map(message => message.text),
     };
 }
 

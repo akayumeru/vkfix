@@ -1,338 +1,223 @@
+import {useEventListener} from '@vueuse/core';
 import {Logger} from '../../../classes/Logger';
 import {VKLocation} from '../../../classes/VKLocation';
-import {getComposerTextAfterCaret, getComposerTextBeforeCaret} from '../composerText';
-import {prefetchHistory, readHistory} from './chatHistory';
-import {buildPrompt, BuiltPrompt, estimatePromptTokens} from './prompt';
-import {AutocompleteSettings, computeCharBudget, readAutocompleteSettings} from './settings';
+import {getComposerReplyText, getComposerTextAfterCaret, getComposerTextBeforeCaret} from '../composerText';
+import {prefetchHistory, readHistory, watchHistory} from './chatHistory';
+import {buildPrompt, buildResponseFormat, BuiltPrompt, estimatePromptTokens} from './prompt';
+import {AutocompleteSettings, CHARS_PER_TOKEN, computeCharBudget, readAutocompleteSettings} from './settings';
 import {
+    answerTokenBudget,
     ApiError,
-    cleanVariant,
     getContextLength,
     OpenAiMessage,
     requestVariants,
     shouldRetryWithSmallerContext,
 } from './openaiClient';
 import {loadImageDataUrl, selectRecentImageUrls} from './chatImages';
-import {createSuggestionUi, RectLike, SuggestionUi, toRect} from './suggestionUi';
+import {SuggestionVariant, toSuggestionVariants} from './variants';
+import {IMAGE_SUGGESTION_TIMEOUT, suggestImages} from './imageSuggestions';
+import {createHistoryStickerService, HISTORY_PROMPT_CHARS, HistoryStickerService} from './historyStickers';
+import type {GalleryHistoryEvent} from './gallerySuggestions';
+import {PhotoSticker} from '../types';
+import {createSuggestionUi, PanelItem, RectLike, SuggestionUi, toRect} from './suggestionUi';
 import {isAbortError, withTimeout} from './errors';
-
-/** Человеческая причина таймаута: какая фаза не успела */
-export function timeoutMessage(phase: 'context' | 'model' | undefined): string {
-    return phase === 'context' ? 'Таймаут сбора контекста' : 'Таймаут ответа модели';
-}
-
-export type KeyAction = 'accept' | 'next' | 'prev' | 'dismiss' | 'request' | 'none';
-
-export interface KeyLike {
-    key: string;
-    code?: string;
-    ctrlKey?: boolean;
-    shiftKey?: boolean;
-    altKey?: boolean;
-    metaKey?: boolean;
-}
-
-/**
- * Что делать с нажатием. Tab/стрелки - только при видимой панели,
- * Ctrl+Space - ручной запрос, Esc - отмена/закрытие.
- */
-export function resolveKeyAction(
-    event: KeyLike,
-    context: {panelVisible: boolean; variantsCount: number; requestInFlight: boolean},
-): KeyAction {
-    if (event.key === 'Tab' && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
-        && context.panelVisible && context.variantsCount > 0) {
-        return 'accept';
-    }
-
-    if (event.key === 'ArrowDown' && !event.ctrlKey && !event.altKey && !event.metaKey
-        && context.panelVisible && context.variantsCount > 0) {
-        return 'next';
-    }
-
-    if (event.key === 'ArrowUp' && !event.ctrlKey && !event.altKey && !event.metaKey
-        && context.panelVisible && context.variantsCount > 0) {
-        return 'prev';
-    }
-
-    if (event.key === 'Escape' && (context.panelVisible || context.requestInFlight)) {
-        return 'dismiss';
-    }
-
-    if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
-        && (event.code === 'Space' || event.key === ' ')) {
-        return 'request';
-    }
-
-    return 'none';
-}
-
-/** Верхний слой для Esc: подсказка → галерея → VK */
-export function chooseEscapeLayer(context: {
-    panelVisible: boolean;
-    requestInFlight: boolean;
-    galleryVisible: boolean;
-}): 'autocomplete' | 'gallery' | 'pass' {
-    if (context.panelVisible || context.requestInFlight) {
-        return 'autocomplete';
-    }
-
-    return context.galleryVisible ? 'gallery' : 'pass';
-}
-
-export interface RequestPredicateInput {
-    manual: boolean;
-    enabled: boolean;
-    focused: boolean;
-    selectionCollapsed: boolean;
-    composing: boolean;
-    editing: boolean;
-    pickerOpen: boolean;
-    /** Длина текста до каретки - минимум для продолжения */
-    draftLength: number;
-    /** Поле пусто целиком (до и после каретки) - режим готовых ответов */
-    wholeEmpty: boolean;
-    focusTrigger: boolean;
-    dismissedForDraft: boolean;
-}
-
-/**
- * Можно ли запускать запрос. Ручной Ctrl+Space обходит автоматические
- * ограничения (длину, «раз на фокус», dismissed), но не базовые guard'ы.
- */
-export function shouldRequest(input: RequestPredicateInput): boolean {
-    if (!input.enabled || !input.focused || !input.selectionCollapsed
-        || input.composing || input.editing || input.pickerOpen) {
-        return false;
-    }
-
-    if (input.manual) {
-        return true;
-    }
-
-    if (input.dismissedForDraft) {
-        return false;
-    }
-
-    if (input.wholeEmpty) {
-        return input.focusTrigger;
-    }
-
-    return input.draftLength >= 2;
-}
-
-export interface SuggestionState {
-    status: 'idle' | 'loading' | 'streaming' | 'ready' | 'info';
-    requestId?: number;
-    variants: string[];
-    selected: number;
-    info?: string;
-}
-
-export const IDLE_STATE: SuggestionState = {status: 'idle', variants: [], selected: 0};
-
-export type SuggestionEvent =
-    | { type: 'request'; requestId: number; info?: string }
-    | { type: 'variants'; requestId: number; variants: string[] }
-    | { type: 'done'; requestId: number }
-    | { type: 'fail'; requestId: number; message?: string }
-    | { type: 'info'; text: string }
-    | { type: 'reset' }
-    | { type: 'next' }
-    | { type: 'prev' }
-    | { type: 'select'; index: number };
-
-/** Чистый редьюсер состояний подсказки */
-export function reduceSuggestion(state: SuggestionState, event: SuggestionEvent): SuggestionState {
-    switch (event.type) {
-        case 'request':
-            return {status: 'loading', requestId: event.requestId, variants: [], selected: 0, info: event.info};
-        case 'variants':
-            if (state.requestId !== event.requestId || state.status === 'idle' || state.status === 'info') {
-                return state;
-            }
-            return {
-                ...state,
-                status: 'streaming',
-                variants: event.variants,
-                selected: Math.min(state.selected, Math.max(0, event.variants.length - 1)),
-            };
-        case 'done':
-            if (state.requestId !== event.requestId) {
-                return state;
-            }
-            return state.variants.length ? {...state, status: 'ready'} : IDLE_STATE;
-        case 'fail':
-            if (state.requestId !== event.requestId) {
-                return state;
-            }
-            return event.message ? {status: 'info', variants: [], selected: 0, info: event.message} : IDLE_STATE;
-        case 'info':
-            return {status: 'info', variants: [], selected: 0, info: event.text};
-        case 'reset':
-            return IDLE_STATE;
-        case 'next':
-            return state.variants.length
-                ? {...state, selected: (state.selected + 1) % state.variants.length}
-                : state;
-        case 'prev':
-            return state.variants.length
-                ? {...state, selected: (state.selected - 1 + state.variants.length) % state.variants.length}
-                : state;
-        case 'select':
-            return event.index >= 0 && event.index < state.variants.length
-                ? {...state, selected: event.index}
-                : state;
-        default:
-            return state;
-    }
-}
+import {
+    timeoutMessage,
+    nextSelection,
+    emptyRequestDelay,
+    resolveCtrlSpaceAction,
+    freshHiddenVariants,
+    resolveSuggestionToggle,
+    PanelChoice,
+    resolvePanelMode,
+    nextPanelChoice,
+    resolveKeyAction,
+    resolveDigitSelect,
+    LoadingPhase,
+    tickLoading,
+    canAdoptComposer,
+    shouldRequest,
+    resolveFocusOut,
+    resolveFocusRestore,
+    variantView,
+    SuggestionState,
+    IDLE_STATE,
+    HiddenVariants,
+    reduceSuggestion,
+    isDraftStillValid,
+    shouldAcceptSuggestion,
+    isPickerOpenIn,
+} from './suggestionState';
 
 let settings: AutocompleteSettings | null = null;
 let ui: SuggestionUi | null = null;
 let state: SuggestionState = IDLE_STATE;
+/** Панель вариантов открыта явно (Ctrl+Space) или закрыта Esc - в отличие от просто готовых вариантов */
+let panelChoice: PanelChoice = 'auto';
+/** Фаза текущего запроса для индикатора хода */
+let loadingPhase: LoadingPhase = 'request';
+let loadingTimer: ReturnType<typeof setInterval> | undefined;
 let initialized = false;
 let currentEditor: HTMLElement | null = null;
 let requestController: AbortController | null = null;
 let prefetchController: AbortController | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let requestSeq = 0;
-let dismissedKey: string | null = null;
-let emptyRequestedForFocus = false;
+let hiddenVariants: HiddenVariants | null = null;
+let stickerCatalog: AutocompleteCatalog | undefined;
+/** Картинки, выбранные моделью: variantKey → стикер */
+let suggestedImages = new Map<string, PhotoSticker>();
+/** Время последнего пустого запроса по peer'ам (ограниченная Map) */
+const emptyRequestAt = new Map<number, number>();
+const EMPTY_REQUEST_PEERS_LIMIT = 20;
 let composing = false;
 let suppressNextInput = false;
 /** Текст до каретки на момент запроса: принятие сверяется с ним */
 let requestDraft: string | null = null;
+/** Полный ключ черновика на момент запроса: возврат фокуса сверяется с ним */
+let requestKey: string | null = null;
 
-/** Не пора ли сбросить подсказку: черновик под кареткой изменился с момента запроса */
-export function isDraftStillValid(requestDraftValue: string | null, currentDraft: string): boolean {
-    return requestDraftValue === null || requestDraftValue === currentDraft;
-}
+let historyService: HistoryStickerService | null = null;
 
-/** Можно ли принять вариант: каретка на месте и ничего не выделено */
-export function shouldAcceptSuggestion(
-    requestDraftValue: string | null,
-    currentDraft: string,
-    selectionCollapsed: boolean,
-): boolean {
-    return selectionCollapsed && isDraftStillValid(requestDraftValue, currentDraft);
-}
-
-function firstCodePoint(text: string): string | undefined {
-    return [...text][0];
-}
-
-function lastCodePoint(text: string): string | undefined {
-    return [...text].at(-1);
-}
-
-function isWordChar(char: string | undefined): boolean {
-    return char !== undefined && /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(char);
-}
-
-function isClosingPunctuation(char: string | undefined): boolean {
-    // Запятая/точка с запятой/двоеточие - самый частый стык в переписке.
-    // Дефис здесь намеренно не закрывающий: «какой-» + «то» не должно давать пробел
-    return char !== undefined && /[)\]}>»"'.!?…,;:—]/.test(char);
-}
-
-function isOpeningPunctuation(char: string | undefined): boolean {
-    return char !== undefined && /[(\[{<«"']/.test(char);
-}
-
-/** Нужен ли пробел на стыке: слово-слово, «)»-слово, слово-«(» */
-function needsSpaceBetween(left: string | undefined, right: string | undefined): boolean {
-    if (left === undefined || right === undefined) {
-        return false;
+/** Сервис подбора по истории: создаётся при первом обращении, живёт вне черновика */
+function ensureHistoryService(): HistoryStickerService {
+    if (historyService) {
+        return historyService;
     }
 
-    if (isWordChar(left) && isWordChar(right)) {
-        return true;
-    }
+    historyService = createHistoryStickerService({
+        getPeerId: () => VKLocation.getPeerId(),
+        getCatalogVersion: () => stickerCatalog?.getCatalogVersion?.() ?? 0,
+        canRequest: () => {
+            const settingsNow = readAutocompleteSettings();
+            return settingsNow.enabled && settingsNow.imageSuggestions && settingsNow.maxImageSuggestions > 0
+                && Boolean(settingsNow.apiKey) && Boolean(settingsNow.apiUrl);
+        },
+        readHistory: async (peerId, signal) => {
+            const context = await readHistory(peerId, {signal, budgetChars: HISTORY_PROMPT_CHARS});
+            return context.messages;
+        },
+        requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
+            settings: {...readAutocompleteSettings(), maxSuggestionTokens: maxTokens},
+            messages,
+            signal,
+            responseFormat,
+        }),
+        searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
+        getCatalogWords: () => stickerCatalog?.getCatalogWords?.() ?? [],
+        loadImage: (url, signal) => readAutocompleteSettings().sendImages
+            ? loadImageDataUrl(url, signal)
+            : Promise.resolve(null),
+        emit: event => stickerCatalog?.onHistorySuggested?.(event),
+        now: () => Date.now(),
+    });
 
-    if (isClosingPunctuation(left) && isWordChar(right)) {
-        return true;
-    }
-
-    return isWordChar(left) && isOpeningPunctuation(right);
+    return historyService;
 }
 
-/**
- * Склеивает вариант с соседним текстом, не теряя разделяющий пробел:
- * «Привет, как» + «дела» → « дела», а «Привет» + «!» → «!».
- */
-export function joinSuggestion(before: string, variant: string, after: string): string {
-    const core = variant.trim();
-    if (!core) {
-        return '';
-    }
+/** Подбор стикеров по истории для галереи (вызывается при её открытии) */
+export function requestHistoryStickers(): Promise<void> {
+    return ensureHistoryService().request();
+}
 
-    const leading = needsSpaceBetween(lastCodePoint(before), firstCodePoint(core)) ? ' ' : '';
-    const trailing = needsSpaceBetween(lastCodePoint(core), firstCodePoint(after)) ? ' ' : '';
+/** Сброс подбора: без аргумента - безусловно, с peerId - только при смене чата */
+export function resetHistoryStickers(peerId?: number): void {
+    historyService?.reset(peerId);
+}
 
-    return `${leading}${core}${trailing}`;
+/** После отправки стикера кэш и in-flight этого чата устаревают */
+export function clearHistoryStickersForPeer(peerId: number): void {
+    historyService?.clearPeer(peerId);
+}
+
+/** Каталог фото-стикеров и приёмник предложенных картинок - передаёт messenger() */
+export interface AutocompleteCatalog {
+    searchStickers(query: string, limit: number): PhotoSticker[];
+    /** Версия каталога: меняется после перезагрузки альбомов */
+    getCatalogVersion?(): number;
+    /** Частые слова подписей каталога: словарь для поисковых запросов модели */
+    getCatalogWords?(): string[];
+    onSuggestedImages?(stickers: PhotoSticker[]): void;
+    /** Видимость панели текстовых подсказок: пока она на экране, попап фото-стикеров скрыт */
+    onSuggestionPanelVisibility?(visible: boolean): void;
+    /** Подбор стикеров по истории чата для галереи */
+    onHistorySuggested?(event: GalleryHistoryEvent): void;
+    /** Показать попап фото-стикеров по текущему черновику; false - показывать нечего */
+    showStickers?(): boolean;
+    /** Скрыть попап и предложенные картинки */
+    hideStickers?(): void;
 }
 
 /**
  * Инициализация на странице диалога. Первая строка - мастер-настройка:
  * при выключенной ничего не создаётся и не подписывается.
  */
-export function initComposerAutocomplete(): void {
+export function initComposerAutocomplete(catalog?: AutocompleteCatalog): void {
     const current = readAutocompleteSettings();
     if (!current.enabled) {
         return;
     }
 
+    stickerCatalog = catalog;
     settings = current;
     ui = ui ?? createSuggestionUi();
     resetComposerAutocomplete();
     startPrefetch();
+
+    // Вход в чат: если composer уже в фокусе, пустая подсказка должна появиться сама
+    for (const editor of document.querySelectorAll('.ConvoMain .ComposerInput__input')) {
+        if (editor instanceof HTMLElement && isFocused(editor)) {
+            currentEditor = editor;
+            schedule(editor, 900);
+            break;
+        }
+    }
 
     if (initialized) {
         return;
     }
 
     initialized = true;
-    document.addEventListener('keydown', onKeyDown, true);
-    document.addEventListener('input', onInput, true);
-    document.addEventListener('beforeinput', onBeforeInput, true);
-    document.addEventListener('compositionstart', onCompositionStart, true);
-    document.addEventListener('compositionend', onCompositionEnd, true);
-    document.addEventListener('focusin', onFocusIn, true);
-    document.addEventListener('focusout', onFocusOut, true);
-    document.addEventListener('selectionchange', onSelectionChange);
-    window.addEventListener('pagehide', onPageHide);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    // window capture раньше document capture, где сидят обработчики VK
+    useEventListener(window, 'keydown', onKeyDown, {capture: true});
+    useEventListener(document, 'input', onInput, {capture: true});
+    useEventListener(document, 'beforeinput', onBeforeInput, {capture: true});
+    useEventListener(document, 'compositionstart', onCompositionStart, {capture: true});
+    useEventListener(document, 'compositionend', onCompositionEnd, {capture: true});
+    useEventListener(document, 'focusin', onFocusIn, {capture: true});
+    useEventListener(document, 'focusout', onFocusOut, {capture: true});
+    useEventListener(document, 'selectionchange', onSelectionChange);
+    useEventListener(window, 'pagehide', onPageHide);
+    void watchHistory(() => VKLocation.getPeerId(), onHistoryChange);
 }
 
 /** Сброс при навигации/смене чата/уходе из мессенджера */
 export function resetComposerAutocomplete(): void {
-    requestController?.abort();
-    requestController = null;
+    invalidate();
     prefetchController?.abort();
     prefetchController = null;
-
-    if (debounceTimer !== undefined) {
-        clearTimeout(debounceTimer);
-        debounceTimer = undefined;
-    }
-
-    state = IDLE_STATE;
-    dismissedKey = null;
-    emptyRequestedForFocus = false;
     composing = false;
     suppressNextInput = false;
-    requestDraft = null;
     currentEditor = null;
-    ui?.hide();
 }
 
-export function isAutocompletePanelVisible(): boolean {
-    return state.variants.length > 0 || state.status === 'info';
+function isAutocompletePanelVisible(): boolean {
+    return state.variants.length > 0 || state.status === 'info' || Boolean(state.info);
 }
 
-export function isAutocompleteBusy(): boolean {
-    return state.status === 'loading';
+/** Открыта ли панель вариантов (с учётом настройки auto-panel) */
+export function isPanelOpen(): boolean {
+    return resolvePanelMode(panelModeInput()) === 'panel';
+}
+
+function panelModeInput(): Parameters<typeof resolvePanelMode>[0] {
+    return {
+        autoPanel: settings?.autoPanel ?? false,
+        panelChoice,
+        hasContent: state.variants.length > 0 || Boolean(state.info)
+            || state.status === 'loading' || state.status === 'streaming',
+        hasVariants: state.variants.length > 0,
+    };
 }
 
 function startPrefetch(): void {
@@ -366,6 +251,42 @@ function editorFromEvent(event: Event): HTMLElement | null {
     return editor;
 }
 
+function isPlainCtrlSpace(event: KeyboardEvent): boolean {
+    return event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
+        && (event.code === 'Space' || event.key === ' ');
+}
+
+/** Поле ввода мессенджера, которое можно сфокусировать под Ctrl+Space */
+function adoptComposerTarget(): HTMLElement | null {
+    const active = document.activeElement;
+    const activeEditable = active instanceof HTMLElement
+        && (active.matches('input, textarea') || active.isContentEditable);
+    // Открытые оверлеи VK и наши окна: фокус за ними не перехватываем
+    const overlayOpen = isPickerOpenIn(document)
+        || [...document.querySelectorAll('.v-config-popup')].some(element => element.getClientRects().length > 0);
+    const galleryOpen = document.querySelector('.v-photo-stickers-gallery') !== null;
+
+    if (!canAdoptComposer({activeEditable, overlayOpen, galleryOpen})) {
+        return null;
+    }
+
+    return document.querySelector<HTMLElement>('.ConvoMain .ComposerInput__input');
+}
+
+/** Каретка в конец текста: иначе accept вставит вариант в начало */
+function placeCaretAtEnd(editor: HTMLElement): void {
+    const selection = window.getSelection();
+    if (!selection) {
+        return;
+    }
+
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    selection.removeAllRanges();
+    selection.addRange(range);
+}
+
 function isFocused(editor: HTMLElement): boolean {
     const active = document.activeElement;
     return active === editor || (active !== null && editor.contains(active));
@@ -373,33 +294,6 @@ function isFocused(editor: HTMLElement): boolean {
 
 function isEditing(editor: HTMLElement): boolean {
     return Boolean(editor.closest('.ConvoMain')?.querySelector('.ConvoComposer__editing'));
-}
-
-/** Селекторы реально открытых поповеров; постоянный триггер стикеров сюда не входит */
-export const PICKER_SELECTORS = [
-    '.StickerEmojiMenuPopper__content',
-    '.StickerEmojiMenu',
-    '.ConvoComposer__stickersPanel',
-    '.ConvoComposer__mentionAutocomplete',
-    '[role="listbox"]',
-];
-
-export interface PickerElementLike {
-    getClientRects(): ArrayLike<unknown>;
-}
-
-export interface PickerRootLike {
-    querySelectorAll(selector: string): ArrayLike<PickerElementLike>;
-}
-
-/**
- * Открыт ли пикер. Закрытые поповеры VK часто остаются в DOM, поэтому одного
- * совпадения по селектору мало - элемент должен быть видим.
- */
-export function isPickerOpenIn(root: PickerRootLike): boolean {
-    return PICKER_SELECTORS.some(selector =>
-        Array.from(root.querySelectorAll(selector)).some(element => element.getClientRects().length > 0),
-    );
 }
 
 function selectionCollapsed(): boolean {
@@ -428,7 +322,9 @@ function hasDraftModifyingKey(event: KeyboardEvent): boolean {
     ].includes(event.key);
 }
 
-function invalidate(): void {
+/** Забыть текущую подсказку: отменить запрос и таймеры, сбросить состояние и спрятать UI */
+function invalidate(options: {keepSuggestedImages?: boolean} = {}): void {
+    stopLoadingTicker();
     requestController?.abort();
     requestController = null;
 
@@ -438,8 +334,43 @@ function invalidate(): void {
     }
 
     requestDraft = null;
+    requestKey = null;
+    panelChoice = 'auto';
+    hiddenVariants = null;
+    if (!options.keepSuggestedImages) {
+        clearSuggestedImages();
+    }
     state = IDLE_STATE;
+    hideUi();
+}
+
+/** Скрыть UI и сообщить каталогу, что текстовая панель больше не видна */
+function hideUi(): void {
     ui?.hide();
+    stickerCatalog?.onSuggestionPanelVisibility?.(false);
+}
+
+/** Панель/инфо показаны: попап фото-стикеров должен уйти с экрана */
+function markUiVisible(): void {
+    stickerCatalog?.onSuggestionPanelVisibility?.(true);
+}
+
+/** Очистка карты предложенных картинок с уведомлением каталога (вход не мутируется) */
+export function clearSuggestedImagesFor(
+    catalog: AutocompleteCatalog | undefined,
+    images: Map<string, PhotoSticker>,
+): Map<string, PhotoSticker> {
+    if (!images.size) {
+        return images;
+    }
+
+    catalog?.onSuggestedImages?.([]);
+    return new Map();
+}
+
+/** Предложенные картинки живут до изменения черновика/принятия/сброса */
+export function clearSuggestedImages(): void {
+    suggestedImages = clearSuggestedImagesFor(stickerCatalog, suggestedImages);
 }
 
 function schedule(editor: HTMLElement, delay = 350): void {
@@ -451,6 +382,31 @@ function schedule(editor: HTMLElement, delay = 350): void {
         debounceTimer = undefined;
         void runRequest(editor, false);
     }, delay);
+}
+
+/** Остановить индикатор хода: варианты, ошибка, отмена или сброс */
+function stopLoadingTicker(): void {
+    if (loadingTimer !== undefined) {
+        clearInterval(loadingTimer);
+        loadingTimer = undefined;
+    }
+}
+
+/** Секундный индикатор ручного запроса: «Жду модель… N с» вместо зависшей строки */
+function startLoadingTicker(requestId: number): void {
+    stopLoadingTicker();
+    const startedAt = Date.now();
+    loadingTimer = setInterval(() => {
+        const seconds = Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+        const next = tickLoading(state, requestId, loadingPhase, seconds);
+        if (!next) {
+            stopLoadingTicker();
+            return;
+        }
+
+        state = next;
+        render();
+    }, 1000);
 }
 
 function onInput(event: Event): void {
@@ -466,7 +422,9 @@ function onInput(event: Event): void {
 
     invalidate();
     currentEditor = editor;
-    schedule(editor);
+
+    const draft = currentDraft(editor);
+    schedule(editor, (draft.before + draft.after).trim() ? 350 : 900);
 }
 
 function onBeforeInput(event: Event): void {
@@ -504,9 +462,26 @@ function onFocusIn(event: Event): void {
     }
 
     currentEditor = editor;
-    emptyRequestedForFocus = false;
 
     const draft = currentDraft(editor);
+    const peerId = VKLocation.getPeerId();
+    const key = peerId !== undefined ? draftKey(peerId, draft.before, draft.after) : null;
+    const decision = resolveFocusRestore({
+        status: state.status,
+        variantsCount: state.variants.length,
+        hasRequestKey: requestKey !== null,
+        sameDraft: requestKey !== null && requestKey === key,
+        editing: isEditing(editor),
+    });
+
+    if (decision === 'invalidate') {
+        invalidate();
+    } else if (decision === 'restore') {
+        // Готовые варианты того же черновика возвращаем без запроса
+        render();
+        return;
+    }
+
     if (!(draft.before + draft.after).trim()) {
         schedule(editor, 600);
     }
@@ -519,9 +494,23 @@ function onFocusOut(event: Event): void {
     }
 
     setTimeout(() => {
-        if (!isFocused(editor)) {
-            invalidate();
+        if (isFocused(editor)) {
+            return;
         }
+
+        // Готовые подсказки не выбрасываем: при возврате фокуса они вернутся без запроса.
+        // Свёрнутое окно не считается уходом - запрос и подсказки переживают скрытие.
+        const decision = resolveFocusOut(state.status, state.variants.length, document.hidden);
+        if (decision === 'keep') {
+            return;
+        }
+
+        if (decision === 'hide-only') {
+            hideUi();
+            return;
+        }
+
+        invalidate();
     }, 0);
 }
 
@@ -543,18 +532,39 @@ function onSelectionChange(): void {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-    const editor = editorFromEvent(event);
+    let editor = editorFromEvent(event);
     if (!editor) {
-        return;
+        // Ctrl+Space в открытом чате не должен пропадать молча: фокусируем поле и продолжаем
+        if (isPlainCtrlSpace(event)) {
+            const target = adoptComposerTarget();
+            if (target) {
+                target.focus();
+                placeCaretAtEnd(target);
+                editor = target;
+            }
+        }
+
+        if (!editor) {
+            return;
+        }
     }
 
     currentEditor = editor;
 
     const action = resolveKeyAction(event, {
-        panelVisible: state.variants.length > 0 || state.status === 'info',
+        panelOpen: isPanelOpen(),
         variantsCount: state.variants.length,
-        requestInFlight: state.status === 'loading',
     });
+
+    // Цифры-хинты работают только при открытой панели, иначе это обычный текст
+    const digit = resolveDigitSelect(event, state.variants.length);
+    if (digit !== null && isPanelOpen()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        state = reduceSuggestion(state, {type: 'select', index: digit});
+        render();
+        return;
+    }
 
     switch (action) {
         case 'accept':
@@ -564,31 +574,107 @@ function onKeyDown(event: KeyboardEvent): void {
             return;
         case 'next':
             event.preventDefault();
+            event.stopImmediatePropagation();
             state = reduceSuggestion(state, {type: 'next'});
             render();
             return;
         case 'prev':
             event.preventDefault();
+            event.stopImmediatePropagation();
             state = reduceSuggestion(state, {type: 'prev'});
             render();
             return;
         case 'dismiss':
+            // Esc закрывает только панель: ghost и идущий запрос остаются, Tab по-прежнему принимает.
+            // Следующий Esc панели уже не видит и уходит VK
             event.preventDefault();
             event.stopImmediatePropagation();
-            dismissedKey = draftKey(
-                VKLocation.getPeerId() ?? 0,
-                currentDraft(editor).before,
-                currentDraft(editor).after,
-            );
-            invalidate();
+            panelChoice = 'closed';
+            // Esc при видимой панели должен скрыть и попап фото-стикеров
+            stickerCatalog?.hideStickers?.();
+            render();
             return;
-        case 'request':
+        case 'request': {
             event.preventDefault();
             event.stopImmediatePropagation();
-            // Отменяем текущий запрос даже если новый не пройдёт guard'ы
+            const draft = currentDraft(editor);
+            const key = draftKey(VKLocation.getPeerId() ?? 0, draft.before, draft.after);
+
+            if (stickerCatalog?.showStickers) {
+                const fresh = freshHiddenVariants(hiddenVariants, key);
+                const toggle = resolveSuggestionToggle({
+                    textVisible: isPanelOpen(),
+                    textBusy: state.status === 'loading',
+                    hasFreshHiddenVariants: fresh !== null,
+                    hasVariants: state.variants.length > 0,
+                });
+
+                if (toggle === 'show-stickers') {
+                    // Нечего показать - текст остаётся как есть
+                    if (!stickerCatalog.showStickers()) {
+                        return;
+                    }
+
+                    // Порядок важен: invalidate обнуляет hiddenVariants
+                    const ready = state.status === 'ready' && state.variants.length
+                        ? {draftKey: key, variants: state.variants, selected: state.selected}
+                        : null;
+                    invalidate({keepSuggestedImages: true});
+                    hiddenVariants = ready;
+                    hideUi();
+                    return;
+                }
+
+                stickerCatalog.hideStickers?.();
+                if (toggle === 'show-text-panel') {
+                    // Готовые варианты уже есть - раскрываем панель без нового запроса
+                    panelChoice = 'open';
+                    render();
+                    return;
+                }
+
+                if (toggle === 'show-text-restored' && fresh) {
+                    requestDraft = draft.before;
+                    requestKey = key;
+                    panelChoice = 'open';
+                    state = {status: 'ready', variants: fresh.variants, selected: fresh.selected};
+                    render();
+                    return;
+                }
+
+                invalidate();
+                void runRequest(editor, true);
+                return;
+            }
+
+            if (!isPanelOpen() && state.variants.length) {
+                // Ctrl+Space при ghost-вариантах раскрывает панель, а не запрашивает заново
+                panelChoice = 'open';
+                render();
+                return;
+            }
+
+            const fresh = hiddenVariants && hiddenVariants.draftKey === key ? hiddenVariants : null;
+            const decision = resolveCtrlSpaceAction({
+                panelVisible: isPanelOpen(),
+                hasFreshVariants: fresh !== null,
+            });
+
+            if (decision === 'show' && fresh) {
+                // Показываем уже сгенерированное: сетевого запроса нет
+                requestDraft = draft.before;
+                requestKey = key;
+                state = {status: 'ready', variants: fresh.variants, selected: fresh.selected};
+                render();
+                return;
+            }
+
+            // 'refresh' при открытой панели или 'request' без готовых вариантов
+            hiddenVariants = null;
             invalidate();
             void runRequest(editor, true);
             return;
+        }
         default:
             if (hasDraftModifyingKey(event)) {
                 invalidate();
@@ -596,14 +682,24 @@ function onKeyDown(event: KeyboardEvent): void {
     }
 }
 
-function onPageHide(): void {
-    resetComposerAutocomplete();
+/** В чате появилось сообщение: подсказки к пустому полю построены по старой истории */
+function onHistoryChange(): void {
+    if (!currentEditor || !isFocused(currentEditor) || composing) {
+        return;
+    }
+
+    const draft = currentDraft(currentEditor);
+    if ((draft.before + draft.after).trim()) {
+        return;
+    }
+
+    invalidate();
+    schedule(currentEditor, 600);
 }
 
-function onVisibilityChange(): void {
-    if (document.hidden) {
-        resetComposerAutocomplete();
-    }
+function onPageHide(): void {
+    resetHistoryStickers();
+    resetComposerAutocomplete();
 }
 
 async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
@@ -617,9 +713,12 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
     }
 
     const draft = currentDraft(editor);
+    const replyTo = getComposerReplyText(editor);
     const key = draftKey(peerId, draft.before, draft.after);
+    const wholeEmpty = !(draft.before + draft.after).trim();
+    const cooldownLeft = wholeEmpty ? emptyRequestDelay(emptyRequestAt.get(peerId), Date.now()) : 0;
 
-    const allowed = shouldRequest({
+    const predicate = {
         manual,
         enabled: settings.enabled,
         focused: isFocused(editor),
@@ -629,19 +728,30 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
         // Корень - документ: поповеры VK могут рендериться порталом вне .ConvoMain
         pickerOpen: isPickerOpenIn(document),
         draftLength: draft.before.trim().length,
-        wholeEmpty: !(draft.before + draft.after).trim(),
-        focusTrigger: !emptyRequestedForFocus,
-        dismissedForDraft: dismissedKey === key,
-    });
+        wholeEmpty,
+        focusTrigger: cooldownLeft === 0,
+        alreadyShown: isAutocompletePanelVisible() || state.status === 'loading' || state.status === 'streaming',
+    };
+    const allowed = shouldRequest(predicate);
 
     if (!allowed) {
+        // Cooldown - единственная причина отказа: перепланируем на остаток, чтобы уложиться в 5 с
+        if (!manual && wholeEmpty && cooldownLeft > 0 && shouldRequest({...predicate, focusTrigger: true})) {
+            schedule(editor, cooldownLeft);
+        }
         return;
     }
 
-    if (manual) {
-        dismissedKey = null;
-    } else if (!(draft.before + draft.after).trim()) {
-        emptyRequestedForFocus = true;
+    if (wholeEmpty) {
+        // LRU по peer'ам: старые записи вытесняются
+        emptyRequestAt.delete(peerId);
+        emptyRequestAt.set(peerId, Date.now());
+        if (emptyRequestAt.size > EMPTY_REQUEST_PEERS_LIMIT) {
+            const oldest = emptyRequestAt.keys().next().value;
+            if (oldest !== undefined) {
+                emptyRequestAt.delete(oldest);
+            }
+        }
     }
 
     requestController?.abort();
@@ -649,9 +759,18 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
     requestController = controller;
     const requestId = ++requestSeq;
     requestDraft = draft.before;
+    requestKey = key;
+    if (manual) {
+        // Ручной запрос - явное намерение видеть панель
+        panelChoice = 'open';
+    }
 
+    loadingPhase = 'request';
     state = reduceSuggestion(state, {type: 'request', requestId, info: manual ? 'Загрузка…' : undefined});
     render();
+    if (manual) {
+        startLoadingTicker(requestId);
+    }
 
     if (!settings.apiKey) {
         if (manual) {
@@ -683,6 +802,7 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
     let modelScope: ReturnType<typeof withTimeout> | undefined;
 
     try {
+        loadingPhase = 'context';
         const contextLength = await getContextLength(activeSettings, contextScope.signal);
         const budget = computeCharBudget(activeSettings.maxContextChars, contextLength);
         const context = await readHistory(peerId, {
@@ -726,18 +846,22 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
         const makePrompt = (maxChars: number): BuiltPrompt => buildPrompt({
             draftBefore: draft.before,
             draftAfter: draft.after,
+            replyTo,
             messages: context.messages,
             title: context.title,
+            ownerName: context.ownerName,
+            ownerId: context.ownerId,
             maxChars,
             variants: activeSettings.variants,
             imageDataUrls,
         });
 
         contextScope.clear();
+        loadingPhase = 'model';
         modelScope = withTimeout(controller.signal, 60000, () => {
             timeoutPhase = 'model';
         });
-        await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after, manual);
+        await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual);
     } catch (error) {
         if (isAbortError(error)) {
             if (!controller.signal.aborted) {
@@ -765,6 +889,7 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
             : {type: 'fail', requestId});
         render();
     } finally {
+        stopLoadingTicker();
         contextScope.clear();
         modelScope?.clear();
         if (requestController === controller) {
@@ -777,6 +902,7 @@ async function requestWithRetry(
     activeSettings: AutocompleteSettings,
     makePrompt: (maxChars: number) => BuiltPrompt,
     budget: number,
+    contextLength: number | undefined,
     signal: AbortSignal,
     requestId: number,
     draft: string,
@@ -785,23 +911,43 @@ async function requestWithRetry(
 ): Promise<void> {
     const run = async (maxChars: number): Promise<string[]> => {
         const prompt = makePrompt(maxChars);
+        const promptTokens = estimatePromptTokens(prompt);
         Logger.info('composerAutocomplete: промпт', {
             messages: prompt.usedMessages,
             dropped: prompt.droppedMessages,
-            tokens: estimatePromptTokens(prompt),
+            tokens: promptTokens,
+            replyChars: prompt.replyChars,
         });
         return requestVariants({
-            settings: activeSettings,
+            // Лимит ответа - на каждый вариант, а не общий на всех. Вариант - сообщение целиком,
+            // поэтому сверх настройки - место под повтор черновика и текста после каретки
+            settings: {
+                ...activeSettings,
+                maxSuggestionTokens: answerTokenBudget({
+                    maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN),
+                    variants: activeSettings.variants,
+                    promptTokens,
+                    contextLength,
+                }),
+            },
             messages: prompt.messages as OpenAiMessage[],
+            responseFormat: buildResponseFormat(activeSettings.variants),
             signal,
             onVariants: variants => {
                 if (requestId !== requestSeq || signal.aborted) {
                     return;
                 }
 
-                const cleaned = variants
-                    .map(variant => joinSuggestion(draft, cleanVariant(variant, draft), draftAfter))
-                    .filter(Boolean);
+                // Первые варианты пришли - тикающий индикатор больше не нужен
+                stopLoadingTicker();
+
+                const cleaned = toSuggestionVariants(variants, {
+                    draft,
+                    draftAfter,
+                    limit: activeSettings.variants,
+                    keyPrefix: requestId,
+                    sent: prompt.sentTexts,
+                });
                 state = reduceSuggestion(state, {type: 'variants', requestId, variants: cleaned});
                 render();
             },
@@ -824,6 +970,73 @@ async function requestWithRetry(
             state = reduceSuggestion(state, {type: 'info', text: 'Модель не предложила вариантов'});
         }
         render();
+        // Пустое поле - готовые ответы: фото-стикеры к ним не подбираем, без ввода попап пуст
+        if ((draft + draftAfter).trim()) {
+            void runImageSuggestions(activeSettings, requestId, signal, draft, draftAfter);
+        }
+    }
+}
+
+/**
+ * Фаза картинок: не блокирует текстовый ответ и не переживает отмену.
+ * Каталог, настройки и таймаут проверяются до первого запроса.
+ */
+async function runImageSuggestions(
+    activeSettings: AutocompleteSettings,
+    requestId: number,
+    parentSignal: AbortSignal,
+    draft: string,
+    draftAfter: string,
+): Promise<void> {
+    if (!activeSettings.imageSuggestions || activeSettings.maxImageSuggestions <= 0 || !stickerCatalog) {
+        // Настройка выключена - убираем и остатки прошлого подбора из попапа/галереи
+        clearSuggestedImages();
+        return;
+    }
+
+    const variants = state.variants;
+    if (!variants.length || requestId !== requestSeq || parentSignal.aborted) {
+        return;
+    }
+
+    const scope = withTimeout(parentSignal, IMAGE_SUGGESTION_TIMEOUT, () => {
+        Logger.warn('composerAutocomplete: картинки к вариантам не успели за 30 с');
+    });
+
+    try {
+        const images = await suggestImages(
+            // Ключевые слова ищем по сообщению целиком: сама вставка бывает обрывком слова
+            variants.map(variant => ({variantKey: variant.variantKey, text: `${draft}${variant.text}${draftAfter}`})),
+            {
+                requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
+                    settings: {...activeSettings, maxSuggestionTokens: maxTokens},
+                    messages,
+                    signal,
+                    responseFormat,
+                }),
+                searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
+                catalogWords: stickerCatalog.getCatalogWords?.(),
+                loadImage: activeSettings.sendImages
+                    ? (url, signal) => loadImageDataUrl(url, signal)
+                    : undefined,
+            },
+            {maxImages: activeSettings.maxImageSuggestions},
+            scope.signal,
+        );
+
+        if (!images.size || requestId !== requestSeq || scope.signal.aborted) {
+            return;
+        }
+
+        suggestedImages = images;
+        // Картинки больше не прикрепляем к вариантам: они показываются только в попапе/галерее
+        stickerCatalog?.onSuggestedImages?.([...images.values()]);
+    } catch (error) {
+        if (!isAbortError(error)) {
+            Logger.error('composerAutocomplete: ошибка подбора картинок', error);
+        }
+    } finally {
+        scope.clear();
     }
 }
 
@@ -833,42 +1046,80 @@ function render(): void {
     }
 
     const editor = currentEditor;
-    const caret = caretRect();
+    // Запрос переживает уход фокуса, но рисовать можно только у своей каретки:
+    // иначе ghost встанет туда, где сейчас выделение на странице. Вернёт onFocusIn
+    const caret = isFocused(editor) ? caretRect(editor) : null;
     if (!caret) {
-        ui.hide();
+        hideUi();
         return;
     }
 
     const caretLike = toRect(caret);
     const editorLike = toRect(editor.getBoundingClientRect());
 
-    if (state.status === 'loading' && state.info) {
-        ui.hide();
-        ui.showInfo(state.info, caretLike, editorLike, editor);
+    const mode = resolvePanelMode(panelModeInput());
+    panelChoice = nextPanelChoice(panelChoice, mode);
+
+    if (mode === 'hidden') {
+        hideUi();
         return;
     }
 
-    if (state.status === 'info' && state.info) {
-        ui.hide();
+    if (mode === 'ghost-only') {
+        // Панель не запрошена: только ghost в поле, меню не перекрывает чат
+        ui.showGhost(variantView(state.variants, state.selected).ghostText, caretLike, editorLike, editor);
+        ui.hidePanel();
+        stickerCatalog?.onSuggestionPanelVisibility?.(false);
+        return;
+    }
+
+    if ((state.status === 'loading' || state.status === 'info') && state.info) {
+        hideUi();
         ui.showInfo(state.info, caretLike, editorLike, editor);
+        markUiVisible();
         return;
     }
 
     if (!state.variants.length) {
-        ui.hide();
+        hideUi();
+        // Пока вариантов нет, честнее показать загрузку, чем пустоту или недописанные строки
+        if (state.status === 'loading' || state.status === 'streaming') {
+            ui.showInfo('Загрузка…', caretLike, editorLike, editor);
+            markUiVisible();
+        }
         return;
     }
 
-    ui.showGhost(state.variants[state.selected] ?? '', caretLike, editorLike, editor);
-    ui.showPanel(state.variants, state.selected, caretLike, editorLike, index => {
-        state = reduceSuggestion(state, {type: 'select', index});
-        accept();
-    }, editor);
+    const selected = variantView(state.variants, state.selected);
+    ui.showGhost(selected.ghostText, caretLike, editorLike, editor);
+    ui.showPanel(
+        state.variants.map((_, index) => variantView(state.variants, index).panelItem),
+        state.selected,
+        caretLike,
+        editorLike,
+        index => {
+            state = reduceSuggestion(state, {type: 'select', index});
+            accept();
+        },
+        hovered => {
+            const target = nextSelection(state.selected, hovered, state.variants.length);
+            if (target === state.selected) {
+                return;
+            }
+
+            state = reduceSuggestion(state, {type: 'select', index: target});
+            // Без перестроения панели: обновляем только подсветку, хинты и ghost
+            ui?.setSelected(state.selected, variantView(state.variants, state.selected).ghostText);
+        },
+        editor,
+    );
+    markUiVisible();
 }
 
-function caretRect(): DOMRect | null {
+/** Прямоугольник каретки, только если она внутри editor */
+function caretRect(editor: HTMLElement): DOMRect | null {
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) {
+    if (!selection || selection.rangeCount === 0 || !editor.contains(selection.getRangeAt(0).startContainer)) {
         return null;
     }
 
@@ -886,23 +1137,19 @@ function caretRect(): DOMRect | null {
 }
 
 function accept(): void {
-    const variant = state.variants[state.selected];
+    const variant = state.variants[state.selected]?.text;
     if (!variant || !currentEditor) {
         return;
     }
 
     // Каретку могли сдвинуть после запроса - вставлять чужой вариант нельзя
     if (!shouldAcceptSuggestion(requestDraft, getComposerTextBeforeCaret(currentEditor), selectionCollapsed())) {
-        state = IDLE_STATE;
-        requestDraft = null;
-        ui?.hide();
+        invalidate({keepSuggestedImages: true});
         return;
     }
 
     const editor = currentEditor;
-    state = IDLE_STATE;
-    requestDraft = null;
-    ui?.hide();
+    invalidate();
     suppressNextInput = true;
     insertText(editor, variant);
     setTimeout(() => {
@@ -914,7 +1161,7 @@ function accept(): void {
  * Вставка текста в contenteditable. execCommand - основной путь: он генерирует
  * нативные beforeinput/input, которые VK обрабатывает как обычный ввод.
  */
-export function insertText(editor: HTMLElement, text: string): boolean {
+function insertText(editor: HTMLElement, text: string): boolean {
     editor.focus();
 
     try {

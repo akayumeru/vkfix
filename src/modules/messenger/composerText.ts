@@ -73,3 +73,17 @@ function fragmentToElement(fragment: DocumentFragment): HTMLElement {
     element.appendChild(fragment);
     return element;
 }
+
+/**
+ * Текст сообщения, на которое отвечают (reply-бар composer'а), одной строкой.
+ * Ищем от composer'а, а не от contenteditable: reply-бар лежит рядом с полем ввода.
+ */
+export function getComposerReplyText(editor: HTMLElement, limit = 300): string {
+    const root = editor.closest('.ConvoComposer') ?? editor.closest('.ConvoMain__composer');
+    const element = root?.querySelector('.ComposerOverMessage__content')
+        ?? root?.querySelector('.ComposerOverMessage__title')
+        ?? root?.querySelector('.ConvoComposer__reply');
+    const text = (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+    return text.length > limit ? `${text.slice(0, limit)}…` : text;
+}

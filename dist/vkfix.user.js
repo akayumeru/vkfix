@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6bf3f5cd);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--9a7b0624)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-ebfa3335]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-ebfa3335]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-ebfa3335]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-ebfa3335]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-ebfa3335]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-ebfa3335]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-ebfa3335]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-ebfa3335]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-ebfa3335]{flex-shrink:0}.v-config-field__input[data-v-ebfa3335] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-ebfa3335]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-ebfa3335]{width:100%}.v-config-field--checkbox[data-v-ebfa3335]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;top:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--efde7608);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--fd9ea5c6)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__ai{position:absolute;top:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-photo-stickers-gallery__status{color:#ffffff80;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__skeleton{border-radius:8px;background:#ffffff0f;animation:v-photo-stickers-pulse 1.4s ease-in-out infinite}@keyframes v-photo-stickers-pulse{0%,to{opacity:.55}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.v-photo-stickers-gallery__skeleton{animation:none}}.v-config-field[data-v-3c3a4910]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-3c3a4910]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-3c3a4910]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-3c3a4910]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-3c3a4910]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-3c3a4910]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-3c3a4910]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-3c3a4910]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-3c3a4910]{flex-shrink:0}.v-config-field__input[data-v-3c3a4910] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-3c3a4910]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-3c3a4910]{width:100%}.v-config-field--checkbox[data-v-3c3a4910]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-CThqhaLH.js"(exports$1, module) {
+    "index-BcKupA6J.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -51,6 +51,9 @@
         "messenger.tab-autocomplete.max-suggestion-tokens": "160",
         "messenger.tab-autocomplete.send-images": false,
         "messenger.tab-autocomplete.max-images": "2",
+        "messenger.tab-autocomplete.image-suggestions": false,
+        "messenger.tab-autocomplete.max-image-suggestions": "2",
+        "messenger.tab-autocomplete.auto-panel": false,
         "messenger.tab-autocomplete.request-extra": '{"chat_template_kwargs":{"enable_thinking":false}}',
         switchTextLayout: false,
         groupInfoTeleport: false,
@@ -8611,6 +8614,17 @@ toValue(firstParamTargets.value ? args[3] : args[2])
       function uniq(arr) {
         return Array.from(new Set(arr));
       }
+      function uniqBy(arr, mapper) {
+        const map2 = new Map();
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i];
+          const key = mapper(item);
+          if (!map2.has(key)) {
+            map2.set(key, item);
+          }
+        }
+        return Array.from(map2.values());
+      }
       function debounce(func, debounceMs, { signal, edges } = {}) {
         let pendingThis = void 0;
         let pendingArgs = null;
@@ -9534,21 +9548,46 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         const { owner_id: ownerId, id: photoId } = sticker.photo;
         return `https://${window.location.host}/album${ownerId}_${albumId}?z=photo${ownerId}_${photoId}`;
       }
+      function visiblePopupStickers(suggested, stickers, options) {
+        if (options.popupSuppressed || options.suggestionPanelVisible || options.draftEmpty) {
+          return [];
+        }
+        return uniqBy([...suggested, ...stickers], (sticker) => sticker.photo.id);
+      }
+      function reduceStickerPopup(state2, event) {
+        switch (event.type) {
+          case "input":
+            return { ...state2, generation: state2.generation + 1, popupSuppressed: false };
+          case "escape":
+            return { ...state2, generation: state2.generation + 1, stickers: [], popupSuppressed: true };
+          case "show":
+            if (event.generation !== state2.generation) {
+              return state2;
+            }
+            return { ...state2, stickers: event.stickers, popupSuppressed: false };
+        }
+      }
       const _hoisted_1$5 = ["href"];
-      const _hoisted_2$3 = ["src", "alt", "title"];
+      const _hoisted_2$3 = {
+        key: 0,
+        class: "v-photo-sticker__ai",
+        "aria-hidden": "true"
+      };
+      const _hoisted_3$2 = ["src", "alt", "title"];
       const MAX_LOAD_ATTEMPTS = 3;
       const RETRY_DELAY_MS = 700;
       const PLACEHOLDER_WIDTH = "100px";
       const _sfc_main$5 = defineComponent({
         __name: "VPhotoSticker",
         props: {
-          sticker: {}
+          sticker: {},
+          ai: { type: Boolean }
         },
         emits: ["sendSticker", "loadFailed"],
         setup(__props, { emit: __emit }) {
           useCssVars((_ctx) => ({
-            "6bf3f5cd": textWidth.value,
-            "9a7b0624": PLACEHOLDER_WIDTH
+            "efde7608": textWidth.value,
+            "fd9ea5c6": PLACEHOLDER_WIDTH
           }));
           const props = __props;
           const emit2 = __emit;
@@ -9608,6 +9647,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
               tabindex: "-1",
               href: unref(getPhotoStickerHref)(_ctx.sticker)
             }, [
+              _ctx.ai ? (openBlock(), createElementBlock("span", _hoisted_2$3, "AI")) : createCommentVNode("", true),
               (openBlock(), createElementBlock("div", {
                 key: _ctx.sticker.photo.id,
                 class: "v-photo-sticker__text"
@@ -9625,7 +9665,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
                 onClick: _cache[1] || (_cache[1] = withModifiers(($event) => emit2("sendSticker", _ctx.sticker), ["prevent", "stop"])),
                 onLoad: _cache[2] || (_cache[2] = ($event) => isLoading.value = false),
                 onError
-              }, null, 42, _hoisted_2$3)
+              }, null, 42, _hoisted_3$2)
             ], 8, _hoisted_1$5);
           };
         }
@@ -9640,6 +9680,10 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         props: {
           photos: {},
           stickers: {},
+          suggested: {},
+          popupSuppressed: { type: Boolean },
+          suggestionPanelVisible: { type: Boolean },
+          draftEmpty: { type: Boolean },
           teleportEl: {}
         },
         emits: ["sendSticker", "loadFailed"],
@@ -9651,6 +9695,12 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             }
             return props.stickers;
           });
+          const visibleStickers = computed(() => visiblePopupStickers(props.suggested, lastStickers.value, {
+            popupSuppressed: props.popupSuppressed,
+            suggestionPanelVisible: props.suggestionPanelVisible,
+            draftEmpty: props.draftEmpty
+          }));
+          const suggestedIds = computed(() => new Set(props.suggested.map((item) => item.photo.id)));
           const emit2 = __emit;
           return (_ctx, _cache) => {
             return _ctx.teleportEl ? (openBlock(), createBlock(Teleport, {
@@ -9659,14 +9709,15 @@ toValue(firstParamTargets.value ? args[3] : args[2])
             }, [
               createVNode(Transition, null, {
                 default: withCtx(() => [
-                  _ctx.stickers.length ? (openBlock(), createElementBlock("div", _hoisted_1$4, [
-                    (openBlock(true), createElementBlock(Fragment, null, renderList(lastStickers.value, (sticker) => {
+                  visibleStickers.value.length ? (openBlock(), createElementBlock("div", _hoisted_1$4, [
+                    (openBlock(true), createElementBlock(Fragment, null, renderList(visibleStickers.value, (sticker) => {
                       return openBlock(), createBlock(_sfc_main$5, {
                         key: sticker.photo.id,
                         sticker,
+                        ai: suggestedIds.value.has(sticker.photo.id),
                         onSendSticker: ($event) => emit2("sendSticker", sticker),
                         onLoadFailed: ($event) => emit2("loadFailed", sticker)
-                      }, null, 8, ["sticker", "onSendSticker", "onLoadFailed"]);
+                      }, null, 8, ["sticker", "ai", "onSendSticker", "onLoadFailed"]);
                     }), 128))
                   ])) : createCommentVNode("", true)
                 ]),
@@ -10808,29 +10859,93 @@ sortAndLimitResults(results, limit) {
         }
         searchEngine.buildIndex(stickers);
       }
-      function getTopStickerEmoji(stickers, limit) {
+      function topByStickerCount(stickers, extract, limit) {
         const stickerCount = new Map();
         for (const sticker of stickers) {
-          const emojiInSticker = new Set(extractEmojiChars(sticker.lowerSuggestions.join(" ")));
-          for (const emoji of emojiInSticker) {
-            stickerCount.set(emoji, (stickerCount.get(emoji) ?? 0) + 1);
+          for (const value of new Set(extract(sticker.lowerSuggestions.join(" ")))) {
+            stickerCount.set(value, (stickerCount.get(value) ?? 0) + 1);
           }
         }
-        return [...stickerCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([emoji]) => emoji);
+        return [...stickerCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([value]) => value);
+      }
+      function getTopStickerEmoji(stickers, limit) {
+        return topByStickerCount(stickers, extractEmojiChars, limit);
+      }
+      function getTopStickerWords(stickers, limit) {
+        return topByStickerCount(stickers, (text) => text.match(/[\p{L}\d]{3,}/gu) ?? [], limit);
+      }
+      const EMPTY_GALLERY_HISTORY = {
+        requestId: 0,
+        loading: false,
+        outcome: "idle",
+        stickers: []
+      };
+      function reduceGalleryHistory(state2, event, currentPeerId) {
+        if (event.reset) {
+          return { ...EMPTY_GALLERY_HISTORY, requestId: event.requestId };
+        }
+        if (event.peerId === void 0 || event.peerId !== currentPeerId) {
+          return state2;
+        }
+        if (event.requestId < state2.requestId) {
+          return state2;
+        }
+        if (event.loading) {
+          return { ...state2, peerId: event.peerId, requestId: event.requestId, loading: true, outcome: "idle" };
+        }
+        const stickers = event.stickers ?? state2.stickers;
+        const outcome = event.stickers === void 0 ? state2.stickers.length ? "ready" : "unavailable" : event.stickers.length ? "ready" : "empty";
+        return {
+          peerId: event.peerId,
+          requestId: event.requestId,
+          loading: false,
+          outcome,
+          stickers
+        };
+      }
+      function mergeSuggestedStickers(history, variants) {
+        return uniqBy([...history, ...variants], (sticker) => sticker.photo.id);
+      }
+      const GALLERY_SUGGESTED_SLOTS = 5;
+      function gallerySlots(input) {
+        const enabled = input.suggestedEnabled ?? true;
+        const searching = input.searchQuery.trim() !== "";
+        const status = input.suggestedLoading && !searching;
+        const skeletons = status && input.suggestedCount === 0 ? GALLERY_SUGGESTED_SLOTS : 0;
+        const empty = input.resultCount === 0 && (searching || !input.suggestedLoading);
+        const note = !enabled || searching || input.suggestedLoading ? null : input.suggestedOutcome === "empty" ? "Ничего не подобралось" : input.suggestedOutcome === "unavailable" ? "Не удалось подобрать" : null;
+        return { skeletons, status, empty, note };
       }
       const _hoisted_1$3 = { class: "v-photo-stickers-gallery__header" };
       const _hoisted_2$1 = ["value"];
       const _hoisted_3$1 = { class: "v-photo-stickers-gallery__count" };
       const _hoisted_4$1 = {
         key: 0,
+        class: "v-photo-stickers-gallery__status",
+        role: "status",
+        "aria-live": "polite"
+      };
+      const _hoisted_5$1 = {
+        key: 1,
+        class: "v-photo-stickers-gallery__status",
+        role: "status",
+        "aria-live": "polite"
+      };
+      const _hoisted_6 = {
+        key: 0,
         class: "v-photo-stickers-gallery__emoji-panel"
       };
-      const _hoisted_5$1 = ["aria-pressed", "title", "onClick"];
-      const _hoisted_6 = ["href", "onClick"];
-      const _hoisted_7 = { class: "v-photo-stickers-gallery__img-wrap" };
-      const _hoisted_8 = ["src", "alt"];
-      const _hoisted_9 = { class: "v-photo-stickers-gallery__label" };
-      const _hoisted_10 = {
+      const _hoisted_7 = ["aria-pressed", "title", "onClick"];
+      const _hoisted_8 = ["href", "onClick"];
+      const _hoisted_9 = { class: "v-photo-stickers-gallery__img-wrap" };
+      const _hoisted_10 = ["src", "alt"];
+      const _hoisted_11 = { class: "v-photo-stickers-gallery__label" };
+      const _hoisted_12 = {
+        key: 0,
+        class: "v-photo-stickers-gallery__ai",
+        "aria-hidden": "true"
+      };
+      const _hoisted_13 = {
         key: 0,
         class: "v-photo-stickers-gallery__empty"
       };
@@ -10843,7 +10958,11 @@ sortAndLimitResults(results, limit) {
         __name: "VPhotoStickersGallery",
         props: {
           visible: { type: Boolean },
-          photos: {}
+          photos: {},
+          suggested: {},
+          suggestedLoading: { type: Boolean },
+          suggestedEnabled: { type: Boolean },
+          suggestedOutcome: {}
         },
         emits: ["sendSticker", "close"],
         setup(__props, { emit: __emit }) {
@@ -10856,11 +10975,20 @@ sortAndLimitResults(results, limit) {
           const filteredStickers = computed(() => {
             const query = searchQuery.value.trim();
             if (!query) {
-              return [...props.photos].reverse().slice(0, visibleLimit.value);
+              return uniqBy([...props.suggested, ...props.photos.toReversed()], (sticker) => sticker.photo.id).slice(0, visibleLimit.value);
             }
             return smartStickerSearch(props.photos, query, visibleLimit.value);
           });
           const hasMore = computed(() => filteredStickers.value.length >= visibleLimit.value);
+          const slots = computed(() => gallerySlots({
+            suggestedLoading: Boolean(props.suggestedLoading),
+            searchQuery: searchQuery.value,
+            suggestedCount: props.suggested.length,
+            resultCount: filteredStickers.value.length,
+            suggestedEnabled: props.suggestedEnabled,
+            suggestedOutcome: props.suggestedOutcome
+          }));
+          const suggestedIds = computed(() => new Set(props.suggested.map((item) => item.photo.id)));
           const topEmoji = computed(() => getTopStickerEmoji(props.photos, EMOJI_PANEL_LIMIT));
           const showEmojiPanel = computed(() => topEmoji.value.length > 0);
           function selectEmoji(emoji) {
@@ -10988,9 +11116,11 @@ sortAndLimitResults(results, limit) {
                         }, ["stop"]))
                       ]
                     }, null, 40, _hoisted_2$1),
-                    createBaseVNode("span", _hoisted_3$1, toDisplayString(filteredStickers.value.length) + toDisplayString(hasMore.value ? "+" : ""), 1)
+                    createBaseVNode("span", _hoisted_3$1, toDisplayString(filteredStickers.value.length) + toDisplayString(hasMore.value ? "+" : ""), 1),
+                    slots.value.status ? (openBlock(), createElementBlock("span", _hoisted_4$1, "Подбираю…")) : createCommentVNode("", true),
+                    slots.value.note ? (openBlock(), createElementBlock("span", _hoisted_5$1, toDisplayString(slots.value.note), 1)) : createCommentVNode("", true)
                   ]),
-                  showEmojiPanel.value ? (openBlock(), createElementBlock("div", _hoisted_4$1, [
+                  showEmojiPanel.value ? (openBlock(), createElementBlock("div", _hoisted_6, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(topEmoji.value, (emoji) => {
                       return openBlock(), createElementBlock("button", {
                         key: emoji,
@@ -11001,7 +11131,7 @@ sortAndLimitResults(results, limit) {
                         onMousedown: _cache[3] || (_cache[3] = withModifiers(() => {
                         }, ["prevent"])),
                         onClick: ($event) => selectEmoji(emoji)
-                      }, toDisplayString(emoji), 43, _hoisted_5$1);
+                      }, toDisplayString(emoji), 43, _hoisted_7);
                     }), 128))
                   ])) : createCommentVNode("", true),
                   createBaseVNode("div", {
@@ -11009,6 +11139,13 @@ sortAndLimitResults(results, limit) {
                     ref: gridEl,
                     class: "v-photo-stickers-gallery__grid"
                   }, [
+                    (openBlock(true), createElementBlock(Fragment, null, renderList(slots.value.skeletons, (n) => {
+                      return openBlock(), createElementBlock("div", {
+                        key: `skeleton-${n}`,
+                        class: "v-photo-stickers-gallery__skeleton",
+                        "aria-hidden": "true"
+                      });
+                    }), 128)),
                     (openBlock(true), createElementBlock(Fragment, null, renderList(filteredStickers.value, (sticker) => {
                       return openBlock(), createElementBlock("a", {
                         key: sticker.photo.id,
@@ -11019,7 +11156,7 @@ sortAndLimitResults(results, limit) {
                         onMousemove: onItemMouseMove,
                         onMouseleave: onItemMouseLeave
                       }, [
-                        createBaseVNode("div", _hoisted_7, [
+                        createBaseVNode("div", _hoisted_9, [
                           createBaseVNode("img", {
                             class: "v-photo-stickers-gallery__img",
                             src: unref(getPhotoStickerUrl)(sticker),
@@ -11027,12 +11164,13 @@ sortAndLimitResults(results, limit) {
                             loading: "lazy",
                             onDragstart: _cache[4] || (_cache[4] = withModifiers(() => {
                             }, ["prevent"]))
-                          }, null, 40, _hoisted_8)
+                          }, null, 40, _hoisted_10)
                         ]),
-                        createBaseVNode("div", _hoisted_9, toDisplayString(sticker.suggestions[0]), 1)
-                      ], 40, _hoisted_6);
+                        createBaseVNode("div", _hoisted_11, toDisplayString(sticker.suggestions[0]), 1),
+                        suggestedIds.value.has(sticker.photo.id) ? (openBlock(), createElementBlock("span", _hoisted_12, "AI")) : createCommentVNode("", true)
+                      ], 40, _hoisted_8);
                     }), 128)),
-                    filteredStickers.value.length === 0 ? (openBlock(), createElementBlock("div", _hoisted_10, " Нет стикеров ")) : createCommentVNode("", true)
+                    slots.value.empty ? (openBlock(), createElementBlock("div", _hoisted_13, " Нет стикеров ")) : createCommentVNode("", true)
                   ], 512)
                 ], 36)
               ], 32)) : createCommentVNode("", true)
@@ -11156,6 +11294,206 @@ sortAndLimitResults(results, limit) {
         const element = document.createElement("div");
         element.appendChild(fragment);
         return element;
+      }
+      function getComposerReplyText(editor, limit = 300) {
+        const root2 = editor.closest(".ConvoComposer") ?? editor.closest(".ConvoMain__composer");
+        const element = root2?.querySelector(".ComposerOverMessage__content") ?? root2?.querySelector(".ComposerOverMessage__title") ?? root2?.querySelector(".ConvoComposer__reply");
+        const text = (element?.textContent ?? "").replace(/\s+/g, " ").trim();
+        return text.length > limit ? `${text.slice(0, limit)}…` : text;
+      }
+      function timeoutMessage(phase) {
+        return phase === "context" ? "Таймаут сбора контекста" : "Таймаут ответа модели";
+      }
+      function nextSelection(current, hovered, count) {
+        return Number.isInteger(hovered) && hovered >= 0 && hovered < count ? hovered : current;
+      }
+      const EMPTY_REQUEST_COOLDOWN = 5e3;
+      function emptyRequestDelay(lastAt, now, cooldown = EMPTY_REQUEST_COOLDOWN) {
+        if (lastAt === void 0) {
+          return 0;
+        }
+        return Math.max(0, cooldown - (now - lastAt));
+      }
+      function resolveCtrlSpaceAction(input) {
+        if (input.panelVisible) {
+          return "refresh";
+        }
+        return input.hasFreshVariants ? "show" : "request";
+      }
+      function freshHiddenVariants(hidden, draftKeyValue) {
+        return hidden && hidden.draftKey === draftKeyValue ? hidden : null;
+      }
+      function resolveSuggestionToggle(input) {
+        if (input.textVisible || input.textBusy) {
+          return "show-stickers";
+        }
+        if (input.hasVariants) {
+          return "show-text-panel";
+        }
+        return input.hasFreshHiddenVariants ? "show-text-restored" : "show-text-request";
+      }
+      function resolvePanelMode(input) {
+        if (!input.hasContent) {
+          return "hidden";
+        }
+        if (input.panelChoice === "open" || input.panelChoice === "auto" && input.autoPanel) {
+          return "panel";
+        }
+        return input.hasVariants ? "ghost-only" : "hidden";
+      }
+      function nextPanelChoice(choice, mode) {
+        return mode === "hidden" ? "auto" : choice;
+      }
+      function resolveKeyAction(event, context) {
+        if (event.key === "Tab" && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && context.variantsCount > 0) {
+          return "accept";
+        }
+        if (event.key === "ArrowDown" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
+          return "next";
+        }
+        if (event.key === "ArrowUp" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
+          return "prev";
+        }
+        if (event.key === "Escape" && context.panelOpen) {
+          return "dismiss";
+        }
+        if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ")) {
+          return "request";
+        }
+        return "none";
+      }
+      function resolveDigitSelect(event, variantsCount) {
+        if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
+          return null;
+        }
+        if (!/^[1-9]$/.test(event.key)) {
+          return null;
+        }
+        const digit = Number(event.key);
+        if (digit > variantsCount) {
+          return null;
+        }
+        return digit - 1;
+      }
+      function loadingMessage(phase, seconds) {
+        const label = phase === "context" ? "Собираю контекст" : phase === "model" ? "Жду модель" : "Запрашиваю";
+        return `${label}… ${seconds} с`;
+      }
+      function tickLoading(state2, requestId, phase, seconds) {
+        if (state2.status !== "loading" || state2.requestId !== requestId) {
+          return null;
+        }
+        return { ...state2, info: loadingMessage(phase, seconds) };
+      }
+      function canAdoptComposer(input) {
+        return !input.activeEditable && !input.overlayOpen && !input.galleryOpen;
+      }
+      function chooseEscapeLayer(context) {
+        if (context.panelVisible) {
+          return "autocomplete";
+        }
+        if (context.galleryVisible) {
+          return "gallery";
+        }
+        return context.stickersVisible && context.stickersInContext ? "stickers" : "pass";
+      }
+      function shouldRequest(input) {
+        if (!input.enabled || !input.focused || !input.selectionCollapsed || input.composing || input.editing || input.pickerOpen) {
+          return false;
+        }
+        if (input.manual) {
+          return true;
+        }
+        if (input.alreadyShown) {
+          return false;
+        }
+        if (input.wholeEmpty) {
+          return input.focusTrigger;
+        }
+        return input.draftLength >= 2;
+      }
+      function resolveFocusOut(status, variantsCount, hidden) {
+        if (hidden) {
+          return "keep";
+        }
+        return status === "ready" && variantsCount > 0 ? "hide-only" : "invalidate";
+      }
+      function resolveFocusRestore(input) {
+        if (input.status !== "ready" || input.variantsCount === 0) {
+          return "default";
+        }
+        if (!input.sameDraft) {
+          return input.hasRequestKey ? "invalidate" : "default";
+        }
+        return input.editing ? "default" : "restore";
+      }
+      function variantView(variants, index) {
+        const variant = variants[index];
+        return {
+          ghostText: variant?.text ?? "",
+          panelItem: {
+            text: variant?.text ?? "",
+            moodLabel: variant?.moodLabel,
+            moodEmoji: variant?.moodEmoji
+          }
+        };
+      }
+      const IDLE_STATE = { status: "idle", variants: [], selected: 0 };
+      function reduceSuggestion(state2, event) {
+        switch (event.type) {
+          case "request":
+            return { status: "loading", requestId: event.requestId, variants: [], selected: 0, info: event.info };
+          case "variants":
+            if (state2.requestId !== event.requestId || state2.status === "idle" || state2.status === "info") {
+              return state2;
+            }
+            return {
+              ...state2,
+              status: "streaming",
+              variants: event.variants,
+              selected: Math.min(state2.selected, Math.max(0, event.variants.length - 1))
+            };
+          case "done":
+            if (state2.requestId !== event.requestId) {
+              return state2;
+            }
+            return state2.variants.length ? { ...state2, status: "ready" } : IDLE_STATE;
+          case "fail":
+            if (state2.requestId !== event.requestId) {
+              return state2;
+            }
+            return event.message ? { status: "info", variants: [], selected: 0, info: event.message } : IDLE_STATE;
+          case "info":
+            return { status: "info", variants: [], selected: 0, info: event.text };
+          case "reset":
+            return IDLE_STATE;
+          case "next":
+            return state2.variants.length ? { ...state2, selected: (state2.selected + 1) % state2.variants.length } : state2;
+          case "prev":
+            return state2.variants.length ? { ...state2, selected: (state2.selected - 1 + state2.variants.length) % state2.variants.length } : state2;
+          case "select":
+            return event.index >= 0 && event.index < state2.variants.length ? { ...state2, selected: event.index } : state2;
+          default:
+            return state2;
+        }
+      }
+      function isDraftStillValid(requestDraftValue, currentDraft2) {
+        return requestDraftValue === null || requestDraftValue === currentDraft2;
+      }
+      function shouldAcceptSuggestion(requestDraftValue, currentDraft2, selectionCollapsed2) {
+        return selectionCollapsed2 && isDraftStillValid(requestDraftValue, currentDraft2);
+      }
+      const PICKER_SELECTORS = [
+        ".StickerEmojiMenuPopper__content",
+        ".StickerEmojiMenu",
+        ".ConvoComposer__stickersPanel",
+        ".ConvoComposer__mentionAutocomplete",
+        '[role="listbox"]'
+      ];
+      function isPickerOpenIn(root2) {
+        return PICKER_SELECTORS.some(
+          (selector) => Array.from(root2.querySelectorAll(selector)).some((element) => element.getClientRects().length > 0)
+        );
       }
       function isAbortError(error) {
         return error instanceof DOMException ? error.name === "AbortError" : error?.name === "AbortError";
@@ -11469,21 +11807,71 @@ sortAndLimitResults(results, limit) {
             }
           }
         }
-        return [...byId.values()].sort((a, b) => a.sentAtMs - b.sentAtMs || a.id.localeCompare(b.id));
+        return [...byId.values()].sort(compareMessages);
       }
-      async function getVkState() {
+      function idParts(id) {
+        return id.split(/\D+/).filter(Boolean).map(Number).filter(Number.isFinite);
+      }
+      function compareMessages(a, b) {
+        if (a.sentAtMs !== b.sentAtMs) {
+          return a.sentAtMs - b.sentAtMs;
+        }
+        const left = idParts(a.id);
+        const right = idParts(b.id);
+        for (let index = 0; index < Math.max(left.length, right.length); index++) {
+          const diff = (left[index] ?? 0) - (right[index] ?? 0);
+          if (diff) {
+            return diff;
+          }
+        }
+        return a.id.localeCompare(b.id);
+      }
+      async function getVkStore() {
         if (typeof MECommonContext === "undefined") {
           return void 0;
         }
         try {
-          const context = await withTimeout(MECommonContext, 1500);
-          const store = context?.store;
-          const state2 = store && typeof store.getState === "function" ? store.getState() : void 0;
-          return state2 ? state2 : void 0;
+          const store = (await withTimeout(MECommonContext, 1500))?.store;
+          return typeof store?.getState === "function" ? store : void 0;
         } catch (error) {
-          Logger.info("chatHistory: состояние VK недоступно", error);
+          Logger.info("chatHistory: стор VK недоступен", error);
           return void 0;
         }
+      }
+      async function getVkState() {
+        return (await getVkStore())?.getState();
+      }
+      function lastConfirmedCmid(convos, peerId) {
+        const convo = convos instanceof Map ? convos.get(peerId) : void 0;
+        const confirmed = toRecord(toRecord(convo)?.history)?.confirmed;
+        if (!Array.isArray(confirmed)) {
+          return void 0;
+        }
+        const cmid = toRecord(toRecord(confirmed.findLast((patch) => toRecord(patch)?.kind === "Node"))?.item)?.cmid;
+        return typeof cmid === "number" ? cmid : void 0;
+      }
+      async function watchHistory(getPeerId, onChange) {
+        if (typeof MECommonContext === "undefined") {
+          return;
+        }
+        const store = await MECommonContext.then((context) => context?.store, () => void 0);
+        if (typeof store?.subscribe !== "function") {
+          Logger.info("chatHistory: стор VK без subscribe - новые сообщения не отслеживаются");
+          return;
+        }
+        let peerId = getPeerId();
+        let cmid = peerId === void 0 ? void 0 : lastConfirmedCmid(store.getState().convos, peerId);
+        store.subscribe(() => {
+          const nextPeerId = getPeerId();
+          const nextCmid = nextPeerId === void 0 ? void 0 : lastConfirmedCmid(store.getState().convos, nextPeerId);
+          const changed = nextPeerId === peerId && nextCmid !== cmid;
+          peerId = nextPeerId;
+          cmid = nextCmid;
+          if (changed) {
+            Logger.info("chatHistory: новое сообщение в диалоге", { peerId, cmid });
+            onChange();
+          }
+        });
       }
       function withTimeout(promise, ms) {
         return new Promise((resolve, reject) => {
@@ -11505,12 +11893,17 @@ sortAndLimitResults(results, limit) {
         if (!state2) {
           return void 0;
         }
+        const peers = state2.peers;
+        const title2 = peerName(peers instanceof Map ? peers.get(peerId) : void 0);
+        const rawOwnerId = Number(state2.ownerId);
+        const ownerId = Number.isFinite(rawOwnerId) ? rawOwnerId : void 0;
+        const ownerName = peerName(lookupPeer(peers, ownerId)) ?? (ownerId !== void 0 ? String(ownerId) : void 0);
         const convos = state2.convos;
         const convo = convos instanceof Map ? convos.get(peerId) : void 0;
         const history = toRecord(toRecord(convo)?.history);
         const confirmed = history?.confirmed;
         if (!Array.isArray(confirmed)) {
-          return void 0;
+          return { messages: [], title: title2, ownerName, ownerId };
         }
         const messages = [];
         for (const patch of confirmed) {
@@ -11523,9 +11916,7 @@ sortAndLimitResults(results, limit) {
             messages.push(message);
           }
         }
-        const peers = state2.peers;
-        const title2 = peerName(peers instanceof Map ? peers.get(peerId) : void 0);
-        return { messages, title: title2 };
+        return { messages, title: title2, ownerName, ownerId };
       }
       function readFromDom(root2) {
         if (typeof document === "undefined") {
@@ -11554,7 +11945,7 @@ sortAndLimitResults(results, limit) {
           return result?.response ?? {};
         }
       };
-      const HISTORY_CACHE_TTL = 10 * 60 * 1e3;
+      const HISTORY_CACHE_TTL$1 = 10 * 60 * 1e3;
       const HISTORY_CACHE_LIMIT = 5;
       const HISTORY_PAGE_SIZE = 200;
       const historyCache = new Map();
@@ -11601,8 +11992,10 @@ sortAndLimitResults(results, limit) {
         const signal = options.signal;
         const limit = options.historyMessages ?? 200;
         let entry = getCached(peerId);
-        if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL) {
-          entry = { messages: entry.messages, nextCursor: entry.nextCursor, fetchedAt: Number.NEGATIVE_INFINITY };
+        let needPage = false;
+        if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL$1) {
+          entry = { messages: entry.messages, nextCursor: void 0, fetchedAt: Number.NEGATIVE_INFINITY };
+          needPage = true;
         }
         if (entry && entry.fetchedAt !== Number.NEGATIVE_INFINITY && entry.nextCursor === void 0) {
           return entry;
@@ -11611,11 +12004,13 @@ sortAndLimitResults(results, limit) {
           entry = { messages: [], fetchedAt: now() };
         }
         let failed = false;
-        while (entry.messages.length < limit) {
+        let fetchedPage = false;
+        while (needPage || entry.messages.length < limit) {
           if (signal?.aborted) {
             throw abortError();
           }
-          const requested = Math.min(HISTORY_PAGE_SIZE, limit - entry.messages.length);
+          const requested = needPage ? Math.min(HISTORY_PAGE_SIZE, Math.max(1, limit)) : Math.min(HISTORY_PAGE_SIZE, limit - entry.messages.length);
+          needPage = false;
           let page;
           try {
             page = await api.getHistory({
@@ -11632,6 +12027,7 @@ sortAndLimitResults(results, limit) {
             failed = true;
             break;
           }
+          fetchedPage = true;
           const items = Array.isArray(page.items) ? page.items : [];
           if (!items.length) {
             entry.nextCursor = void 0;
@@ -11647,7 +12043,12 @@ sortAndLimitResults(results, limit) {
           }
           entry.nextCursor = cursor;
         }
-        entry.fetchedAt = failed ? Number.NEGATIVE_INFINITY : now();
+        if (entry.messages.length > limit) {
+          entry.messages = entry.messages.slice(entry.messages.length - limit);
+        }
+        if (fetchedPage || failed) {
+          entry.fetchedAt = failed ? Number.NEGATIVE_INFINITY : now();
+        }
         saveCached(peerId, entry);
         return entry;
       }
@@ -11685,10 +12086,12 @@ sortAndLimitResults(results, limit) {
           }
         }
         const messages = mergeMessages(api?.messages ?? [], store?.messages ?? []);
+        const owner = { ownerName: store?.ownerName, ownerId: store?.ownerId };
         if (messages.length) {
-          return { messages, title: store?.title ?? api?.title };
+          return { messages, title: store?.title ?? api?.title, ...owner };
         }
-        return readFromDom() ?? { messages: [] };
+        const fromDom2 = readFromDom();
+        return { ...fromDom2 ?? { messages: [] }, title: fromDom2?.title ?? store?.title, ...owner };
       }
       function selectRecentImageUrls(messages, maxImages) {
         if (maxImages <= 0) {
@@ -11734,6 +12137,9 @@ sortAndLimitResults(results, limit) {
         }
         get size() {
           return this.map.size;
+        }
+        delete(key) {
+          return this.map.delete(key);
         }
       }
       const MAX_IMAGE_SIDE = 768;
@@ -11833,123 +12239,43 @@ sortAndLimitResults(results, limit) {
           enabled: boolSetting("messenger.tab-autocomplete"),
           apiUrl: textSetting("messenger.tab-autocomplete.api-url").trim().replace(/\/+$/, ""),
           apiKey: textSetting("messenger.tab-autocomplete.api-key", true).trim(),
-          model: textSetting("messenger.tab-autocomplete.model").trim(),
+          model: textSetting("messenger.tab-autocomplete.model", true).trim(),
           variants: intSetting("messenger.tab-autocomplete.variants", 1, 5),
           historyMessages: intSetting("messenger.tab-autocomplete.history-messages", 20, 1e3),
           maxContextChars: intSetting("messenger.tab-autocomplete.max-context-chars", 1e3, 5e5),
           maxSuggestionTokens: intSetting("messenger.tab-autocomplete.max-suggestion-tokens", 16, 1024),
           sendImages: boolSetting("messenger.tab-autocomplete.send-images"),
           maxImages: intSetting("messenger.tab-autocomplete.max-images", 0, 5),
+          imageSuggestions: boolSetting("messenger.tab-autocomplete.image-suggestions"),
+          maxImageSuggestions: intSetting("messenger.tab-autocomplete.max-image-suggestions", 0, 5),
+          autoPanel: boolSetting("messenger.tab-autocomplete.auto-panel"),
           requestExtra: parseRequestExtra(
             textSetting("messenger.tab-autocomplete.request-extra"),
             (message) => Logger.warn(message)
           )
         };
       }
-      function attachmentMarker(attachment) {
-        const label = attachmentLabel(attachment.type);
-        return `[${label}${attachment.caption ? `: ${attachment.caption}` : ""}]`;
-      }
-      function formatChatMessage(message) {
-        const parts = [];
-        const text = message.text.trim();
-        if (text) {
-          parts.push(`${message.authorName}: ${text}`);
-        } else {
-          parts.push(message.authorName);
-        }
-        for (const attachment of message.attachments) {
-          parts.push(attachmentMarker(attachment));
-        }
-        if (message.reply) {
-          parts.push(`(ответ на: ${message.reply})`);
-        }
-        return parts.join(" ");
-      }
-      function buildSystemPrompt(variants) {
-        return `Ты - автодополнение поля ввода в мессенджере ВКонтакте.
-Тебе дают историю переписки и черновик пользователя. Верни JSON-массив из 1-${variants} вариантов продолжения.
-- Если черновик не пуст: каждый вариант - ТОЛЬКО недостающий текст, который продолжает черновик; не повторяй уже написанное.
-- Если черновик пуст и после каретки ничего нет: каждый вариант - короткий готовый ответ в чат, уместный по контексту. Предложи хотя бы один вариант, если в истории есть сообщения.
-- Если черновик пуст, но после каретки есть текст: предложи начало, с которым текст после каретки образует связное сообщение.
-- Учитывай имена, стиль общения, факты и договорённости из истории.
-- Пиши кратко, как живой человек. Без markdown и пояснений. Экранируй кавычки внутри строк как в JSON.
-- Если подходящих вариантов нет - верни [].`;
-      }
-      function trimHistory(messages, budgetChars) {
-        if (budgetChars <= 0) {
-          return { messages: [], dropped: messages.length, truncated: false };
-        }
-        const kept = [];
-        let used = 0;
-        let truncated = false;
-        for (let i = messages.length - 1; i >= 0; i--) {
-          const message = messages[i];
-          const line = formatChatMessage(message) + "\n";
-          if (used + line.length <= budgetChars) {
-            kept.unshift(message);
-            used += line.length;
-            continue;
-          }
-          if (kept.length === 0) {
-            const oneCharLength = formatChatMessage({ ...message, text: "x" }).length;
-            const available = budgetChars - used - oneCharLength - 1;
-            if (available > 40) {
-              const candidate = { ...message, text: message.text.slice(0, available) + "…" };
-              if (formatChatMessage(candidate).length + 1 <= budgetChars) {
-                kept.unshift(candidate);
-                truncated = true;
-              }
+      function arrayFieldFormat(field, array) {
+        return {
+          type: "json_schema",
+          json_schema: {
+            name: field,
+            strict: true,
+            schema: {
+              type: "object",
+              additionalProperties: false,
+              required: [field],
+              properties: { [field]: { type: "array", ...array } }
             }
           }
-          break;
-        }
-        return { messages: kept, dropped: messages.length - kept.length, truncated };
-      }
-      function buildPrompt(input) {
-        const system = buildSystemPrompt(input.variants);
-        const title2 = input.title?.trim();
-        const header = `${title2 ? `Чат: ${title2}
-` : ""}История (старые → новые):
-`;
-        const after = input.draftAfter?.trim();
-        const wholeEmpty = !input.draftBefore.trim() && !after;
-        const emptyNudge = wholeEmpty ? "\nПоле пустое: предложи, что ответить следующим сообщением." : "";
-        const footer = `${after ? `
-После каретки: ${after}` : ""}${emptyNudge}
-
-Черновик: ${input.draftBefore}`;
-        const reserved = system.length + header.length + footer.length + 16;
-        const historyBudget = Math.max(0, input.maxChars - reserved);
-        const trimmed = trimHistory(input.messages, historyBudget);
-        const historyText = trimmed.messages.map((message) => formatChatMessage(message) + "\n").join("");
-        const userText = `${header}${historyText}${footer}`;
-        const imageParts = [];
-        if (input.imageDataUrls?.length) {
-          imageParts.push({ type: "text", text: "Фото из чата:" });
-          for (const url of input.imageDataUrls) {
-            imageParts.push(buildImagePart(url));
-          }
-        }
-        const content = imageParts.length ? [{ type: "text", text: userText }, ...imageParts] : userText;
-        return {
-          messages: [
-            { role: "system", content: system },
-            { role: "user", content }
-          ],
-          usedMessages: trimmed.messages.length,
-          droppedMessages: trimmed.dropped,
-          truncated: trimmed.truncated
         };
       }
-      function estimatePromptTokens(prompt) {
-        const chars = prompt.messages.reduce((sum, message) => {
-          if (typeof message.content === "string") {
-            return sum + message.content.length;
-          }
-          return sum + message.content.reduce((inner, part) => inner + (part.type === "text" ? part.text.length : 1e3), 0);
-        }, 0);
-        return Math.ceil(chars / CHARS_PER_TOKEN);
+      function stringListFormat(count, values) {
+        return arrayFieldFormat("items", {
+          minItems: count.min ?? 0,
+          maxItems: count.max,
+          items: values ? { type: "string", enum: values } : { type: "string" }
+        });
       }
       class ApiError extends Error {
         constructor(status, body) {
@@ -11989,6 +12315,25 @@ sortAndLimitResults(results, limit) {
         let inString = false;
         let escaped = false;
         let rawString = "";
+        let pending = null;
+        let objectRaw = "";
+        let objectDepth = 0;
+        const flushPending = () => {
+          if (pending !== null) {
+            variants.push(pending);
+            pending = null;
+          }
+        };
+        const flushObject = () => {
+          try {
+            const parsed = JSON.parse(objectRaw);
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              variants.push(...variantTextsFromObject(parsed));
+            }
+          } catch {
+          }
+          objectRaw = "";
+        };
         return {
           push(chunk) {
             whole += chunk;
@@ -11997,6 +12342,28 @@ sortAndLimitResults(results, limit) {
                 if (char === "[") {
                   started = true;
                   closed = false;
+                }
+                continue;
+              }
+              if (objectDepth > 0) {
+                objectRaw += char;
+                if (inString) {
+                  if (escaped) {
+                    escaped = false;
+                  } else if (char === "\\") {
+                    escaped = true;
+                  } else if (char === '"') {
+                    inString = false;
+                  }
+                } else if (char === '"') {
+                  inString = true;
+                } else if (char === "{") {
+                  objectDepth++;
+                } else if (char === "}") {
+                  objectDepth--;
+                  if (objectDepth === 0) {
+                    flushObject();
+                  }
                 }
                 continue;
               }
@@ -12012,7 +12379,8 @@ sortAndLimitResults(results, limit) {
                   try {
                     const value = JSON.parse(`"${rawString}"`);
                     if (typeof value === "string" && value.trim()) {
-                      variants.push(value);
+                      flushPending();
+                      pending = value;
                     }
                   } catch {
                   }
@@ -12022,14 +12390,26 @@ sortAndLimitResults(results, limit) {
                 }
               } else if (char === '"') {
                 inString = true;
+              } else if (char === "{") {
+                objectDepth = 1;
+                objectRaw = "{";
+                pending = null;
+              } else if (char === ":") {
+                pending = null;
               } else if (char === "]") {
+                flushPending();
                 started = false;
                 closed = true;
+              } else if (!/\s/.test(char)) {
+                flushPending();
               }
             }
             return [...variants];
           },
           finish() {
+            if (closed) {
+              flushPending();
+            }
             if (variants.length) {
               return [...variants];
             }
@@ -12040,6 +12420,35 @@ sortAndLimitResults(results, limit) {
           }
         };
       }
+      const VARIANT_TEXT_KEYS = ["text", "variant", "content", "message", "response"];
+      function variantTextFromObject(item) {
+        const record = item;
+        for (const key of VARIANT_TEXT_KEYS) {
+          const value = record[key];
+          if (typeof value === "string" && value.trim()) {
+            const mood = typeof record.mood === "string" ? record.mood.trim() : "";
+            return mood ? `[${mood}] ${value.trim()}` : value.trim();
+          }
+        }
+        const strings = Object.values(record).filter((value) => typeof value === "string" && value.trim() !== "");
+        return strings.length === 1 ? strings[0].trim() : void 0;
+      }
+      function variantTextsFromObject(item) {
+        const text = variantTextFromObject(item);
+        if (text) {
+          return [text];
+        }
+        const record = item;
+        return Object.values(record).filter((value) => Array.isArray(value)).flatMap((value) => value.filter((nested) => typeof nested === "string" && nested.trim() !== "").map((nested) => nested.trim()));
+      }
+      const MAX_ANSWER_TOKENS = 4096;
+      const MIN_ANSWER_TOKENS = 64;
+      const ANSWER_TOKENS_SAFETY = 128;
+      function answerTokenBudget(input) {
+        const wanted = Math.min(MAX_ANSWER_TOKENS, input.maxPerVariant * Math.min(5, Math.max(1, input.variants)));
+        const room = input.contextLength ? Math.max(MIN_ANSWER_TOKENS, input.contextLength - input.promptTokens - ANSWER_TOKENS_SAFETY) : wanted;
+        return Math.max(MIN_ANSWER_TOKENS, Math.min(wanted, room));
+      }
       function parseFallbackVariants(text) {
         const original = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
         if (!original) {
@@ -12049,7 +12458,17 @@ sortAndLimitResults(results, limit) {
           if (!Array.isArray(value)) {
             return void 0;
           }
-          return value.filter((item) => typeof item === "string" && item.trim() !== "").map((item) => item.trim());
+          const result = [];
+          for (const item of value) {
+            if (typeof item === "string" && item.trim() !== "") {
+              result.push(item.trim());
+              continue;
+            }
+            if (item && typeof item === "object" && !Array.isArray(item)) {
+              result.push(...variantTextsFromObject(item));
+            }
+          }
+          return result;
         };
         try {
           const parsed = JSON.parse(original);
@@ -12091,39 +12510,48 @@ sortAndLimitResults(results, limit) {
         }
         return [original];
       }
-      function cleanVariant(variant, draft) {
-        let value = variant.replace(/\r\n/g, "\n").trim();
-        if (!value) {
-          return "";
-        }
-        if (value.startsWith('"') && value.endsWith('"') || value.startsWith("«") && value.endsWith("»")) {
-          value = value.slice(1, -1).trim();
-        }
-        if (draft && value.startsWith(draft)) {
-          value = value.slice(draft.length).trimStart();
-        }
-        return value;
-      }
       function logRequestError(error) {
         if (error?.name === "AbortError") {
           return;
         }
         Logger.error("openaiClient: ошибка запроса подсказки", error);
       }
+      const unsupportedResponseFormat = new Set();
+      function rejectsResponseFormat(status, body) {
+        return (status === 400 || status === 422) && /response_format|json_schema|schema|grammar/i.test(body);
+      }
       async function requestVariants(options) {
-        const { settings: settings2, messages, signal, onVariants } = options;
+        const { apiUrl } = options.settings;
+        if (!options.responseFormat || unsupportedResponseFormat.has(apiUrl)) {
+          return streamVariants({ ...options, responseFormat: void 0 });
+        }
+        try {
+          return await streamVariants(options);
+        } catch (error) {
+          if (!(error instanceof ApiError && rejectsResponseFormat(error.status, error.body))) {
+            throw error;
+          }
+          unsupportedResponseFormat.add(apiUrl);
+          Logger.info("openaiClient: сервер не принимает response_format, повторяю без схемы", apiUrl);
+          return streamVariants({ ...options, responseFormat: void 0 });
+        }
+      }
+      async function streamVariants(options) {
+        const { settings: settings2, messages, signal, onVariants, responseFormat } = options;
         const url = `${settings2.apiUrl}/chat/completions`;
+        const model = await resolveAvailableModel(settings2, signal);
         const headers = { "Content-Type": "application/json" };
         if (settings2.apiKey) {
           headers.Authorization = `Bearer ${settings2.apiKey}`;
         }
         const body = {
-          model: settings2.model,
+          model,
           messages,
           max_tokens: settings2.maxSuggestionTokens,
           temperature: 0.7,
           top_p: 0.9,
           stream: true,
+          ...responseFormat && { response_format: responseFormat },
           ...settings2.requestExtra
         };
         const response = await fetch(url, {
@@ -12205,10 +12633,13 @@ sortAndLimitResults(results, limit) {
         return final;
       }
       const contextLengthCache = new Map();
-      async function getContextLength(settings2, signal) {
-        const cacheKey = `${settings2.apiUrl}|${settings2.model}`;
-        if (contextLengthCache.has(cacheKey)) {
-          return contextLengthCache.get(cacheKey);
+      const MODEL_LIST_TTL = 6e4;
+      const modelListCache = new Map();
+      const loggedModelFallbacks = new Set();
+      async function fetchModelList(settings2, signal) {
+        const cached = modelListCache.get(settings2.apiUrl);
+        if (cached && Date.now() - cached.at < MODEL_LIST_TTL) {
+          return cached;
         }
         try {
           const headers = {};
@@ -12221,8 +12652,52 @@ sortAndLimitResults(results, limit) {
           }
           const json = await response.json();
           const list = Array.isArray(json?.data) ? json.data : [];
-          const entry = list.find((model) => model?.id === settings2.model) ?? list[0];
-          const length = typeof entry?.context_length === "number" ? entry.context_length : void 0;
+          const entry = { ids: [], contextLengths: new Map(), at: Date.now() };
+          for (const model of list) {
+            const id = typeof model?.id === "string" ? model.id : void 0;
+            if (!id) {
+              continue;
+            }
+            entry.ids.push(id);
+            if (typeof model?.context_length === "number") {
+              entry.contextLengths.set(id, model.context_length);
+            }
+          }
+          modelListCache.set(settings2.apiUrl, entry);
+          return entry;
+        } catch (error) {
+          if (error?.name === "AbortError") {
+            throw error;
+          }
+          logRequestError(error);
+          return void 0;
+        }
+      }
+      async function resolveAvailableModel(settings2, signal) {
+        if (settings2.model) {
+          return settings2.model;
+        }
+        const list = await fetchModelList(settings2, signal);
+        const first = list?.ids[0];
+        if (first) {
+          const logKey = `${settings2.apiUrl}|`;
+          if (!loggedModelFallbacks.has(logKey)) {
+            loggedModelFallbacks.add(logKey);
+            Logger.info("openaiClient: модель не задана, использую первую доступную", first);
+          }
+          return first;
+        }
+        return settings2.model;
+      }
+      async function getContextLength(settings2, signal) {
+        try {
+          const model = await resolveAvailableModel(settings2, signal);
+          const cacheKey = `${settings2.apiUrl}|${model}`;
+          if (contextLengthCache.has(cacheKey)) {
+            return contextLengthCache.get(cacheKey);
+          }
+          const list = await fetchModelList(settings2, signal);
+          const length = list?.contextLengths.get(model);
           if (length !== void 0) {
             contextLengthCache.set(cacheKey, length);
           }
@@ -12234,29 +12709,714 @@ sortAndLimitResults(results, limit) {
           return void 0;
         }
       }
+      const MOODS = [
+        { id: "useful", tag: "полезное", label: "Полезное", emoji: "💡" },
+        { id: "funny", tag: "смешное", label: "Смешное", emoji: "😄" },
+        { id: "warm", tag: "тёплое", label: "Тёплое", emoji: "🤗" },
+        { id: "short", tag: "короткое", label: "Короткое", emoji: "✂️" },
+        { id: "critical", tag: "придирчивое", label: "Придирчивое", emoji: "🧐" }
+      ];
+      function moodsFor(variants) {
+        return MOODS.slice(0, Math.max(0, variants));
+      }
+      function buildMoodInstruction(variants) {
+        const moods = moodsFor(variants);
+        if (!moods.length) {
+          return "";
+        }
+        return `- mood - настроение варианта, все разные: ${moods.map((mood) => mood.tag).join(", ")}. Настроение меняет только тон: вариант всё равно продолжает черновик.`;
+      }
+      function buildResponseFormat(variants) {
+        const moods = moodsFor(variants);
+        return arrayFieldFormat("variants", {
+          minItems: Math.min(1, moods.length),
+          maxItems: moods.length,
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["mood", "text"],
+            properties: {
+              mood: { type: "string", enum: moods.map((mood) => mood.tag) },
+              text: { type: "string" }
+            }
+          }
+        });
+      }
+      function moodPrefix(value) {
+        const lower = value.toLowerCase();
+        for (const mood of MOODS) {
+          const forms = [`[${mood.tag}]`, `[${mood.tag}:`, `${mood.tag}:`, `${mood.tag}.`, `.${mood.tag} `];
+          const form = forms.find((item) => lower.startsWith(item));
+          if (form) {
+            return { form, mood };
+          }
+        }
+        return void 0;
+      }
+      function splitMoodLines(variant) {
+        const groups = [];
+        let current = [];
+        for (const line of variant.split(/\r?\n/)) {
+          if (moodPrefix(line.trim())) {
+            if (current.length) {
+              groups.push(current.join("\n").trim());
+            }
+            current = [line];
+          } else {
+            current.push(line);
+          }
+        }
+        if (current.length) {
+          groups.push(current.join("\n").trim());
+        }
+        return groups.filter(Boolean);
+      }
+      function splitMoodTag(variant) {
+        const value = variant.trim();
+        const prefix2 = moodPrefix(value);
+        if (!prefix2) {
+          return { text: value };
+        }
+        return {
+          text: value.slice(prefix2.form.length).trim(),
+          moodId: prefix2.mood.id,
+          moodLabel: prefix2.mood.label,
+          moodEmoji: prefix2.mood.emoji
+        };
+      }
+      function attachmentMarker(attachment) {
+        const label = attachmentLabel(attachment.type);
+        return `[${label}${attachment.caption ? `: ${attachment.caption}` : ""}]`;
+      }
+      function formatChatMessage(message) {
+        const parts = [];
+        const text = message.text.trim();
+        if (text) {
+          parts.push(`${message.authorName}: ${text}`);
+        } else {
+          parts.push(message.authorName);
+        }
+        for (const attachment of message.attachments) {
+          parts.push(attachmentMarker(attachment));
+        }
+        if (message.reply) {
+          parts.push(`(ответ на: ${message.reply})`);
+        }
+        return parts.join(" ");
+      }
+      function buildSystemPrompt(variants) {
+        return `Ты - автодополнение поля ввода в мессенджере ВКонтакте: дописываешь сообщение пользователя («Я») по истории переписки.
+Верни JSON {"variants": [{"mood": "...", "text": "..."}]} из 1-${variants} вариантов.
+- text - всё сообщение целиком, каким его отправят: дословно начни с черновика, допиши его. Если в черновике есть каретка ▌, допиши текст на её месте, а текст после неё дословно оставь в конце; сам знак ▌ не пиши.
+- Продолжай черновик с того места, где он оборвался, даже посреди слова. Не меняй уже написанное и не начинай новую реплику.
+- Если черновик и текст после каретки пусты: короткое следующее сообщение - ответ собеседникам, а если последнее сообщение твоё, то продолжение мысли. Предложи хотя бы один вариант, если в истории есть сообщения.
+- Пиши от лица пользователя и его стилем: длина, регистр, пунктуация и эмодзи - как в его сообщениях «Я».
+- Опирайся на имена, факты и договорённости из истории; не выдумывай новых.
+- Не повторяй уже отправленные сообщения - ни свои, ни чужие.
+- Без markdown, пояснений и мета-комментариев - только текст, который человек отправит в чат.
+${buildMoodInstruction(variants)}`;
+      }
+      function trimHistory(messages, budgetChars) {
+        if (budgetChars <= 0) {
+          return { messages: [], dropped: messages.length, truncated: false };
+        }
+        const kept = [];
+        let used = 0;
+        let truncated = false;
+        for (let i = messages.length - 1; i >= 0; i--) {
+          const message = messages[i];
+          const line = formatChatMessage(message) + "\n";
+          if (used + line.length <= budgetChars) {
+            kept.unshift(message);
+            used += line.length;
+            continue;
+          }
+          if (kept.length === 0) {
+            const oneCharLength = formatChatMessage({ ...message, text: "x" }).length;
+            const available = budgetChars - used - oneCharLength - 1;
+            if (available > 40) {
+              const candidate = { ...message, text: message.text.slice(0, available) + "…" };
+              if (formatChatMessage(candidate).length + 1 <= budgetChars) {
+                kept.unshift(candidate);
+                truncated = true;
+              }
+            }
+          }
+          break;
+        }
+        return { messages: kept, dropped: messages.length - kept.length, truncated };
+      }
+      const FOOTER_RESERVE_MIN = 400;
+      const FOOTER_RESERVE_MAX = 2e3;
+      function footerReserve(maxChars, fixedChars = 0) {
+        const free = Math.max(0, maxChars - fixedChars);
+        const wanted = Math.min(FOOTER_RESERVE_MAX, Math.max(FOOTER_RESERVE_MIN, Math.floor(maxChars / 10)));
+        return Math.min(wanted, Math.floor(free / 2));
+      }
+      function buildPrompt(input) {
+        const system = buildSystemPrompt(input.variants);
+        const title2 = input.title?.trim();
+        const owner = `${input.ownerName ? ` ${input.ownerName}` : ""}${input.ownerId !== void 0 ? ` (id ${input.ownerId})` : ""}`;
+        const header = `${title2 ? `Чат: ${title2}
+` : ""}История (старые → новые):
+«Я» - сообщения пользователя${owner}; остальные авторы - собеседники, даже если имя совпадает.
+`;
+        const after = input.draftAfter?.trim();
+        const lastIsOwn = input.messages.at(-1)?.isOut ?? false;
+        const emptyNudge = input.draftBefore.trim() ? "" : lastIsOwn ? "\nПоле пустое, последнее сообщение - твоё и уже отправлено: предложи, чем его дополнить следующим сообщением, не повторяя его." : "\nПоле пустое: предложи, что ответить следующим сообщением.";
+        const reply = input.replyTo?.trim();
+        const replyLine = reply ? `
+Ответ на: ${reply}` : "";
+        const footer = after ? `${replyLine}
+
+Черновик (▌ - каретка): ${input.draftBefore}▌${input.draftAfter}` : `${emptyNudge}${replyLine}
+
+Черновик: ${input.draftBefore}`;
+        const fixed = system.length + header.length;
+        const reserved = fixed + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
+        const historyBudget = Math.max(0, input.maxChars - reserved);
+        const trimmed = trimHistory(input.messages, historyBudget);
+        const historyText = trimmed.messages.map((message) => formatChatMessage(message) + "\n").join("");
+        const images = input.imageDataUrls ?? [];
+        const content = images.length ? [
+          { type: "text", text: `${header}${historyText}
+Фото из чата:` },
+          ...images.map(buildImagePart),
+          { type: "text", text: footer }
+        ] : `${header}${historyText}${footer}`;
+        return {
+          messages: [
+            { role: "system", content: system },
+            { role: "user", content }
+          ],
+          usedMessages: trimmed.messages.length,
+          droppedMessages: trimmed.dropped,
+          truncated: trimmed.truncated,
+          replyChars: reply?.length ?? 0,
+          sentTexts: input.messages.filter((message) => message.isOut && message.text.trim()).slice(-3).map((message) => message.text)
+        };
+      }
+      function estimatePromptTokens(prompt) {
+        const chars = prompt.messages.reduce((sum, message) => {
+          if (typeof message.content === "string") {
+            return sum + message.content.length;
+          }
+          return sum + message.content.reduce((inner, part) => inner + (part.type === "text" ? part.text.length : 1e3), 0);
+        }, 0);
+        return Math.ceil(chars / CHARS_PER_TOKEN);
+      }
+      function unquote(variant) {
+        const value = variant.replace(/\r\n/g, "\n").trim();
+        const quoted = value.startsWith('"') && value.endsWith('"') || value.startsWith("«") && value.endsWith("»");
+        return quoted && value.length > 1 ? value.slice(1, -1).trim() : value;
+      }
+      const MIN_ECHO_ANCHOR = 8;
+      const MAX_ECHO_ANCHOR = 64;
+      function echoEnd(variant, before) {
+        const value = variant.toLocaleLowerCase();
+        const draft = before.toLocaleLowerCase();
+        if (!draft) {
+          return -1;
+        }
+        if (value.startsWith(draft)) {
+          return draft.length;
+        }
+        for (let length = Math.min(draft.length - 1, MAX_ECHO_ANCHOR); length >= MIN_ECHO_ANCHOR; length--) {
+          const index = value.indexOf(draft.slice(-length));
+          if (index !== -1 && index <= draft.length) {
+            return index + length;
+          }
+        }
+        return -1;
+      }
+      function insertionText(variant, before, after) {
+        const echo = echoEnd(variant, before);
+        let rest = echo === -1 ? variant : variant.slice(echo);
+        const tail = after.trim();
+        if (tail && rest.endsWith(tail)) {
+          rest = rest.slice(0, -tail.length);
+        } else if (tail && rest.includes(tail)) {
+          return "";
+        }
+        if (echo === -1) {
+          return joinSuggestion(before, rest, after);
+        }
+        rest = rest.trimEnd();
+        if (!rest.trim()) {
+          return "";
+        }
+        const trailing = needsSpaceBetween(lastCodePoint(rest), firstCodePoint(after)) ? " " : "";
+        return `${rest}${trailing}`;
+      }
+      const REPEAT_PREFIX = 24;
+      const MIN_REPEAT_PREFIX = 12;
+      function repeatKey(text) {
+        return text.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+      }
+      function repeatsSent(message, sent) {
+        const value = repeatKey(message);
+        return sent.some((item) => {
+          const key = repeatKey(item);
+          return key !== "" && (value === key || key.length >= MIN_REPEAT_PREFIX && value.startsWith(key.slice(0, REPEAT_PREFIX)));
+        });
+      }
+      const MIXED_SCRIPT_WORD = /[а-яё][a-z]|[a-z][а-яё]/i;
+      const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+      function isGarbled(text) {
+        return MIXED_SCRIPT_WORD.test(text) || /[а-яё]/i.test(text) && CJK.test(text);
+      }
+      function firstCodePoint(text) {
+        return [...text][0];
+      }
+      function lastCodePoint(text) {
+        return [...text].at(-1);
+      }
+      function isWordChar(char) {
+        return char !== void 0 && /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(char);
+      }
+      function isClosingPunctuation(char) {
+        return char !== void 0 && /[)\]}>»"'.!?…,;:—]/.test(char);
+      }
+      function isOpeningPunctuation(char) {
+        return char !== void 0 && /[(\[{<«"']/.test(char);
+      }
+      function needsSpaceBetween(left, right) {
+        if (left === void 0 || right === void 0) {
+          return false;
+        }
+        if (isWordChar(left) && isWordChar(right)) {
+          return true;
+        }
+        if (isClosingPunctuation(left) && isWordChar(right)) {
+          return true;
+        }
+        return isWordChar(left) && isOpeningPunctuation(right);
+      }
+      function joinSuggestion(before, variant, after) {
+        const core = variant.trim();
+        if (!core) {
+          return "";
+        }
+        const overlap = overlapLength(before, core);
+        const rest = overlap ? core.slice(overlap) : core;
+        if (!rest) {
+          return "";
+        }
+        const leading = overlap ? "" : needsSpaceBetween(lastCodePoint(before), firstCodePoint(rest)) ? " " : "";
+        const trailing = needsSpaceBetween(lastCodePoint(rest), firstCodePoint(after)) ? " " : "";
+        return `${leading}${rest}${trailing}`;
+      }
+      function overlapLength(left, right) {
+        const max = Math.min(left.length, right.length);
+        const leftLower = left.toLocaleLowerCase();
+        const rightLower = right.toLocaleLowerCase();
+        for (let length = max; length >= 2; length--) {
+          if (leftLower.slice(-length) === rightLower.slice(0, length)) {
+            return length;
+          }
+        }
+        return 0;
+      }
+      function toSuggestionVariants(raw, context) {
+        const { draft, draftAfter, limit, keyPrefix, sent = [] } = context;
+        const checkRepeat = !draft.trim();
+        return raw.flatMap(splitMoodLines).slice(0, limit).map((line, index) => {
+          const mood = splitMoodTag(unquote(line));
+          return {
+            text: insertionText(unquote(mood.text), draft, draftAfter),
+            moodLabel: mood.moodLabel,
+            moodEmoji: mood.moodEmoji,
+            variantKey: `${keyPrefix}:${index}:${mood.text}`
+          };
+        }).filter((variant) => variant.text && !isGarbled(variant.text) && !(checkRepeat && repeatsSent(`${variant.text}${draftAfter}`, sent)));
+      }
+      const MAX_CANDIDATES = 8;
+      const CANDIDATES_PER_VARIANT = 2;
+      const SELECTION_PROMPT_CHARS = 8e3;
+      const QUERY_MAX_TOKENS = 120;
+      const SELECTION_MAX_TOKENS = 60;
+      const IMAGE_SUGGESTION_TIMEOUT = 3e4;
+      function parseQueryBatch(raw, variantsCount) {
+        const perVariant = variantsCount > 0 && raw.length > variantsCount && raw.length % variantsCount === 0 ? raw.length / variantsCount : 1;
+        return Array.from({ length: variantsCount }, (_, index) => {
+          const line = (raw[index * perVariant] ?? "").replace(/^[\s"'«]+|[\s"'»]+$/g, "").trim();
+          if (!line || line === "-" || line === "—" || line === "–") {
+            return void 0;
+          }
+          return line.slice(0, 200);
+        });
+      }
+      function parseSelectionBatch(raw, candidates, variantsCount) {
+        return Array.from({ length: variantsCount }, (_, variantIndex) => {
+          const match2 = /^\s*(\d+)\s*[.)]?\s*$/.exec(raw[variantIndex] ?? "");
+          const index = match2 ? Number(match2[1]) : void 0;
+          return index !== void 0 && candidates[index]?.variantIndex === variantIndex ? index : void 0;
+        });
+      }
+      function collectCandidates(queries, search, options = {}) {
+        const perVariant = options.perVariant ?? CANDIDATES_PER_VARIANT;
+        const maxCandidates = options.maxCandidates ?? MAX_CANDIDATES;
+        const found = queries.map((query) => query ? search(query, perVariant) : []);
+        const seen = new Set();
+        const result = [];
+        for (let round = 0; round < perVariant && result.length < maxCandidates; round++) {
+          for (let variantIndex = 0; variantIndex < found.length && result.length < maxCandidates; variantIndex++) {
+            const sticker = found[variantIndex][round];
+            if (!sticker || seen.has(sticker.photo.id)) {
+              continue;
+            }
+            seen.add(sticker.photo.id);
+            result.push({ variantIndex, sticker });
+          }
+        }
+        return result;
+      }
+      function normalizeVariantText(text) {
+        return text.trim().replace(/\s+/g, " ").slice(0, 300);
+      }
+      function stickerCaption(sticker) {
+        return sticker.suggestions.join(", ").slice(0, 200);
+      }
+      function catalogWordsHint(words = []) {
+        return words.length ? ` Подписи стикеров в каталоге чаще всего содержат слова: ${words.join(", ")}. Бери слова отсюда.` : "";
+      }
+      function buildQueryMessages(variants, catalogWords2) {
+        const lines = variants.map((variant, index) => `${index + 1}. ${normalizeVariantText(variant.text)}`);
+        return [
+          {
+            role: "system",
+            content: `Ты подбираешь картинку-стикер к вариантам ответа в чате. Стикер - реакция на сообщение, поэтому подходит почти к любому живому ответу. Для каждого варианта верни 2-4 ключевых слова для поиска по каталогу стикеров: эмоцию или реакцию (смех, удивление, согласие, грусть) и главный предмет. "-" - только для сухих деловых фраз, где стикер неуместен. Строго JSON-массив строк, по одной на вариант (${variants.length}), без пояснений.` + catalogWordsHint(catalogWords2)
+          },
+          {
+            role: "user",
+            content: `Варианты:
+${lines.join("\n")}`
+          }
+        ];
+      }
+      function buildSelectionMessages(candidates, variants, imageDataUrls = []) {
+        const variantLines = variants.map((variant, index) => `${index + 1}. ${normalizeVariantText(variant.text)}`);
+        const candidateLines = candidates.map((candidate, index) => `${index}. вариант ${candidate.variantIndex + 1}: ${stickerCaption(candidate.sticker)}`);
+        let text = `Варианты ответа:
+${variantLines.join("\n")}
+
+Кандидаты:
+${candidateLines.join("\n")}
+
+Для каждого варианта (1..${variants.length}) выбери номер кандидата этого варианта, который подходит по смыслу или настроению; "-" - только если ни один не подходит. Строго JSON-массив строк, по одной на вариант, без пояснений.`;
+        if (text.length > SELECTION_PROMPT_CHARS) {
+          text = `${text.slice(0, SELECTION_PROMPT_CHARS - 1)}…`;
+        }
+        const withImages = candidates.map((candidate, index) => ({ index, url: imageDataUrls[index] })).filter((item) => Boolean(item.url));
+        if (!withImages.length) {
+          return [{ role: "user", content: text }];
+        }
+        const content = [
+          { type: "text", text }
+        ];
+        for (const item of withImages) {
+          content.push({ type: "text", text: `Кандидат ${item.index}:` });
+          content.push({ type: "image_url", image_url: { url: item.url } });
+        }
+        return [{ role: "user", content }];
+      }
+      async function suggestImages(variants, deps, options, signal) {
+        const result = new Map();
+        if (!variants.length || options.maxImages <= 0) {
+          return result;
+        }
+        const queryRaw = await deps.requestBatch(
+          buildQueryMessages(variants, deps.catalogWords),
+          QUERY_MAX_TOKENS,
+          signal,
+          stringListFormat({ min: variants.length, max: variants.length })
+        );
+        const queries = parseQueryBatch(queryRaw, variants.length);
+        const candidates = collectCandidates(queries, deps.searchStickers, {
+          perVariant: options.perVariant,
+          maxCandidates: options.maxCandidates
+        });
+        Logger.info("imageSuggestions: ключевые слова и кандидаты", {
+          queryRaw,
+          queries,
+          candidates: candidates.map((candidate) => [candidate.variantIndex, stickerCaption(candidate.sticker)])
+        });
+        if (!candidates.length) {
+          return result;
+        }
+        let imageDataUrls = [];
+        if (deps.loadImage) {
+          const loaded = await Promise.allSettled(candidates.map((candidate) => deps.loadImage(getPhotoStickerUrl(candidate.sticker), signal)));
+          imageDataUrls = loaded.map((item) => item.status === "fulfilled" ? item.value ?? void 0 : void 0);
+        }
+        if (signal.aborted) {
+          return result;
+        }
+        const selectionRaw = await deps.requestBatch(
+          buildSelectionMessages(candidates, variants, imageDataUrls),
+          SELECTION_MAX_TOKENS,
+          signal,
+          stringListFormat(
+            { min: variants.length, max: variants.length },
+            ["-", ...candidates.map((_, index) => String(index))]
+          )
+        );
+        const selected = parseSelectionBatch(selectionRaw, candidates, variants.length);
+        selected.forEach((candidateIndex, variantIndex) => {
+          if (candidateIndex !== void 0 && result.size < options.maxImages) {
+            result.set(variants[variantIndex].variantKey, candidates[candidateIndex].sticker);
+          }
+        });
+        Logger.info("imageSuggestions: выбор модели", { selectionRaw, selected, found: result.size });
+        return result;
+      }
+      const HISTORY_STICKER_LIMIT = 5;
+      const HISTORY_QUERY_COUNT = 5;
+      const HISTORY_PROMPT_CHARS = 6e3;
+      const HISTORY_QUERY_MAX_TOKENS = 160;
+      const HISTORY_SELECTION_MAX_TOKENS = 80;
+      const HISTORY_SUGGESTION_TIMEOUT = 3e4;
+      const CANDIDATES_PER_QUERY = 2;
+      const MAX_HISTORY_CANDIDATES = 10;
+      const HISTORY_CACHE_TTL = 10 * 60 * 1e3;
+      const HISTORY_EMPTY_CACHE_TTL = 60 * 1e3;
+      function formatHistoryForPrompt(messages, budgetChars = HISTORY_PROMPT_CHARS) {
+        return trimHistory(messages, budgetChars).messages.map(formatChatMessage).join("\n");
+      }
+      function buildHistoryQueryMessages(messages, queryCount = HISTORY_QUERY_COUNT, catalogWords2) {
+        return [
+          {
+            role: "system",
+            content: `Ты подбираешь фото-стикеры, которыми можно ответить в этом чате. По истории верни до ${queryCount} коротких поисковых запросов (1-3 слова на русском), по одному на строку JSON-массива строк, без пояснений. Стикер - реакция, поэтому запрос описывает реакцию или эмоцию на последние сообщения (смех, удивление, согласие, усталость) или простой предмет из них, а не тему разговора: без брендов, названий и английских слов.` + catalogWordsHint(catalogWords2)
+          },
+          {
+            role: "user",
+            content: `История чата:
+${formatHistoryForPrompt(messages)}`
+          }
+        ];
+      }
+      function collectHistoryCandidates(queries, search) {
+        return collectCandidates(queries, search, {
+          perVariant: CANDIDATES_PER_QUERY,
+          maxCandidates: MAX_HISTORY_CANDIDATES
+        }).map((candidate) => candidate.sticker);
+      }
+      function buildHistorySelectionMessages(candidates, imageDataUrls = []) {
+        const lines = candidates.map((sticker, index) => `${index + 1}. ${stickerCaption(sticker)}`);
+        let text = `Выбери до ${HISTORY_STICKER_LIMIT} подходящих номеров в порядке убывания уместности и верни строго JSON-массив строк с номерами (например, ["3","1"]), без пояснений.
+
+Кандидаты:
+${lines.join("\n")}`;
+        if (text.length > SELECTION_PROMPT_CHARS) {
+          text = `${text.slice(0, SELECTION_PROMPT_CHARS - 1)}…`;
+        }
+        const withImages = imageDataUrls.map((url, index) => ({ index, url })).filter((item) => Boolean(item.url));
+        if (!withImages.length) {
+          return [{ role: "user", content: text }];
+        }
+        const content = [
+          { type: "text", text }
+        ];
+        for (const item of withImages) {
+          content.push({ type: "text", text: `Кандидат ${item.index + 1}:` });
+          content.push({ type: "image_url", image_url: { url: item.url } });
+        }
+        return [{ role: "user", content }];
+      }
+      function parseRankedSelection(raw, candidateCount, limit = HISTORY_STICKER_LIMIT) {
+        const result = [];
+        const seen = new Set();
+        for (const line of raw) {
+          for (const match2 of line.matchAll(/\d+/g)) {
+            const value = Number(match2[0]);
+            if (value < 1 || value > candidateCount || seen.has(value)) {
+              continue;
+            }
+            seen.add(value);
+            result.push(value - 1);
+            if (result.length >= limit) {
+              return result;
+            }
+          }
+        }
+        return result;
+      }
+      async function suggestHistoryStickers(messages, deps, options, signal) {
+        if (!messages.length || signal.aborted) {
+          return [];
+        }
+        const queryCount = options.queryCount ?? HISTORY_QUERY_COUNT;
+        const queryRaw = await deps.requestBatch(
+          buildHistoryQueryMessages(messages, queryCount, deps.catalogWords),
+          HISTORY_QUERY_MAX_TOKENS,
+          signal,
+          stringListFormat({ min: 1, max: queryCount })
+        );
+        if (signal.aborted) {
+          return [];
+        }
+        const queries = parseQueryBatch(queryRaw.slice(0, queryCount), queryCount);
+        const candidates = collectHistoryCandidates(queries, deps.searchStickers);
+        if (!candidates.length) {
+          return [];
+        }
+        let imageDataUrls = [];
+        if (deps.loadImage) {
+          const loaded = await Promise.allSettled(candidates.map((candidate) => deps.loadImage(getPhotoStickerUrl(candidate), signal)));
+          imageDataUrls = loaded.map((item) => item.status === "fulfilled" ? item.value ?? void 0 : void 0);
+        }
+        if (signal.aborted) {
+          return [];
+        }
+        const limit = options.limit ?? HISTORY_STICKER_LIMIT;
+        const selectionRaw = await deps.requestBatch(
+          buildHistorySelectionMessages(candidates, imageDataUrls),
+          HISTORY_SELECTION_MAX_TOKENS,
+          signal,
+          stringListFormat({ max: limit }, candidates.map((_, index) => String(index + 1)))
+        );
+        const selected = parseRankedSelection(selectionRaw, candidates.length, limit);
+        return selected.map((index) => candidates[index]).filter((sticker) => sticker !== void 0);
+      }
+      function createHistoryStickerService(deps) {
+        const cache2 = new BoundedCache(5);
+        let requestSeq2 = 0;
+        let currentPeerId;
+        let inFlight = null;
+        async function run(peerId, requestId, signal) {
+          let stickers = [];
+          let completed = false;
+          const scope = withTimeout$1(signal, HISTORY_SUGGESTION_TIMEOUT, () => {
+            Logger.warn("historyStickers: подбор по истории не успел за 30 с");
+          });
+          try {
+            const history = await deps.readHistory(peerId, scope.signal);
+            if (scope.signal.aborted) {
+              return;
+            }
+            if (!history.length) {
+              completed = true;
+              return;
+            }
+            const signature = `${history[history.length - 1].id}:${history.length}`;
+            const catalogVersion = deps.getCatalogVersion();
+            const cached = cache2.get(String(peerId));
+            if (cached && cached.signature === signature && cached.catalogVersion === catalogVersion && deps.now() - cached.at < cached.ttl) {
+              stickers = cached.stickers;
+              completed = true;
+              return;
+            }
+            stickers = await suggestHistoryStickers(history, {
+              requestBatch: deps.requestBatch,
+              searchStickers: deps.searchStickers,
+              catalogWords: deps.getCatalogWords?.(),
+              loadImage: deps.loadImage
+            }, {}, scope.signal);
+            if (scope.signal.aborted) {
+              return;
+            }
+            completed = true;
+            cache2.set(String(peerId), {
+              signature,
+              catalogVersion,
+              stickers,
+              at: deps.now(),
+              ttl: stickers.length ? HISTORY_CACHE_TTL : HISTORY_EMPTY_CACHE_TTL
+            });
+          } catch (error) {
+            if (!isAbortError(error)) {
+              Logger.warn("historyStickers: не удалось подобрать стикеры по истории", error);
+            }
+            return;
+          } finally {
+            scope.clear();
+            if (requestId === requestSeq2) {
+              deps.emit({ peerId, requestId, loading: false, ...completed ? { stickers } : {} });
+            }
+          }
+        }
+        function request() {
+          const peerId = deps.getPeerId();
+          if (peerId === void 0) {
+            return Promise.resolve();
+          }
+          if (!deps.canRequest()) {
+            deps.emit({ peerId, requestId: requestSeq2, loading: false });
+            return Promise.resolve();
+          }
+          if (inFlight && inFlight.peerId === peerId && !inFlight.controller.signal.aborted) {
+            return inFlight.promise;
+          }
+          if (inFlight) {
+            inFlight.controller.abort();
+          }
+          currentPeerId = peerId;
+          const requestId = ++requestSeq2;
+          const controller = new AbortController();
+          deps.emit({ peerId, requestId, loading: true });
+          const promise = run(peerId, requestId, controller.signal);
+          inFlight = { peerId, controller, promise };
+          void promise.finally(() => {
+            if (inFlight?.promise === promise) {
+              inFlight = null;
+            }
+          });
+          return promise;
+        }
+        function invalidate2() {
+        }
+        function reset(peerId) {
+          if (peerId !== void 0 && peerId === currentPeerId) {
+            return;
+          }
+          if (inFlight) {
+            inFlight.controller.abort();
+            inFlight = null;
+          }
+          currentPeerId = peerId;
+          requestSeq2++;
+          deps.emit({ reset: true, requestId: requestSeq2, loading: false, stickers: [] });
+        }
+        function clearPeer(peerId) {
+          cache2.delete(String(peerId));
+          if (inFlight?.peerId === peerId) {
+            inFlight.controller.abort();
+            inFlight = null;
+            requestSeq2++;
+            deps.emit({ peerId, requestId: requestSeq2, loading: false });
+          }
+        }
+        return { request, invalidate: invalidate2, reset, clearPeer };
+      }
       const MARGIN = 8;
       const MIN_PANEL_WIDTH = 220;
       function computeUiLayout(caret, editor, viewport, panel) {
         const availableWidth = Math.max(MIN_PANEL_WIDTH, viewport.width - MARGIN * 2);
         const panelWidth = Math.min(Math.max(MIN_PANEL_WIDTH, panel.width), Math.max(MIN_PANEL_WIDTH, editor.width), availableWidth);
-        const below = caret.bottom + panel.height + MARGIN <= viewport.height;
-        const placement = below ? "below" : "above";
-        const panelTop = below ? caret.bottom + 4 : Math.max(MARGIN, caret.top - panel.height - 4);
         const panelLeft = Math.min(
-          Math.max(MARGIN, caret.left),
+          Math.max(MARGIN, editor.left),
           Math.max(MARGIN, viewport.width - panelWidth - MARGIN)
         );
+        const aboveTop = editor.top - panel.height - 4;
+        const belowTop = editor.bottom + 4;
+        const placement = aboveTop >= MARGIN ? "above" : "below";
+        const panelTop = placement === "above" ? aboveTop : Math.min(Math.max(MARGIN, belowTop), Math.max(MARGIN, viewport.height - panel.height - MARGIN));
         const ghostLeft = Math.min(Math.max(MARGIN, caret.left), Math.max(MARGIN, viewport.width - MARGIN));
         const ghostMaxWidth = Math.max(120, Math.min(editor.right, viewport.width - MARGIN) - ghostLeft);
+        const ghostTop = caret.top <= editor.bottom ? Math.min(caret.top, Math.max(editor.top, editor.bottom - Math.max(caret.height, 1))) : caret.top;
         return {
           ghostLeft,
-          ghostTop: caret.top,
+          ghostTop,
           ghostMaxWidth,
           panelLeft,
           panelTop,
           panelWidth,
           placement
         };
+      }
+      function panelHints(count, selected) {
+        return Array.from({ length: count }, (_, index) => index === selected ? "Tab" : String(index + 1));
       }
       const PLACEHOLDER_CLASS = "vkfix-autocomplete-active";
       function syncPlaceholderVisibility(state2, container, visible) {
@@ -12291,8 +13451,10 @@ sortAndLimitResults(results, limit) {
     position: fixed;
     z-index: 100000;
     pointer-events: none;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    /* одна строка в пределах поля: длинная подсказка обрезается, а не вылезает вниз */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--vkui--color_text_secondary, #9a9a9a);
     opacity: .85;
 }
@@ -12322,11 +13484,21 @@ sortAndLimitResults(results, limit) {
 }
 .vkfix-autocomplete-item--active {
     background: var(--vkui--color_background_secondary, rgba(255, 255, 255, .08));
+    /* выбранный вариант (наведение, стрелки) - целиком, остальные в одну строку */
+    align-items: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 .vkfix-autocomplete-item__text {
     overflow: hidden;
     text-overflow: ellipsis;
     flex: 1;
+}
+.vkfix-autocomplete-item__mood {
+    flex-shrink: 0;
+    font-size: 13px;
+    line-height: 1;
+    opacity: .8;
 }
 .vkfix-autocomplete-item__hint {
     opacity: .5;
@@ -12353,6 +13525,9 @@ sortAndLimitResults(results, limit) {
         let ghostEl = null;
         let panelEl = null;
         let placeholderState = { active: null };
+        let panelItems = [];
+        let panelHintEls = [];
+        let panelAnchor = null;
         function activatePlaceholder(editor, kind) {
           if (!hidesComposerPlaceholder(kind)) {
             return;
@@ -12425,8 +13600,8 @@ sortAndLimitResults(results, limit) {
             ghost.style.display = "block";
             place(ghost, computeUiLayout(caret, editorRect, viewport(), { width: 0, height: 0 }), "ghost");
           },
-          showPanel(variants, selected, caret, editorRect, onPick, editor) {
-            if (!variants.length) {
+          showPanel(items, selected, caret, editorRect, onPick, onHover, editor) {
+            if (!items.length) {
               return;
             }
             injectStyles();
@@ -12434,22 +13609,51 @@ sortAndLimitResults(results, limit) {
             applyFont(panel, editor);
             activatePlaceholder(editor, "panel");
             panel.replaceChildren();
-            variants.forEach((variant, index) => {
+            panelItems = [];
+            panelHintEls = [];
+            const hints = panelHints(items.length, selected);
+            items.forEach((itemData, index) => {
               const item = document.createElement("div");
               item.className = `vkfix-autocomplete-item${index === selected ? " vkfix-autocomplete-item--active" : ""}`;
+              if (itemData.moodLabel || itemData.moodEmoji) {
+                const mood = document.createElement("span");
+                mood.className = "vkfix-autocomplete-item__mood";
+                mood.textContent = itemData.moodEmoji ?? itemData.moodLabel ?? "";
+                mood.title = itemData.moodLabel ?? "";
+                item.appendChild(mood);
+              }
               const text = document.createElement("span");
               text.className = "vkfix-autocomplete-item__text";
-              text.textContent = variant;
+              text.textContent = itemData.text;
               item.appendChild(text);
               const hint = document.createElement("span");
               hint.className = "vkfix-autocomplete-item__hint";
-              hint.textContent = index === selected ? "Tab" : String(index + 1);
+              hint.textContent = hints[index];
               item.appendChild(hint);
               item.addEventListener("click", () => onPick(index));
+              item.addEventListener("mousemove", () => onHover(index));
               panel.appendChild(item);
+              panelItems.push(item);
+              panelHintEls.push(hint);
             });
             panel.style.display = "block";
+            panelAnchor = { caret, editorRect };
             place(panel, layoutFor(panel, caret, editorRect), "panel");
+          },
+          setSelected(index, ghostText) {
+            panelItems.forEach((item, itemIndex) => {
+              item.classList.toggle("vkfix-autocomplete-item--active", itemIndex === index);
+            });
+            const hints = panelHints(panelHintEls.length, index);
+            panelHintEls.forEach((hint, hintIndex) => {
+              hint.textContent = hints[hintIndex];
+            });
+            if (ghostEl) {
+              ghostEl.textContent = ghostText.trimEnd();
+            }
+            if (panelEl?.style.display === "block" && panelAnchor) {
+              place(panelEl, layoutFor(panelEl, panelAnchor.caret, panelAnchor.editorRect), "panel");
+            }
           },
           showInfo(text, caret, editorRect, editor) {
             injectStyles();
@@ -12473,195 +13677,129 @@ sortAndLimitResults(results, limit) {
               panelEl.style.display = "none";
             }
           },
+          hidePanel() {
+            if (panelEl) {
+              panelEl.style.display = "none";
+            }
+          },
           isVisible() {
             return ghostEl?.style.display === "block" || panelEl?.style.display === "block";
           }
         };
       }
-      function timeoutMessage(phase) {
-        return phase === "context" ? "Таймаут сбора контекста" : "Таймаут ответа модели";
-      }
-      function resolveKeyAction(event, context) {
-        if (event.key === "Tab" && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
-          return "accept";
-        }
-        if (event.key === "ArrowDown" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
-          return "next";
-        }
-        if (event.key === "ArrowUp" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelVisible && context.variantsCount > 0) {
-          return "prev";
-        }
-        if (event.key === "Escape" && (context.panelVisible || context.requestInFlight)) {
-          return "dismiss";
-        }
-        if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ")) {
-          return "request";
-        }
-        return "none";
-      }
-      function chooseEscapeLayer(context) {
-        if (context.panelVisible || context.requestInFlight) {
-          return "autocomplete";
-        }
-        return "gallery";
-      }
-      function shouldRequest(input) {
-        if (!input.enabled || !input.focused || !input.selectionCollapsed || input.composing || input.editing || input.pickerOpen) {
-          return false;
-        }
-        if (input.manual) {
-          return true;
-        }
-        if (input.dismissedForDraft) {
-          return false;
-        }
-        if (input.wholeEmpty) {
-          return input.focusTrigger;
-        }
-        return input.draftLength >= 2;
-      }
-      const IDLE_STATE = { status: "idle", variants: [], selected: 0 };
-      function reduceSuggestion(state2, event) {
-        switch (event.type) {
-          case "request":
-            return { status: "loading", requestId: event.requestId, variants: [], selected: 0, info: event.info };
-          case "variants":
-            if (state2.requestId !== event.requestId || state2.status === "idle" || state2.status === "info") {
-              return state2;
-            }
-            return {
-              ...state2,
-              status: "streaming",
-              variants: event.variants,
-              selected: Math.min(state2.selected, Math.max(0, event.variants.length - 1))
-            };
-          case "done":
-            if (state2.requestId !== event.requestId) {
-              return state2;
-            }
-            return state2.variants.length ? { ...state2, status: "ready" } : IDLE_STATE;
-          case "fail":
-            if (state2.requestId !== event.requestId) {
-              return state2;
-            }
-            return event.message ? { status: "info", variants: [], selected: 0, info: event.message } : IDLE_STATE;
-          case "info":
-            return { status: "info", variants: [], selected: 0, info: event.text };
-          case "reset":
-            return IDLE_STATE;
-          case "next":
-            return state2.variants.length ? { ...state2, selected: (state2.selected + 1) % state2.variants.length } : state2;
-          case "prev":
-            return state2.variants.length ? { ...state2, selected: (state2.selected - 1 + state2.variants.length) % state2.variants.length } : state2;
-          case "select":
-            return event.index >= 0 && event.index < state2.variants.length ? { ...state2, selected: event.index } : state2;
-          default:
-            return state2;
-        }
-      }
       let settings = null;
       let ui = null;
       let state = IDLE_STATE;
+      let panelChoice = "auto";
+      let loadingPhase = "request";
+      let loadingTimer;
       let initialized = false;
       let currentEditor = null;
       let requestController = null;
       let prefetchController = null;
       let debounceTimer;
       let requestSeq = 0;
-      let dismissedKey = null;
-      let emptyRequestedForFocus = false;
+      let hiddenVariants = null;
+      let stickerCatalog;
+      let suggestedImages = new Map();
+      const emptyRequestAt = new Map();
+      const EMPTY_REQUEST_PEERS_LIMIT = 20;
       let composing = false;
       let suppressNextInput = false;
       let requestDraft = null;
-      function isDraftStillValid(requestDraftValue, currentDraft2) {
-        return requestDraftValue === null || requestDraftValue === currentDraft2;
-      }
-      function shouldAcceptSuggestion(requestDraftValue, currentDraft2, selectionCollapsed2) {
-        return selectionCollapsed2 && isDraftStillValid(requestDraftValue, currentDraft2);
-      }
-      function firstCodePoint(text) {
-        return [...text][0];
-      }
-      function lastCodePoint(text) {
-        return [...text].at(-1);
-      }
-      function isWordChar(char) {
-        return char !== void 0 && /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(char);
-      }
-      function isClosingPunctuation(char) {
-        return char !== void 0 && /[)\]}>»"'.!?…,;:—]/.test(char);
-      }
-      function isOpeningPunctuation(char) {
-        return char !== void 0 && /[(\[{<«"']/.test(char);
-      }
-      function needsSpaceBetween(left, right) {
-        if (left === void 0 || right === void 0) {
-          return false;
+      let requestKey = null;
+      let historyService = null;
+      function ensureHistoryService() {
+        if (historyService) {
+          return historyService;
         }
-        if (isWordChar(left) && isWordChar(right)) {
-          return true;
-        }
-        if (isClosingPunctuation(left) && isWordChar(right)) {
-          return true;
-        }
-        return isWordChar(left) && isOpeningPunctuation(right);
+        historyService = createHistoryStickerService({
+          getPeerId: () => VKLocation.getPeerId(),
+          getCatalogVersion: () => stickerCatalog?.getCatalogVersion?.() ?? 0,
+          canRequest: () => {
+            const settingsNow = readAutocompleteSettings();
+            return settingsNow.enabled && settingsNow.imageSuggestions && settingsNow.maxImageSuggestions > 0 && Boolean(settingsNow.apiKey) && Boolean(settingsNow.apiUrl);
+          },
+          readHistory: async (peerId, signal) => {
+            const context = await readHistory(peerId, { signal, budgetChars: HISTORY_PROMPT_CHARS });
+            return context.messages;
+          },
+          requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
+            settings: { ...readAutocompleteSettings(), maxSuggestionTokens: maxTokens },
+            messages,
+            signal,
+            responseFormat
+          }),
+          searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
+          getCatalogWords: () => stickerCatalog?.getCatalogWords?.() ?? [],
+          loadImage: (url, signal) => readAutocompleteSettings().sendImages ? loadImageDataUrl(url, signal) : Promise.resolve(null),
+          emit: (event) => stickerCatalog?.onHistorySuggested?.(event),
+          now: () => Date.now()
+        });
+        return historyService;
       }
-      function joinSuggestion(before, variant, after) {
-        const core = variant.trim();
-        if (!core) {
-          return "";
-        }
-        const leading = needsSpaceBetween(lastCodePoint(before), firstCodePoint(core)) ? " " : "";
-        const trailing = needsSpaceBetween(lastCodePoint(core), firstCodePoint(after)) ? " " : "";
-        return `${leading}${core}${trailing}`;
+      function requestHistoryStickers() {
+        return ensureHistoryService().request();
       }
-      function initComposerAutocomplete() {
+      function resetHistoryStickers(peerId) {
+        historyService?.reset(peerId);
+      }
+      function clearHistoryStickersForPeer(peerId) {
+        historyService?.clearPeer(peerId);
+      }
+      function initComposerAutocomplete(catalog) {
         const current = readAutocompleteSettings();
         if (!current.enabled) {
           return;
         }
+        stickerCatalog = catalog;
         settings = current;
         ui = ui ?? createSuggestionUi();
         resetComposerAutocomplete();
         startPrefetch();
+        for (const editor of document.querySelectorAll(".ConvoMain .ComposerInput__input")) {
+          if (editor instanceof HTMLElement && isFocused(editor)) {
+            currentEditor = editor;
+            schedule(editor, 900);
+            break;
+          }
+        }
         if (initialized) {
           return;
         }
         initialized = true;
-        document.addEventListener("keydown", onKeyDown, true);
-        document.addEventListener("input", onInput, true);
-        document.addEventListener("beforeinput", onBeforeInput, true);
-        document.addEventListener("compositionstart", onCompositionStart, true);
-        document.addEventListener("compositionend", onCompositionEnd, true);
-        document.addEventListener("focusin", onFocusIn, true);
-        document.addEventListener("focusout", onFocusOut, true);
-        document.addEventListener("selectionchange", onSelectionChange);
-        window.addEventListener("pagehide", onPageHide);
-        document.addEventListener("visibilitychange", onVisibilityChange);
+        useEventListener(window, "keydown", onKeyDown, { capture: true });
+        useEventListener(document, "input", onInput, { capture: true });
+        useEventListener(document, "beforeinput", onBeforeInput, { capture: true });
+        useEventListener(document, "compositionstart", onCompositionStart, { capture: true });
+        useEventListener(document, "compositionend", onCompositionEnd, { capture: true });
+        useEventListener(document, "focusin", onFocusIn, { capture: true });
+        useEventListener(document, "focusout", onFocusOut, { capture: true });
+        useEventListener(document, "selectionchange", onSelectionChange);
+        useEventListener(window, "pagehide", onPageHide);
+        void watchHistory(() => VKLocation.getPeerId(), onHistoryChange);
       }
       function resetComposerAutocomplete() {
-        requestController?.abort();
-        requestController = null;
+        invalidate();
         prefetchController?.abort();
         prefetchController = null;
-        if (debounceTimer !== void 0) {
-          clearTimeout(debounceTimer);
-          debounceTimer = void 0;
-        }
-        state = IDLE_STATE;
-        dismissedKey = null;
-        emptyRequestedForFocus = false;
         composing = false;
         suppressNextInput = false;
-        requestDraft = null;
         currentEditor = null;
-        ui?.hide();
       }
       function isAutocompletePanelVisible() {
-        return state.variants.length > 0 || state.status === "info";
+        return state.variants.length > 0 || state.status === "info" || Boolean(state.info);
       }
-      function isAutocompleteBusy() {
-        return state.status === "loading";
+      function isPanelOpen() {
+        return resolvePanelMode(panelModeInput()) === "panel";
+      }
+      function panelModeInput() {
+        return {
+          autoPanel: settings?.autoPanel ?? false,
+          panelChoice,
+          hasContent: state.variants.length > 0 || Boolean(state.info) || state.status === "loading" || state.status === "streaming",
+          hasVariants: state.variants.length > 0
+        };
       }
       function startPrefetch() {
         prefetchController?.abort();
@@ -12687,24 +13825,36 @@ sortAndLimitResults(results, limit) {
         }
         return editor;
       }
+      function isPlainCtrlSpace(event) {
+        return event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ");
+      }
+      function adoptComposerTarget() {
+        const active = document.activeElement;
+        const activeEditable = active instanceof HTMLElement && (active.matches("input, textarea") || active.isContentEditable);
+        const overlayOpen = isPickerOpenIn(document) || [...document.querySelectorAll(".v-config-popup")].some((element) => element.getClientRects().length > 0);
+        const galleryOpen = document.querySelector(".v-photo-stickers-gallery") !== null;
+        if (!canAdoptComposer({ activeEditable, overlayOpen, galleryOpen })) {
+          return null;
+        }
+        return document.querySelector(".ConvoMain .ComposerInput__input");
+      }
+      function placeCaretAtEnd(editor) {
+        const selection = window.getSelection();
+        if (!selection) {
+          return;
+        }
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
       function isFocused(editor) {
         const active = document.activeElement;
         return active === editor || active !== null && editor.contains(active);
       }
       function isEditing(editor) {
         return Boolean(editor.closest(".ConvoMain")?.querySelector(".ConvoComposer__editing"));
-      }
-      const PICKER_SELECTORS = [
-        ".StickerEmojiMenuPopper__content",
-        ".StickerEmojiMenu",
-        ".ConvoComposer__stickersPanel",
-        ".ConvoComposer__mentionAutocomplete",
-        '[role="listbox"]'
-      ];
-      function isPickerOpenIn(root2) {
-        return PICKER_SELECTORS.some(
-          (selector) => Array.from(root2.querySelectorAll(selector)).some((element) => element.getClientRects().length > 0)
-        );
       }
       function selectionCollapsed() {
         const selection = window.getSelection();
@@ -12735,7 +13885,8 @@ sortAndLimitResults(results, limit) {
           "End"
         ].includes(event.key);
       }
-      function invalidate() {
+      function invalidate(options = {}) {
+        stopLoadingTicker();
         requestController?.abort();
         requestController = null;
         if (debounceTimer !== void 0) {
@@ -12743,8 +13894,31 @@ sortAndLimitResults(results, limit) {
           debounceTimer = void 0;
         }
         requestDraft = null;
+        requestKey = null;
+        panelChoice = "auto";
+        hiddenVariants = null;
+        if (!options.keepSuggestedImages) {
+          clearSuggestedImages();
+        }
         state = IDLE_STATE;
+        hideUi();
+      }
+      function hideUi() {
         ui?.hide();
+        stickerCatalog?.onSuggestionPanelVisibility?.(false);
+      }
+      function markUiVisible() {
+        stickerCatalog?.onSuggestionPanelVisibility?.(true);
+      }
+      function clearSuggestedImagesFor(catalog, images) {
+        if (!images.size) {
+          return images;
+        }
+        catalog?.onSuggestedImages?.([]);
+        return new Map();
+      }
+      function clearSuggestedImages() {
+        suggestedImages = clearSuggestedImagesFor(stickerCatalog, suggestedImages);
       }
       function schedule(editor, delay = 350) {
         if (debounceTimer !== void 0) {
@@ -12754,6 +13928,26 @@ sortAndLimitResults(results, limit) {
           debounceTimer = void 0;
           void runRequest(editor, false);
         }, delay);
+      }
+      function stopLoadingTicker() {
+        if (loadingTimer !== void 0) {
+          clearInterval(loadingTimer);
+          loadingTimer = void 0;
+        }
+      }
+      function startLoadingTicker(requestId) {
+        stopLoadingTicker();
+        const startedAt = Date.now();
+        loadingTimer = setInterval(() => {
+          const seconds = Math.max(0, Math.round((Date.now() - startedAt) / 1e3));
+          const next = tickLoading(state, requestId, loadingPhase, seconds);
+          if (!next) {
+            stopLoadingTicker();
+            return;
+          }
+          state = next;
+          render$2();
+        }, 1e3);
       }
       function onInput(event) {
         const editor = editorFromEvent(event);
@@ -12766,7 +13960,8 @@ sortAndLimitResults(results, limit) {
         }
         invalidate();
         currentEditor = editor;
-        schedule(editor);
+        const draft = currentDraft(editor);
+        schedule(editor, (draft.before + draft.after).trim() ? 350 : 900);
       }
       function onBeforeInput(event) {
         const editor = editorFromEvent(event);
@@ -12796,8 +13991,22 @@ sortAndLimitResults(results, limit) {
           return;
         }
         currentEditor = editor;
-        emptyRequestedForFocus = false;
         const draft = currentDraft(editor);
+        const peerId = VKLocation.getPeerId();
+        const key = peerId !== void 0 ? draftKey(peerId, draft.before, draft.after) : null;
+        const decision = resolveFocusRestore({
+          status: state.status,
+          variantsCount: state.variants.length,
+          hasRequestKey: requestKey !== null,
+          sameDraft: requestKey !== null && requestKey === key,
+          editing: isEditing(editor)
+        });
+        if (decision === "invalidate") {
+          invalidate();
+        } else if (decision === "restore") {
+          render$2();
+          return;
+        }
         if (!(draft.before + draft.after).trim()) {
           schedule(editor, 600);
         }
@@ -12808,9 +14017,18 @@ sortAndLimitResults(results, limit) {
           return;
         }
         setTimeout(() => {
-          if (!isFocused(editor)) {
-            invalidate();
+          if (isFocused(editor)) {
+            return;
           }
+          const decision = resolveFocusOut(state.status, state.variants.length, document.hidden);
+          if (decision === "keep") {
+            return;
+          }
+          if (decision === "hide-only") {
+            hideUi();
+            return;
+          }
+          invalidate();
         }, 0);
       }
       function onSelectionChange() {
@@ -12827,16 +14045,33 @@ sortAndLimitResults(results, limit) {
         }
       }
       function onKeyDown(event) {
-        const editor = editorFromEvent(event);
+        let editor = editorFromEvent(event);
         if (!editor) {
-          return;
+          if (isPlainCtrlSpace(event)) {
+            const target = adoptComposerTarget();
+            if (target) {
+              target.focus();
+              placeCaretAtEnd(target);
+              editor = target;
+            }
+          }
+          if (!editor) {
+            return;
+          }
         }
         currentEditor = editor;
         const action = resolveKeyAction(event, {
-          panelVisible: state.variants.length > 0 || state.status === "info",
-          variantsCount: state.variants.length,
-          requestInFlight: state.status === "loading"
+          panelOpen: isPanelOpen(),
+          variantsCount: state.variants.length
         });
+        const digit = resolveDigitSelect(event, state.variants.length);
+        if (digit !== null && isPanelOpen()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          state = reduceSuggestion(state, { type: "select", index: digit });
+          render$2();
+          return;
+        }
         switch (action) {
           case "accept":
             event.preventDefault();
@@ -12845,43 +14080,106 @@ sortAndLimitResults(results, limit) {
             return;
           case "next":
             event.preventDefault();
+            event.stopImmediatePropagation();
             state = reduceSuggestion(state, { type: "next" });
             render$2();
             return;
           case "prev":
             event.preventDefault();
+            event.stopImmediatePropagation();
             state = reduceSuggestion(state, { type: "prev" });
             render$2();
             return;
           case "dismiss":
             event.preventDefault();
             event.stopImmediatePropagation();
-            dismissedKey = draftKey(
-              VKLocation.getPeerId() ?? 0,
-              currentDraft(editor).before,
-              currentDraft(editor).after
-            );
-            invalidate();
+            panelChoice = "closed";
+            stickerCatalog?.hideStickers?.();
+            render$2();
             return;
-          case "request":
+          case "request": {
             event.preventDefault();
             event.stopImmediatePropagation();
+            const draft = currentDraft(editor);
+            const key = draftKey(VKLocation.getPeerId() ?? 0, draft.before, draft.after);
+            if (stickerCatalog?.showStickers) {
+              const fresh2 = freshHiddenVariants(hiddenVariants, key);
+              const toggle = resolveSuggestionToggle({
+                textVisible: isPanelOpen(),
+                textBusy: state.status === "loading",
+                hasFreshHiddenVariants: fresh2 !== null,
+                hasVariants: state.variants.length > 0
+              });
+              if (toggle === "show-stickers") {
+                if (!stickerCatalog.showStickers()) {
+                  return;
+                }
+                const ready = state.status === "ready" && state.variants.length ? { draftKey: key, variants: state.variants, selected: state.selected } : null;
+                invalidate({ keepSuggestedImages: true });
+                hiddenVariants = ready;
+                hideUi();
+                return;
+              }
+              stickerCatalog.hideStickers?.();
+              if (toggle === "show-text-panel") {
+                panelChoice = "open";
+                render$2();
+                return;
+              }
+              if (toggle === "show-text-restored" && fresh2) {
+                requestDraft = draft.before;
+                requestKey = key;
+                panelChoice = "open";
+                state = { status: "ready", variants: fresh2.variants, selected: fresh2.selected };
+                render$2();
+                return;
+              }
+              invalidate();
+              void runRequest(editor, true);
+              return;
+            }
+            if (!isPanelOpen() && state.variants.length) {
+              panelChoice = "open";
+              render$2();
+              return;
+            }
+            const fresh = hiddenVariants && hiddenVariants.draftKey === key ? hiddenVariants : null;
+            const decision = resolveCtrlSpaceAction({
+              panelVisible: isPanelOpen(),
+              hasFreshVariants: fresh !== null
+            });
+            if (decision === "show" && fresh) {
+              requestDraft = draft.before;
+              requestKey = key;
+              state = { status: "ready", variants: fresh.variants, selected: fresh.selected };
+              render$2();
+              return;
+            }
+            hiddenVariants = null;
             invalidate();
             void runRequest(editor, true);
             return;
+          }
           default:
             if (hasDraftModifyingKey(event)) {
               invalidate();
             }
         }
       }
-      function onPageHide() {
-        resetComposerAutocomplete();
-      }
-      function onVisibilityChange() {
-        if (document.hidden) {
-          resetComposerAutocomplete();
+      function onHistoryChange() {
+        if (!currentEditor || !isFocused(currentEditor) || composing) {
+          return;
         }
+        const draft = currentDraft(currentEditor);
+        if ((draft.before + draft.after).trim()) {
+          return;
+        }
+        invalidate();
+        schedule(currentEditor, 600);
+      }
+      function onPageHide() {
+        resetHistoryStickers();
+        resetComposerAutocomplete();
       }
       async function runRequest(editor, manual) {
         if (!settings) {
@@ -12892,8 +14190,11 @@ sortAndLimitResults(results, limit) {
           return;
         }
         const draft = currentDraft(editor);
+        const replyTo = getComposerReplyText(editor);
         const key = draftKey(peerId, draft.before, draft.after);
-        const allowed = shouldRequest({
+        const wholeEmpty = !(draft.before + draft.after).trim();
+        const cooldownLeft = wholeEmpty ? emptyRequestDelay(emptyRequestAt.get(peerId), Date.now()) : 0;
+        const predicate = {
           manual,
           enabled: settings.enabled,
           focused: isFocused(editor),
@@ -12902,25 +14203,42 @@ sortAndLimitResults(results, limit) {
           editing: isEditing(editor),
 pickerOpen: isPickerOpenIn(document),
           draftLength: draft.before.trim().length,
-          wholeEmpty: !(draft.before + draft.after).trim(),
-          focusTrigger: !emptyRequestedForFocus,
-          dismissedForDraft: dismissedKey === key
-        });
+          wholeEmpty,
+          focusTrigger: cooldownLeft === 0,
+          alreadyShown: isAutocompletePanelVisible() || state.status === "loading" || state.status === "streaming"
+        };
+        const allowed = shouldRequest(predicate);
         if (!allowed) {
+          if (!manual && wholeEmpty && cooldownLeft > 0 && shouldRequest({ ...predicate, focusTrigger: true })) {
+            schedule(editor, cooldownLeft);
+          }
           return;
         }
-        if (manual) {
-          dismissedKey = null;
-        } else if (!(draft.before + draft.after).trim()) {
-          emptyRequestedForFocus = true;
+        if (wholeEmpty) {
+          emptyRequestAt.delete(peerId);
+          emptyRequestAt.set(peerId, Date.now());
+          if (emptyRequestAt.size > EMPTY_REQUEST_PEERS_LIMIT) {
+            const oldest = emptyRequestAt.keys().next().value;
+            if (oldest !== void 0) {
+              emptyRequestAt.delete(oldest);
+            }
+          }
         }
         requestController?.abort();
         const controller = new AbortController();
         requestController = controller;
         const requestId = ++requestSeq;
         requestDraft = draft.before;
+        requestKey = key;
+        if (manual) {
+          panelChoice = "open";
+        }
+        loadingPhase = "request";
         state = reduceSuggestion(state, { type: "request", requestId, info: manual ? "Загрузка…" : void 0 });
         render$2();
+        if (manual) {
+          startLoadingTicker(requestId);
+        }
         if (!settings.apiKey) {
           if (manual) {
             state = reduceSuggestion(state, { type: "info", text: "API-ключ не задан - откройте настройки VK Fix" });
@@ -12946,6 +14264,7 @@ pickerOpen: isPickerOpenIn(document),
         });
         let modelScope;
         try {
+          loadingPhase = "context";
           const contextLength = await getContextLength(activeSettings, contextScope.signal);
           const budget = computeCharBudget(activeSettings.maxContextChars, contextLength);
           const context = await readHistory(peerId, {
@@ -12983,17 +14302,21 @@ pickerOpen: isPickerOpenIn(document),
           const makePrompt = (maxChars) => buildPrompt({
             draftBefore: draft.before,
             draftAfter: draft.after,
+            replyTo,
             messages: context.messages,
             title: context.title,
+            ownerName: context.ownerName,
+            ownerId: context.ownerId,
             maxChars,
             variants: activeSettings.variants,
             imageDataUrls
           });
           contextScope.clear();
+          loadingPhase = "model";
           modelScope = withTimeout$1(controller.signal, 6e4, () => {
             timeoutPhase = "model";
           });
-          await requestWithRetry(activeSettings, makePrompt, budget, modelScope.signal, requestId, draft.before, draft.after, manual);
+          await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual);
         } catch (error) {
           if (isAbortError(error)) {
             if (!controller.signal.aborted) {
@@ -13012,6 +14335,7 @@ pickerOpen: isPickerOpenIn(document),
           state = reduceSuggestion(state, manual ? { type: "fail", requestId, message: "Ошибка запроса - проверьте API URL, ключ и модель" } : { type: "fail", requestId });
           render$2();
         } finally {
+          stopLoadingTicker();
           contextScope.clear();
           modelScope?.clear();
           if (requestController === controller) {
@@ -13019,23 +14343,42 @@ pickerOpen: isPickerOpenIn(document),
           }
         }
       }
-      async function requestWithRetry(activeSettings, makePrompt, budget, signal, requestId, draft, draftAfter, manual) {
+      async function requestWithRetry(activeSettings, makePrompt, budget, contextLength, signal, requestId, draft, draftAfter, manual) {
         const run = async (maxChars) => {
           const prompt = makePrompt(maxChars);
+          const promptTokens = estimatePromptTokens(prompt);
           Logger.info("composerAutocomplete: промпт", {
             messages: prompt.usedMessages,
             dropped: prompt.droppedMessages,
-            tokens: estimatePromptTokens(prompt)
+            tokens: promptTokens,
+            replyChars: prompt.replyChars
           });
           return requestVariants({
-            settings: activeSettings,
+
+settings: {
+              ...activeSettings,
+              maxSuggestionTokens: answerTokenBudget({
+                maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN),
+                variants: activeSettings.variants,
+                promptTokens,
+                contextLength
+              })
+            },
             messages: prompt.messages,
+            responseFormat: buildResponseFormat(activeSettings.variants),
             signal,
             onVariants: (variants) => {
               if (requestId !== requestSeq || signal.aborted) {
                 return;
               }
-              const cleaned = variants.map((variant) => joinSuggestion(draft, cleanVariant(variant, draft), draftAfter)).filter(Boolean);
+              stopLoadingTicker();
+              const cleaned = toSuggestionVariants(variants, {
+                draft,
+                draftAfter,
+                limit: activeSettings.variants,
+                keyPrefix: requestId,
+                sent: prompt.sentTexts
+              });
               state = reduceSuggestion(state, { type: "variants", requestId, variants: cleaned });
               render$2();
             }
@@ -13056,6 +14399,51 @@ pickerOpen: isPickerOpenIn(document),
             state = reduceSuggestion(state, { type: "info", text: "Модель не предложила вариантов" });
           }
           render$2();
+          if ((draft + draftAfter).trim()) {
+            void runImageSuggestions(activeSettings, requestId, signal, draft, draftAfter);
+          }
+        }
+      }
+      async function runImageSuggestions(activeSettings, requestId, parentSignal, draft, draftAfter) {
+        if (!activeSettings.imageSuggestions || activeSettings.maxImageSuggestions <= 0 || !stickerCatalog) {
+          clearSuggestedImages();
+          return;
+        }
+        const variants = state.variants;
+        if (!variants.length || requestId !== requestSeq || parentSignal.aborted) {
+          return;
+        }
+        const scope = withTimeout$1(parentSignal, IMAGE_SUGGESTION_TIMEOUT, () => {
+          Logger.warn("composerAutocomplete: картинки к вариантам не успели за 30 с");
+        });
+        try {
+          const images = await suggestImages(
+variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${variant.text}${draftAfter}` })),
+            {
+              requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
+                settings: { ...activeSettings, maxSuggestionTokens: maxTokens },
+                messages,
+                signal,
+                responseFormat
+              }),
+              searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
+              catalogWords: stickerCatalog.getCatalogWords?.(),
+              loadImage: activeSettings.sendImages ? (url, signal) => loadImageDataUrl(url, signal) : void 0
+            },
+            { maxImages: activeSettings.maxImageSuggestions },
+            scope.signal
+          );
+          if (!images.size || requestId !== requestSeq || scope.signal.aborted) {
+            return;
+          }
+          suggestedImages = images;
+          stickerCatalog?.onSuggestedImages?.([...images.values()]);
+        } catch (error) {
+          if (!isAbortError(error)) {
+            Logger.error("composerAutocomplete: ошибка подбора картинок", error);
+          }
+        } finally {
+          scope.clear();
         }
       }
       function render$2() {
@@ -13063,36 +14451,65 @@ pickerOpen: isPickerOpenIn(document),
           return;
         }
         const editor = currentEditor;
-        const caret = caretRect();
+        const caret = isFocused(editor) ? caretRect(editor) : null;
         if (!caret) {
-          ui.hide();
+          hideUi();
           return;
         }
         const caretLike = toRect(caret);
         const editorLike = toRect(editor.getBoundingClientRect());
-        if (state.status === "loading" && state.info) {
-          ui.hide();
-          ui.showInfo(state.info, caretLike, editorLike, editor);
+        const mode = resolvePanelMode(panelModeInput());
+        panelChoice = nextPanelChoice(panelChoice, mode);
+        if (mode === "hidden") {
+          hideUi();
           return;
         }
-        if (state.status === "info" && state.info) {
-          ui.hide();
+        if (mode === "ghost-only") {
+          ui.showGhost(variantView(state.variants, state.selected).ghostText, caretLike, editorLike, editor);
+          ui.hidePanel();
+          stickerCatalog?.onSuggestionPanelVisibility?.(false);
+          return;
+        }
+        if ((state.status === "loading" || state.status === "info") && state.info) {
+          hideUi();
           ui.showInfo(state.info, caretLike, editorLike, editor);
+          markUiVisible();
           return;
         }
         if (!state.variants.length) {
-          ui.hide();
+          hideUi();
+          if (state.status === "loading" || state.status === "streaming") {
+            ui.showInfo("Загрузка…", caretLike, editorLike, editor);
+            markUiVisible();
+          }
           return;
         }
-        ui.showGhost(state.variants[state.selected] ?? "", caretLike, editorLike, editor);
-        ui.showPanel(state.variants, state.selected, caretLike, editorLike, (index) => {
-          state = reduceSuggestion(state, { type: "select", index });
-          accept();
-        }, editor);
+        const selected = variantView(state.variants, state.selected);
+        ui.showGhost(selected.ghostText, caretLike, editorLike, editor);
+        ui.showPanel(
+          state.variants.map((_, index) => variantView(state.variants, index).panelItem),
+          state.selected,
+          caretLike,
+          editorLike,
+          (index) => {
+            state = reduceSuggestion(state, { type: "select", index });
+            accept();
+          },
+          (hovered) => {
+            const target = nextSelection(state.selected, hovered, state.variants.length);
+            if (target === state.selected) {
+              return;
+            }
+            state = reduceSuggestion(state, { type: "select", index: target });
+            ui?.setSelected(state.selected, variantView(state.variants, state.selected).ghostText);
+          },
+          editor
+        );
+        markUiVisible();
       }
-      function caretRect() {
+      function caretRect(editor) {
         const selection = window.getSelection();
-        if (!selection || selection.rangeCount === 0) {
+        if (!selection || selection.rangeCount === 0 || !editor.contains(selection.getRangeAt(0).startContainer)) {
           return null;
         }
         const range = selection.getRangeAt(0).cloneRange();
@@ -13105,20 +14522,16 @@ pickerOpen: isPickerOpenIn(document),
         return rect;
       }
       function accept() {
-        const variant = state.variants[state.selected];
+        const variant = state.variants[state.selected]?.text;
         if (!variant || !currentEditor) {
           return;
         }
         if (!shouldAcceptSuggestion(requestDraft, getComposerTextBeforeCaret(currentEditor), selectionCollapsed())) {
-          state = IDLE_STATE;
-          requestDraft = null;
-          ui?.hide();
+          invalidate({ keepSuggestedImages: true });
           return;
         }
         const editor = currentEditor;
-        state = IDLE_STATE;
-        requestDraft = null;
-        ui?.hide();
+        invalidate();
         suppressNextInput = true;
         insertText(editor, variant);
         setTimeout(() => {
@@ -13158,6 +14571,7 @@ pickerOpen: isPickerOpenIn(document),
         editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
         return true;
       }
+      const CATALOG_WORDS_LIMIT = 80;
       const STICKERS_POPUP_LIMIT = 30;
       const PHOTOS_GET_COUNT = 1e3;
       const MESSENGER_RENDER_TIMEOUT_MS = 15e3;
@@ -13168,7 +14582,9 @@ pickerOpen: isPickerOpenIn(document),
       const convoMainComposer = ref(null);
       const composerInputInput = ref(null);
       const messageText = ref("");
-      const debounceShowStickers = debounce(showStickers, 200);
+      const debounceShowStickers = debounce((text, generation) => {
+        void showStickers(text, generation);
+      }, 200);
       const photoCache = PhotoCache.getInstance();
       let albumIds;
       let needUpdatePhotos = true;
@@ -13186,6 +14602,11 @@ pickerOpen: isPickerOpenIn(document),
       const stickersStore = shallowReactive({
         photos: [],
         stickers: [],
+        suggested: [],
+        popupSuppressed: false,
+        suggestionPanelVisible: false,
+        draftEmpty: true,
+        stickersGeneration: 0,
         onLoadFailed: async (sticker) => {
           if (isReloadingFailedPhotos || albumIds === void 0) {
             return;
@@ -13227,7 +14648,9 @@ pickerOpen: isPickerOpenIn(document),
           }, 200);
           if (composerInputInput.value) {
             composerInputInput.value.textContent = "";
+            stickersStore.draftEmpty = true;
           }
+          clearHistoryStickersForPeer(peerId);
           if (cmid !== void 0) {
             const resetEl = popupStickerEl.value.querySelector(".Composer__button.ComposerOverMessage__close");
             Logger.info("onSendSticker: resetEl", resetEl);
@@ -13235,6 +14658,22 @@ pickerOpen: isPickerOpenIn(document),
           }
         }
       });
+      function dispatchStickerPopup(event) {
+        const next = reduceStickerPopup({
+          stickers: stickersStore.stickers,
+          popupSuppressed: stickersStore.popupSuppressed,
+          generation: stickersStore.stickersGeneration
+        }, event);
+        stickersStore.stickers = next.stickers;
+        stickersStore.popupSuppressed = next.popupSuppressed;
+        stickersStore.stickersGeneration = next.generation;
+      }
+      function hideStickers() {
+        clearSuggestedImages();
+        dispatchStickerPopup({ type: "escape" });
+      }
+      const galleryHistory = shallowReactive({ ...EMPTY_GALLERY_HISTORY });
+      const catalogWords = computed(() => getTopStickerWords(stickersStore.photos, CATALOG_WORDS_LIMIT));
       const galleryState = shallowReactive({
         visible: false,
         onSendSticker: async (sticker) => {
@@ -13246,10 +14685,12 @@ pickerOpen: isPickerOpenIn(document),
           return;
         }
         if (e.key === "Escape" || e.key === "Enter" || !composerInputInput.value) {
-          if (stickersStore.stickers.length) {
-            if (e.key === "Escape") {
+          if (e.key === "Escape") {
+            if (stickerPopupVisible()) {
               e.stopPropagation();
             }
+            hideStickers();
+          } else if (stickersStore.stickers.length) {
             stickersStore.stickers = [];
           }
           return;
@@ -13263,10 +14704,11 @@ pickerOpen: isPickerOpenIn(document),
           if (currentText === newText) {
             return;
           }
+          dispatchStickerPopup({ type: "input" });
           stickersStore.stickers = [];
           messageText.value = newText;
-          debounceShowStickers(newText);
-          Logger.info(`messenger: keydown ${e.key}, text: ${getComposerText(composerInputInput.value)}`);
+          debounceShowStickers(newText, stickersStore.stickersGeneration);
+          Logger.info(`messenger: keydown ${e.key}, text: ${newText}`);
         });
       }, { capture: true });
       useEventListener("keydown", (e) => {
@@ -13280,23 +14722,41 @@ pickerOpen: isPickerOpenIn(document),
           return;
         }
         e.preventDefault();
-        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (!galleryState.visible && stickersStore.photos.length) {
+          requestHistoryStickers();
+        }
         galleryState.visible = !galleryState.visible;
       }, { capture: true });
+      function isMessengerContext() {
+        const active = document.activeElement;
+        if (!active || active === document.body || active === document.documentElement) {
+          return true;
+        }
+        return Boolean(active.closest(".ConvoMain"));
+      }
+      function stickerPopupVisible() {
+        return document.querySelector(".v-photo-stickers-popup") !== null;
+      }
       useEventListener("keydown", (e) => {
-        if (e.key !== "Escape" || !galleryState.visible) {
+        if (e.key !== "Escape") {
           return;
         }
         const layer = chooseEscapeLayer({
-          panelVisible: isAutocompletePanelVisible(),
-          requestInFlight: isAutocompleteBusy()
+          panelVisible: isPanelOpen(),
+          galleryVisible: galleryState.visible,
+          stickersVisible: stickerPopupVisible(),
+          stickersInContext: isMessengerContext()
         });
-        if (layer !== "gallery") {
-          return;
+        if (layer === "gallery") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          galleryState.visible = false;
+        } else if (layer === "stickers") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          hideStickers();
         }
-        e.preventDefault();
-        e.stopPropagation();
-        galleryState.visible = false;
       }, { capture: true });
       useEventListener(composerInputInput, "input", () => {
         if (albumIds !== void 0 && needUpdatePhotos) {
@@ -13389,8 +14849,29 @@ pickerOpen: isPickerOpenIn(document),
         return Boolean(composer && composer.closest(".ConvoMain"));
       }
       async function messenger() {
+        const peerId = VKLocation.getPeerId();
+        resetHistoryStickers(peerId);
+        if (galleryState.visible) {
+          requestHistoryStickers();
+        }
         stickersStore.stickers = [];
-        initComposerAutocomplete();
+        stickersStore.suggested = [];
+        initComposerAutocomplete(isEnabledPhotoStickers ? {
+          searchStickers: (query, limit) => smartStickerSearch(stickersStore.photos, query, limit),
+          onSuggestedImages: (stickers) => {
+            stickersStore.suggested = stickers;
+          },
+          onSuggestionPanelVisibility: (visible) => {
+            stickersStore.suggestionPanelVisible = visible;
+          },
+          getCatalogVersion: () => photoStickersVersion.value,
+          getCatalogWords: () => catalogWords.value,
+          onHistorySuggested: (event) => {
+            Object.assign(galleryHistory, reduceGalleryHistory(galleryHistory, event, VKLocation.getPeerId()));
+          },
+          showStickers: showStickersNow,
+          hideStickers
+        } : void 0);
         if (!isEnabledPhotoStickers) {
           return;
         }
@@ -13444,6 +14925,10 @@ pickerOpen: isPickerOpenIn(document),
         const albums = albumsResult.response.items;
         return albums.map((x) => x.id);
       }
+      function canSuggestStickers() {
+        const current = readAutocompleteSettings();
+        return current.imageSuggestions && current.maxImageSuggestions > 0;
+      }
       async function initPhotoStickers() {
         if (!isEnabledPhotoStickers || photoStickersInitState.value === true) {
           return;
@@ -13476,6 +14961,10 @@ pickerOpen: isPickerOpenIn(document),
             render: () => h(_sfc_main$3, {
               visible: galleryState.visible,
               photos: stickersStore.photos,
+              suggested: mergeSuggestedStickers(galleryHistory.stickers, stickersStore.suggested),
+              suggestedLoading: galleryHistory.loading,
+              suggestedEnabled: canSuggestStickers(),
+              suggestedOutcome: galleryHistory.outcome,
               onSendSticker: galleryState.onSendSticker,
               onClose: () => {
                 galleryState.visible = false;
@@ -13530,6 +15019,8 @@ pickerOpen: isPickerOpenIn(document),
           examples: [...photoStickersByImageKey.keys()].slice(0, 3)
         });
         photoStickersVersion.value++;
+        resetHistoryStickers();
+        Object.assign(galleryHistory, EMPTY_GALLERY_HISTORY);
         initializeStickerSearch(stickersStore.photos);
       }
       async function loadPhotos(albumIds2) {
@@ -13567,32 +15058,40 @@ pickerOpen: isPickerOpenIn(document),
         setPhotos(photos);
         Logger.info("messenger: update cache photos", photos);
       }
-      async function showStickers(text) {
-        if (text === "" || !composerInputInput.value) {
-          stickersStore.stickers = [];
-          return;
-        }
+      function applyStickersSearch(text, generation) {
         if (getConvoComposerEditing()) {
-          stickersStore.stickers = [];
-          return;
+          dispatchStickerPopup({ type: "show", generation, stickers: [] });
+          return false;
         }
-        await initPhotoStickers();
-        if (photoStickersInitState.value === false) {
-          return;
+        const empty = text.trim() === "";
+        stickersStore.draftEmpty = empty;
+        if (empty || !composerInputInput.value) {
+          dispatchStickerPopup({ type: "show", generation, stickers: [] });
+          return false;
         }
         const textLower = text.toLocaleLowerCase();
-        const words = getWords(textLower);
-        Logger.info(`messenger words`, words);
-        stickersStore.stickers = smartStickerSearch(stickersStore.photos, textLower, STICKERS_POPUP_LIMIT);
+        Logger.info(`messenger words`, getWords(textLower));
+        const found = smartStickerSearch(stickersStore.photos, textLower, STICKERS_POPUP_LIMIT);
+        dispatchStickerPopup({ type: "show", generation, stickers: found });
         if (getComposerText(composerInputInput.value) !== text) {
-          stickersStore.stickers = [];
+          dispatchStickerPopup({ type: "show", generation, stickers: [] });
         }
         Logger.info(`messenger find stickers`, stickersStore.stickers);
-        if (!stickersStore.stickers.length) {
-          Logger.info("messenger: not found stickers");
-          return;
+        return stickersStore.stickers.length + stickersStore.suggested.length > 0;
+      }
+      async function showStickers(text, generation = stickersStore.stickersGeneration) {
+        await initPhotoStickers();
+        if (photoStickersInitState.value === false) {
+          return false;
         }
-        Logger.info("messenger: found stickers", stickersStore.stickers);
+        return applyStickersSearch(text, generation);
+      }
+      function showStickersNow() {
+        if (photoStickersInitState.value !== true) {
+          return false;
+        }
+        const text = composerInputInput.value ? getComposerText(composerInputInput.value) : "";
+        return applyStickersSearch(text, stickersStore.stickersGeneration);
       }
       async function initGroupInfoTeleport() {
         if (!GlobalConfig.Config.get("groupInfoTeleport")) {
@@ -13735,6 +15234,7 @@ pickerOpen: isPickerOpenIn(document),
           messenger();
         } else {
           resetComposerAutocomplete();
+          resetHistoryStickers();
         }
         initGroupInfoTeleport();
       }
@@ -36508,7 +38008,7 @@ as: {
                     type: _ctx.field.secret ? "password" : "text",
                     "show-password-on": _ctx.field.secret ? "click" : void 0,
                     class: "v-config-field__input",
-                    placeholder: String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
+                    placeholder: _ctx.field.placeholder ?? String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
                     "onUpdate:value": updateValue
                   }, null, 8, ["id", "value", "type", "show-password-on", "placeholder"])) : createCommentVNode("", true)
                 ])
@@ -36524,7 +38024,7 @@ as: {
         }
         return target;
       };
-      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-ebfa3335"]]);
+      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-3c3a4910"]]);
       const configSections = [
         {
           id: "general",
@@ -36572,6 +38072,9 @@ as: {
             "messenger.tab-autocomplete.max-suggestion-tokens",
             "messenger.tab-autocomplete.send-images",
             "messenger.tab-autocomplete.max-images",
+            "messenger.tab-autocomplete.image-suggestions",
+            "messenger.tab-autocomplete.max-image-suggestions",
+            "messenger.tab-autocomplete.auto-panel",
             "messenger.tab-autocomplete.request-extra"
           ]
         },
@@ -36700,7 +38203,8 @@ as: {
           label: "Модель",
           type: "text",
           icon: "🤖",
-          description: "Id модели из GET /v1/models. По умолчанию - локальная Qwen4 на Strata"
+          placeholder: "пусто - первая доступная",
+          description: "Id модели из GET /v1/models. Пусто - первая доступная модель сервера"
         },
         "messenger.tab-autocomplete.variants": {
           key: "messenger.tab-autocomplete.variants",
@@ -36723,7 +38227,7 @@ as: {
         },
         "messenger.tab-autocomplete.max-suggestion-tokens": {
           key: "messenger.tab-autocomplete.max-suggestion-tokens",
-          label: "Максимум токенов на ответ (16-1024)",
+          label: "Максимум токенов на вариант (16-1024)",
           type: "text",
           icon: "✂️"
         },
@@ -36739,6 +38243,26 @@ as: {
           label: "Сколько последних картинок отправлять (0-5)",
           type: "text",
           icon: "🖼️"
+        },
+        "messenger.tab-autocomplete.image-suggestions": {
+          key: "messenger.tab-autocomplete.image-suggestions",
+          label: "Подбирать фото-стикеры по вариантам",
+          type: "checkbox",
+          icon: "🎯",
+          description: "Модель ищет стикер по ключевым словам вариантов; найденные показываются в попапе и галерее. Нужны включённые фото-стикеры. По умолчанию выключено"
+        },
+        "messenger.tab-autocomplete.max-image-suggestions": {
+          key: "messenger.tab-autocomplete.max-image-suggestions",
+          label: "Сколько фото-стикеров подбирать (0-5)",
+          type: "text",
+          icon: "🎯"
+        },
+        "messenger.tab-autocomplete.auto-panel": {
+          key: "messenger.tab-autocomplete.auto-panel",
+          label: "Открывать панель вариантов автоматически",
+          type: "checkbox",
+          icon: "📋",
+          description: "По умолчанию панель открывается только по Ctrl+Space, а автоматические подсказки показываются ghost-текстом в поле"
         },
         "messenger.tab-autocomplete.request-extra": {
           key: "messenger.tab-autocomplete.request-extra",

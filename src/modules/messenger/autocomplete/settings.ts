@@ -19,6 +19,10 @@ export interface AutocompleteSettings {
     maxSuggestionTokens: number;
     sendImages: boolean;
     maxImages: number;
+    imageSuggestions: boolean;
+    maxImageSuggestions: number;
+    /** Открывать панель вариантов автоматически, без Ctrl+Space */
+    autoPanel: boolean;
     requestExtra: Record<string, unknown>;
 }
 
@@ -99,13 +103,16 @@ export function readAutocompleteSettings(): AutocompleteSettings {
         enabled: boolSetting('messenger.tab-autocomplete'),
         apiUrl: textSetting('messenger.tab-autocomplete.api-url').trim().replace(/\/+$/, ''),
         apiKey: textSetting('messenger.tab-autocomplete.api-key', true).trim(),
-        model: textSetting('messenger.tab-autocomplete.model').trim(),
+        model: textSetting('messenger.tab-autocomplete.model', true).trim(),
         variants: intSetting('messenger.tab-autocomplete.variants', 1, 5),
         historyMessages: intSetting('messenger.tab-autocomplete.history-messages', 20, 1000),
         maxContextChars: intSetting('messenger.tab-autocomplete.max-context-chars', 1000, 500000),
         maxSuggestionTokens: intSetting('messenger.tab-autocomplete.max-suggestion-tokens', 16, 1024),
         sendImages: boolSetting('messenger.tab-autocomplete.send-images'),
         maxImages: intSetting('messenger.tab-autocomplete.max-images', 0, 5),
+        imageSuggestions: boolSetting('messenger.tab-autocomplete.image-suggestions'),
+        maxImageSuggestions: intSetting('messenger.tab-autocomplete.max-image-suggestions', 0, 5),
+        autoPanel: boolSetting('messenger.tab-autocomplete.auto-panel'),
         requestExtra: parseRequestExtra(
             textSetting('messenger.tab-autocomplete.request-extra'),
             message => Logger.warn(message),

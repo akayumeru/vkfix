@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest'
-import {buildPrompt, buildSystemPrompt, estimatePromptTokens, formatChatMessage, trimHistory} from './prompt'
+import {buildMoodInstruction, buildPrompt, buildSystemPrompt, estimatePromptTokens, footerReserve, formatChatMessage, splitMoodLines, splitMoodTag, trimHistory} from './prompt'
 import {ChatMessage} from './chatHistory'
 
 function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
@@ -60,8 +60,48 @@ describe('prompt: trimHistory', () => {
 })
 
 describe('prompt: buildPrompt', () => {
-  it('в system есть правило для каретки в начале непустого текста', () => {
-    expect(buildSystemPrompt(3)).toContain('после каретки есть текст')
+  it('в system есть правило для каретки внутри черновика', () => {
+    expect(buildSystemPrompt(3)).toContain('каретка ▌')
+  })
+
+  it('splitMoodTag снимает известный тег и не трогает неизвестный', () => {
+    expect(splitMoodTag('[смешное] ахаха')).toMatchObject({text: 'ахаха', moodId: 'funny', moodLabel: 'Смешное'})
+    expect(splitMoodTag('[что-то] текст')).toEqual({text: '[что-то] текст'})
+    expect(splitMoodTag('без тега')).toEqual({text: 'без тега'})
+  })
+
+  it('splitMoodTag понимает формы без скобок', () => {
+    expect(splitMoodTag('полезное: вот так')).toMatchObject({text: 'вот так', moodId: 'useful'})
+    expect(splitMoodTag('.смешное ахаха')).toMatchObject({text: 'ахаха', moodId: 'funny'})
+  })
+
+  it('splitMoodLines режет один вариант с несколькими настроениями', () => {
+    expect(splitMoodLines('[полезное] раз\nпродолжение\n[смешное] два')).toEqual([
+      '[полезное] раз\nпродолжение',
+      '[смешное] два',
+    ])
+    expect(splitMoodLines('без тегов')).toEqual(['без тегов'])
+    expect(splitMoodLines('')).toEqual([])
+  })
+
+  it('buildMoodInstruction перечисляет ровно N тегов', () => {
+    expect(buildMoodInstruction(2)).toContain('полезное, смешное.')
+    expect(buildMoodInstruction(2)).not.toContain('тёплое')
+  })
+
+  it('добавляет контекст ответа перед черновиком', () => {
+    const prompt = buildPrompt({
+      draftBefore: 'точь',
+      replyTo: 'Оно слишком ублюдочное',
+      messages: [message()],
+      maxChars: 4000,
+      variants: 1,
+    })
+
+    const user = prompt.messages[1].content as string
+    expect(user).toContain('Ответ на: Оно слишком ублюдочное')
+    expect(user.endsWith('Черновик: точь')).toBe(true)
+    expect(prompt.replyChars).toBe('Оно слишком ублюдочное'.length)
   })
 
   it('для пустого поля просит хотя бы один вариант', () => {
@@ -86,11 +126,11 @@ describe('prompt: buildPrompt', () => {
     })
 
     const user = prompt.messages[1].content as string
-    expect(user).toContain('После каретки: как дела')
+    expect(user.endsWith('Черновик (▌ - каретка): ▌как дела')).toBe(true)
     expect(user).not.toContain('Поле пустое')
   })
 
-  it('кладёт черновик в конец, остаток после каретки - отдельной строкой', () => {
+  it('кладёт черновик в конец, остаток после каретки - за маркером каретки', () => {
     const prompt = buildPrompt({
       draftBefore: 'начало',
       draftAfter: 'хвост',
@@ -103,14 +143,13 @@ describe('prompt: buildPrompt', () => {
     const user = prompt.messages[1].content as string
     expect(user).toContain('Чат: Аня')
     expect(user).toContain('Аня: контекст')
-    expect(user).toContain('После каретки: хвост')
-    expect(user.endsWith('Черновик: начало')).toBe(true)
+    expect(user.endsWith('Черновик (▌ - каретка): начало▌хвост')).toBe(true)
 
     const system = prompt.messages[0].content as string
     expect(system).toContain('1-3 вариантов')
   })
 
-  it('добавляет image-части после текста', () => {
+  it('ставит image-части после истории, но до черновика', () => {
     const prompt = buildPrompt({
       draftBefore: 'да',
       messages: [],
@@ -122,9 +161,9 @@ describe('prompt: buildPrompt', () => {
     const content = prompt.messages[1].content
     expect(Array.isArray(content)).toBe(true)
     if (Array.isArray(content)) {
-      expect(content[0].type).toBe('text')
-      expect(content[1]).toEqual({type: 'text', text: 'Фото из чата:'})
-      expect(content[2]).toEqual({type: 'image_url', image_url: {url: 'data:image/jpeg;base64,AAA'}})
+      expect(content[0]).toMatchObject({type: 'text', text: expect.stringMatching(/Фото из чата:$/)})
+      expect(content[1]).toEqual({type: 'image_url', image_url: {url: 'data:image/jpeg;base64,AAA'}})
+      expect(content[2]).toEqual({type: 'text', text: expect.stringMatching(/Черновик: да$/)})
     }
   })
 
@@ -142,5 +181,67 @@ describe('prompt: buildPrompt', () => {
     expect(prompt.droppedMessages).toBeGreaterThan(0)
     expect(prompt.messages[1].content.toString().length).toBeLessThanOrEqual(1000)
     expect(estimatePromptTokens(prompt)).toBeGreaterThan(0)
+  })
+})
+
+describe('prompt: стабильный префикс для prompt-cache', () => {
+  const history = Array.from({length: 60}, (_, index) =>
+    message({id: `id${index}`, text: `сообщение ${index} `.repeat(6)}))
+
+  function historyPart(draft: string): string {
+    const prompt = buildPrompt({draftBefore: draft, messages: history, maxChars: 4000, variants: 3})
+    return (prompt.messages[1].content as string).split('\n\nЧерновик:')[0]
+  }
+
+  it('бюджет истории не зависит от длины черновика', () => {
+    expect(historyPart('короткий')).toBe(historyPart('короткий '.repeat(30)))
+  })
+
+  it('длинный черновик по-прежнему учитывается целиком', () => {
+    const prompt = buildPrompt({
+      draftBefore: 'а'.repeat(1200),
+      messages: history,
+      maxChars: 4000,
+      variants: 1,
+    })
+
+    const total = (prompt.messages[0].content as string).length + (prompt.messages[1].content as string).length
+    expect(total).toBeLessThanOrEqual(4000)
+  })
+
+  it('footerReserve: половина свободного места на маленьком бюджете', () => {
+    // 1000 - 850 = 150 свободных -> не больше 75
+    expect(footerReserve(1000, 850)).toBe(75)
+  })
+
+  it('footerReserve: десятая часть в середине и потолок 2000', () => {
+    expect(footerReserve(4000)).toBe(400)
+    expect(footerReserve(10000)).toBe(1000)
+    expect(footerReserve(64000)).toBe(2000)
+  })
+})
+
+describe('prompt: кто пользователь', () => {
+  const base = {draftBefore: 'привет', messages: [message()], maxChars: 4000, variants: 1}
+
+  it('легенда с именем и id отличает пользователя от собеседников', () => {
+    const user = buildPrompt({...base, ownerName: 'Иван Менделеев', ownerId: 171882202})
+      .messages[1].content as string
+
+    expect(user).toContain('«Я» - сообщения пользователя Иван Менделеев (id 171882202)')
+    expect(user).toContain('остальные авторы - собеседники, даже если имя совпадает')
+  })
+
+  it('без данных - легенда без имени и id', () => {
+    const user = buildPrompt(base).messages[1].content as string
+
+    expect(user).toContain('«Я» - сообщения пользователя; остальные авторы - собеседники')
+  })
+
+  it('легенда в стабильном префиксе и не зависит от черновика', () => {
+    const prefix = (draftBefore: string) => (buildPrompt({...base, draftBefore, ownerName: 'Иван', ownerId: 7})
+      .messages[1].content as string).split('\n\nЧерновик:')[0]
+
+    expect(prefix('а')).toBe(prefix('а'.repeat(200)))
   })
 })

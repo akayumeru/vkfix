@@ -3,7 +3,7 @@ import {pvAddons} from '../pvAddons';
 
 import {appActions} from "../appActions";
 import {messenger} from "../messenger/messenger";
-import {resetComposerAutocomplete} from "../messenger/autocomplete/composerAutocomplete";
+import {resetComposerAutocomplete, resetHistoryStickers} from "../messenger/autocomplete/composerAutocomplete";
 import {Logger} from "../../classes/Logger";
 import {initGroupInfoTeleport} from "../groupInfoTeleport";
 
@@ -37,6 +37,7 @@ export function locationMutations() {
     } else {
         // ушли из диалога - отменяем подсказку и prefetch истории
         resetComposerAutocomplete()
+        resetHistoryStickers()
     }
 
 
