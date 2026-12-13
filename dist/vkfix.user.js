@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.7
+// @version      2.8
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;top:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--efde7608);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--fd9ea5c6)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__ai{position:absolute;top:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-photo-stickers-gallery__status{color:#ffffff80;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__skeleton{border-radius:8px;background:#ffffff0f;animation:v-photo-stickers-pulse 1.4s ease-in-out infinite}@keyframes v-photo-stickers-pulse{0%,to{opacity:.55}50%{opacity:1}}@media(prefers-reduced-motion:reduce){.v-photo-stickers-gallery__skeleton{animation:none}}.v-config-field[data-v-3c3a4910]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-3c3a4910]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-3c3a4910]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-3c3a4910]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-3c3a4910]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-3c3a4910]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-3c3a4910]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-3c3a4910]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-3c3a4910]{flex-shrink:0}.v-config-field__input[data-v-3c3a4910] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-3c3a4910]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-3c3a4910]{width:100%}.v-config-field--checkbox[data-v-3c3a4910]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;bottom:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--64ef55a0);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--08026d5e)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-3c3a4910]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-3c3a4910]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-3c3a4910]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-3c3a4910]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-3c3a4910]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-3c3a4910]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-3c3a4910]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-3c3a4910]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-3c3a4910]{flex-shrink:0}.v-config-field__input[data-v-3c3a4910] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-3c3a4910]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-3c3a4910]{width:100%}.v-config-field--checkbox[data-v-3c3a4910]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-BcKupA6J.js"(exports$1, module) {
+    "index-DwKD7-TC.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -42,6 +42,7 @@
         "messenger.photo-stickers": false,
         "messenger.photo-stickers.albums": "-15,",
         "messenger.tab-autocomplete": false,
+        "messenger.tab-autocomplete.text-variants": true,
         "messenger.tab-autocomplete.api-url": "http://127.0.0.1:47831/v1",
         "messenger.tab-autocomplete.api-key": "",
         "messenger.tab-autocomplete.model": "qwen4-35b-a3b-gsq-rco-iq3_s",
@@ -9586,8 +9587,8 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         emits: ["sendSticker", "loadFailed"],
         setup(__props, { emit: __emit }) {
           useCssVars((_ctx) => ({
-            "efde7608": textWidth.value,
-            "fd9ea5c6": PLACEHOLDER_WIDTH
+            "64ef55a0": textWidth.value,
+            "08026d5e": PLACEHOLDER_WIDTH
           }));
           const props = __props;
           const emit2 = __emit;
@@ -9769,7 +9770,6 @@ minWeakCoverage: 0.25,
         },
         validation: {
           minQueryLength: 1,
-          maxQueryLength: 50,
           allowSingleLetter: false
         }
       };
@@ -10289,16 +10289,10 @@ validate(query) {
           }
           const emojiQuery = normalizedQuery.replace(/[\s\u200D]/g, "");
           if (emojiQuery.length > 0 && isEmojiOnly(emojiQuery)) {
-            if (normalizedQuery.length > this.rules.maxQueryLength) {
-              return { isValid: false, reason: "Query too long" };
-            }
             return { isValid: true };
           }
           if (normalizedQuery.length < this.rules.minQueryLength) {
             return { isValid: false, reason: "Query too short" };
-          }
-          if (normalizedQuery.length > this.rules.maxQueryLength) {
-            return { isValid: false, reason: "Query too long" };
           }
           if (normalizedQuery.startsWith("/")) {
             return { isValid: false, reason: "Command detected" };
@@ -10871,81 +10865,19 @@ sortAndLimitResults(results, limit) {
       function getTopStickerEmoji(stickers, limit) {
         return topByStickerCount(stickers, extractEmojiChars, limit);
       }
-      function getTopStickerWords(stickers, limit) {
-        return topByStickerCount(stickers, (text) => text.match(/[\p{L}\d]{3,}/gu) ?? [], limit);
-      }
-      const EMPTY_GALLERY_HISTORY = {
-        requestId: 0,
-        loading: false,
-        outcome: "idle",
-        stickers: []
-      };
-      function reduceGalleryHistory(state2, event, currentPeerId) {
-        if (event.reset) {
-          return { ...EMPTY_GALLERY_HISTORY, requestId: event.requestId };
-        }
-        if (event.peerId === void 0 || event.peerId !== currentPeerId) {
-          return state2;
-        }
-        if (event.requestId < state2.requestId) {
-          return state2;
-        }
-        if (event.loading) {
-          return { ...state2, peerId: event.peerId, requestId: event.requestId, loading: true, outcome: "idle" };
-        }
-        const stickers = event.stickers ?? state2.stickers;
-        const outcome = event.stickers === void 0 ? state2.stickers.length ? "ready" : "unavailable" : event.stickers.length ? "ready" : "empty";
-        return {
-          peerId: event.peerId,
-          requestId: event.requestId,
-          loading: false,
-          outcome,
-          stickers
-        };
-      }
-      function mergeSuggestedStickers(history, variants) {
-        return uniqBy([...history, ...variants], (sticker) => sticker.photo.id);
-      }
-      const GALLERY_SUGGESTED_SLOTS = 5;
-      function gallerySlots(input) {
-        const enabled = input.suggestedEnabled ?? true;
-        const searching = input.searchQuery.trim() !== "";
-        const status = input.suggestedLoading && !searching;
-        const skeletons = status && input.suggestedCount === 0 ? GALLERY_SUGGESTED_SLOTS : 0;
-        const empty = input.resultCount === 0 && (searching || !input.suggestedLoading);
-        const note = !enabled || searching || input.suggestedLoading ? null : input.suggestedOutcome === "empty" ? "Ничего не подобралось" : input.suggestedOutcome === "unavailable" ? "Не удалось подобрать" : null;
-        return { skeletons, status, empty, note };
-      }
       const _hoisted_1$3 = { class: "v-photo-stickers-gallery__header" };
       const _hoisted_2$1 = ["value"];
       const _hoisted_3$1 = { class: "v-photo-stickers-gallery__count" };
       const _hoisted_4$1 = {
         key: 0,
-        class: "v-photo-stickers-gallery__status",
-        role: "status",
-        "aria-live": "polite"
-      };
-      const _hoisted_5$1 = {
-        key: 1,
-        class: "v-photo-stickers-gallery__status",
-        role: "status",
-        "aria-live": "polite"
-      };
-      const _hoisted_6 = {
-        key: 0,
         class: "v-photo-stickers-gallery__emoji-panel"
       };
-      const _hoisted_7 = ["aria-pressed", "title", "onClick"];
-      const _hoisted_8 = ["href", "onClick"];
-      const _hoisted_9 = { class: "v-photo-stickers-gallery__img-wrap" };
-      const _hoisted_10 = ["src", "alt"];
-      const _hoisted_11 = { class: "v-photo-stickers-gallery__label" };
-      const _hoisted_12 = {
-        key: 0,
-        class: "v-photo-stickers-gallery__ai",
-        "aria-hidden": "true"
-      };
-      const _hoisted_13 = {
+      const _hoisted_5$1 = ["aria-pressed", "title", "onClick"];
+      const _hoisted_6 = ["href", "onClick"];
+      const _hoisted_7 = { class: "v-photo-stickers-gallery__img-wrap" };
+      const _hoisted_8 = ["src", "alt"];
+      const _hoisted_9 = { class: "v-photo-stickers-gallery__label" };
+      const _hoisted_10 = {
         key: 0,
         class: "v-photo-stickers-gallery__empty"
       };
@@ -10958,11 +10890,7 @@ sortAndLimitResults(results, limit) {
         __name: "VPhotoStickersGallery",
         props: {
           visible: { type: Boolean },
-          photos: {},
-          suggested: {},
-          suggestedLoading: { type: Boolean },
-          suggestedEnabled: { type: Boolean },
-          suggestedOutcome: {}
+          photos: {}
         },
         emits: ["sendSticker", "close"],
         setup(__props, { emit: __emit }) {
@@ -10975,20 +10903,11 @@ sortAndLimitResults(results, limit) {
           const filteredStickers = computed(() => {
             const query = searchQuery.value.trim();
             if (!query) {
-              return uniqBy([...props.suggested, ...props.photos.toReversed()], (sticker) => sticker.photo.id).slice(0, visibleLimit.value);
+              return props.photos.toReversed().slice(0, visibleLimit.value);
             }
             return smartStickerSearch(props.photos, query, visibleLimit.value);
           });
           const hasMore = computed(() => filteredStickers.value.length >= visibleLimit.value);
-          const slots = computed(() => gallerySlots({
-            suggestedLoading: Boolean(props.suggestedLoading),
-            searchQuery: searchQuery.value,
-            suggestedCount: props.suggested.length,
-            resultCount: filteredStickers.value.length,
-            suggestedEnabled: props.suggestedEnabled,
-            suggestedOutcome: props.suggestedOutcome
-          }));
-          const suggestedIds = computed(() => new Set(props.suggested.map((item) => item.photo.id)));
           const topEmoji = computed(() => getTopStickerEmoji(props.photos, EMOJI_PANEL_LIMIT));
           const showEmojiPanel = computed(() => topEmoji.value.length > 0);
           function selectEmoji(emoji) {
@@ -11116,11 +11035,9 @@ sortAndLimitResults(results, limit) {
                         }, ["stop"]))
                       ]
                     }, null, 40, _hoisted_2$1),
-                    createBaseVNode("span", _hoisted_3$1, toDisplayString(filteredStickers.value.length) + toDisplayString(hasMore.value ? "+" : ""), 1),
-                    slots.value.status ? (openBlock(), createElementBlock("span", _hoisted_4$1, "Подбираю…")) : createCommentVNode("", true),
-                    slots.value.note ? (openBlock(), createElementBlock("span", _hoisted_5$1, toDisplayString(slots.value.note), 1)) : createCommentVNode("", true)
+                    createBaseVNode("span", _hoisted_3$1, toDisplayString(filteredStickers.value.length) + toDisplayString(hasMore.value ? "+" : ""), 1)
                   ]),
-                  showEmojiPanel.value ? (openBlock(), createElementBlock("div", _hoisted_6, [
+                  showEmojiPanel.value ? (openBlock(), createElementBlock("div", _hoisted_4$1, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(topEmoji.value, (emoji) => {
                       return openBlock(), createElementBlock("button", {
                         key: emoji,
@@ -11131,7 +11048,7 @@ sortAndLimitResults(results, limit) {
                         onMousedown: _cache[3] || (_cache[3] = withModifiers(() => {
                         }, ["prevent"])),
                         onClick: ($event) => selectEmoji(emoji)
-                      }, toDisplayString(emoji), 43, _hoisted_7);
+                      }, toDisplayString(emoji), 43, _hoisted_5$1);
                     }), 128))
                   ])) : createCommentVNode("", true),
                   createBaseVNode("div", {
@@ -11139,13 +11056,6 @@ sortAndLimitResults(results, limit) {
                     ref: gridEl,
                     class: "v-photo-stickers-gallery__grid"
                   }, [
-                    (openBlock(true), createElementBlock(Fragment, null, renderList(slots.value.skeletons, (n) => {
-                      return openBlock(), createElementBlock("div", {
-                        key: `skeleton-${n}`,
-                        class: "v-photo-stickers-gallery__skeleton",
-                        "aria-hidden": "true"
-                      });
-                    }), 128)),
                     (openBlock(true), createElementBlock(Fragment, null, renderList(filteredStickers.value, (sticker) => {
                       return openBlock(), createElementBlock("a", {
                         key: sticker.photo.id,
@@ -11156,7 +11066,7 @@ sortAndLimitResults(results, limit) {
                         onMousemove: onItemMouseMove,
                         onMouseleave: onItemMouseLeave
                       }, [
-                        createBaseVNode("div", _hoisted_9, [
+                        createBaseVNode("div", _hoisted_7, [
                           createBaseVNode("img", {
                             class: "v-photo-stickers-gallery__img",
                             src: unref(getPhotoStickerUrl)(sticker),
@@ -11164,13 +11074,12 @@ sortAndLimitResults(results, limit) {
                             loading: "lazy",
                             onDragstart: _cache[4] || (_cache[4] = withModifiers(() => {
                             }, ["prevent"]))
-                          }, null, 40, _hoisted_10)
+                          }, null, 40, _hoisted_8)
                         ]),
-                        createBaseVNode("div", _hoisted_11, toDisplayString(sticker.suggestions[0]), 1),
-                        suggestedIds.value.has(sticker.photo.id) ? (openBlock(), createElementBlock("span", _hoisted_12, "AI")) : createCommentVNode("", true)
-                      ], 40, _hoisted_8);
+                        createBaseVNode("div", _hoisted_9, toDisplayString(sticker.suggestions[0]), 1)
+                      ], 40, _hoisted_6);
                     }), 128)),
-                    slots.value.empty ? (openBlock(), createElementBlock("div", _hoisted_13, " Нет стикеров ")) : createCommentVNode("", true)
+                    !filteredStickers.value.length ? (openBlock(), createElementBlock("div", _hoisted_10, " Нет стикеров ")) : createCommentVNode("", true)
                   ], 512)
                 ], 36)
               ], 32)) : createCommentVNode("", true)
@@ -11314,24 +11223,6 @@ sortAndLimitResults(results, limit) {
         }
         return Math.max(0, cooldown - (now - lastAt));
       }
-      function resolveCtrlSpaceAction(input) {
-        if (input.panelVisible) {
-          return "refresh";
-        }
-        return input.hasFreshVariants ? "show" : "request";
-      }
-      function freshHiddenVariants(hidden, draftKeyValue) {
-        return hidden && hidden.draftKey === draftKeyValue ? hidden : null;
-      }
-      function resolveSuggestionToggle(input) {
-        if (input.textVisible || input.textBusy) {
-          return "show-stickers";
-        }
-        if (input.hasVariants) {
-          return "show-text-panel";
-        }
-        return input.hasFreshHiddenVariants ? "show-text-restored" : "show-text-request";
-      }
       function resolvePanelMode(input) {
         if (!input.hasContent) {
           return "hidden";
@@ -11348,32 +11239,16 @@ sortAndLimitResults(results, limit) {
         if (event.key === "Tab" && !event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && context.variantsCount > 0) {
           return "accept";
         }
-        if (event.key === "ArrowDown" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
-          return "next";
-        }
-        if (event.key === "ArrowUp" && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
-          return "prev";
-        }
         if (event.key === "Escape" && context.panelOpen) {
           return "dismiss";
         }
-        if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ")) {
+        if (isRequestHotkey(event)) {
           return "request";
         }
         return "none";
       }
-      function resolveDigitSelect(event, variantsCount) {
-        if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
-          return null;
-        }
-        if (!/^[1-9]$/.test(event.key)) {
-          return null;
-        }
-        const digit = Number(event.key);
-        if (digit > variantsCount) {
-          return null;
-        }
-        return digit - 1;
+      function isRequestHotkey(event) {
+        return Boolean(event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey) && (event.code === "Space" || event.key === " ");
       }
       function loadingMessage(phase, seconds) {
         const label = phase === "context" ? "Собираю контекст" : phase === "model" ? "Жду модель" : "Запрашиваю";
@@ -11387,6 +11262,19 @@ sortAndLimitResults(results, limit) {
       }
       function canAdoptComposer(input) {
         return !input.activeEditable && !input.overlayOpen && !input.galleryOpen;
+      }
+      function emptySuggestionMessage(input) {
+        if (!input.manual || input.stickersCount > 0) {
+          return null;
+        }
+        if (input.variantsCount === 0) {
+          return "Модель не предложила вариантов";
+        }
+        return input.textVariants ? null : "Стикеры не подобрались";
+      }
+      function isSearchPhrase(query) {
+        const words = query.trim().split(/\s+/).filter(Boolean);
+        return words.length >= 1 && words.length <= 4 && words.every((word) => /^[\p{L}]+$/u.test(word)) && words.some((word) => [...word].length >= 2);
       }
       function chooseEscapeLayer(context) {
         if (context.panelVisible) {
@@ -11433,8 +11321,7 @@ sortAndLimitResults(results, limit) {
           ghostText: variant?.text ?? "",
           panelItem: {
             text: variant?.text ?? "",
-            moodLabel: variant?.moodLabel,
-            moodEmoji: variant?.moodEmoji
+            moodLabel: variant?.moodLabel
           }
         };
       }
@@ -11467,10 +11354,6 @@ sortAndLimitResults(results, limit) {
             return { status: "info", variants: [], selected: 0, info: event.text };
           case "reset":
             return IDLE_STATE;
-          case "next":
-            return state2.variants.length ? { ...state2, selected: (state2.selected + 1) % state2.variants.length } : state2;
-          case "prev":
-            return state2.variants.length ? { ...state2, selected: (state2.selected - 1 + state2.variants.length) % state2.variants.length } : state2;
           case "select":
             return event.index >= 0 && event.index < state2.variants.length ? { ...state2, selected: event.index } : state2;
           default:
@@ -11630,9 +11513,16 @@ sortAndLimitResults(results, limit) {
             }
             continue;
           }
-          result.push({ type: key });
+          result.push(storeAttachment(key, toRecord(value)));
         }
         return result;
+      }
+      function storeAttachment(key, value) {
+        if (value?.kind === "Voice") {
+          const text = toRecord(value.transcription)?.text;
+          return { type: "audio_message", caption: typeof text === "string" && text.trim() ? text.trim() : void 0 };
+        }
+        return { type: typeof value?.kind === "string" ? value.kind.toLowerCase() : key };
       }
       function apiAttachment(raw) {
         const record = toRecord(raw);
@@ -11661,6 +11551,10 @@ sortAndLimitResults(results, limit) {
           case "doc": {
             const doc2 = toRecord(record.doc);
             return { type, caption: typeof doc2?.title === "string" ? doc2.title : void 0 };
+          }
+          case "audio_message": {
+            const transcript = toRecord(record.audio_message)?.transcript;
+            return { type, caption: typeof transcript === "string" && transcript.trim() ? transcript.trim() : void 0 };
           }
           case "link": {
             const link = toRecord(record.link);
@@ -11945,7 +11839,7 @@ sortAndLimitResults(results, limit) {
           return result?.response ?? {};
         }
       };
-      const HISTORY_CACHE_TTL$1 = 10 * 60 * 1e3;
+      const HISTORY_CACHE_TTL = 10 * 60 * 1e3;
       const HISTORY_CACHE_LIMIT = 5;
       const HISTORY_PAGE_SIZE = 200;
       const historyCache = new Map();
@@ -11993,7 +11887,7 @@ sortAndLimitResults(results, limit) {
         const limit = options.historyMessages ?? 200;
         let entry = getCached(peerId);
         let needPage = false;
-        if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL$1) {
+        if (entry && now() - entry.fetchedAt >= HISTORY_CACHE_TTL) {
           entry = { messages: entry.messages, nextCursor: void 0, fetchedAt: Number.NEGATIVE_INFINITY };
           needPage = true;
         }
@@ -12236,7 +12130,8 @@ sortAndLimitResults(results, limit) {
       }
       function readAutocompleteSettings() {
         return {
-          enabled: boolSetting("messenger.tab-autocomplete"),
+enabled: boolSetting("messenger.tab-autocomplete"),
+          textVariants: boolSetting("messenger.tab-autocomplete.text-variants"),
           apiUrl: textSetting("messenger.tab-autocomplete.api-url").trim().replace(/\/+$/, ""),
           apiKey: textSetting("messenger.tab-autocomplete.api-key", true).trim(),
           model: textSetting("messenger.tab-autocomplete.model", true).trim(),
@@ -12269,13 +12164,6 @@ sortAndLimitResults(results, limit) {
             }
           }
         };
-      }
-      function stringListFormat(count, values) {
-        return arrayFieldFormat("items", {
-          minItems: count.min ?? 0,
-          maxItems: count.max,
-          items: values ? { type: "string", enum: values } : { type: "string" }
-        });
       }
       class ApiError extends Error {
         constructor(status, body) {
@@ -12420,6 +12308,7 @@ sortAndLimitResults(results, limit) {
           }
         };
       }
+      const STICKER_MARK = "\0";
       const VARIANT_TEXT_KEYS = ["text", "variant", "content", "message", "response"];
       function variantTextFromObject(item) {
         const record = item;
@@ -12427,7 +12316,8 @@ sortAndLimitResults(results, limit) {
           const value = record[key];
           if (typeof value === "string" && value.trim()) {
             const mood = typeof record.mood === "string" ? record.mood.trim() : "";
-            return mood ? `[${mood}] ${value.trim()}` : value.trim();
+            const sticker = typeof record.sticker === "string" ? record.sticker.trim() : "";
+            return `${mood ? `[${mood}] ` : ""}${value.trim()}${sticker ? `${STICKER_MARK}${sticker}` : ""}`;
           }
         }
         const strings = Object.values(record).filter((value) => typeof value === "string" && value.trim() !== "");
@@ -12557,7 +12447,8 @@ sortAndLimitResults(results, limit) {
         const response = await fetch(url, {
           method: "POST",
           headers,
-          body: JSON.stringify(body),
+
+body: JSON.stringify(body, (_key, value) => typeof value === "string" ? value.toWellFormed() : value),
           signal
         });
         if (!response.ok) {
@@ -12726,18 +12617,20 @@ sortAndLimitResults(results, limit) {
         }
         return `- mood - настроение варианта, все разные: ${moods.map((mood) => mood.tag).join(", ")}. Настроение меняет только тон: вариант всё равно продолжает черновик.`;
       }
-      function buildResponseFormat(variants) {
+      function buildResponseFormat(variants, withSticker = false) {
         const moods = moodsFor(variants);
+        const fields = withSticker ? ["mood", "text", "sticker"] : ["mood", "text"];
         return arrayFieldFormat("variants", {
           minItems: Math.min(1, moods.length),
           maxItems: moods.length,
           items: {
             type: "object",
             additionalProperties: false,
-            required: ["mood", "text"],
+            required: fields,
             properties: {
               mood: { type: "string", enum: moods.map((mood) => mood.tag) },
-              text: { type: "string" }
+              text: { type: "string" },
+              ...withSticker && { sticker: { type: "string" } }
             }
           }
         });
@@ -12804,9 +12697,13 @@ sortAndLimitResults(results, limit) {
         }
         return parts.join(" ");
       }
-      function buildSystemPrompt(variants) {
+      function buildStickerInstruction() {
+        return `
+- sticker - фото-стикер к варианту: картинка с подписью-цитатой, которую отправят вместе с вариантом. Если в конце сообщения есть список фото-стикеров - верни номер подходящего из списка. Если списка нет - верни 2-4 ключевых слова для поиска стикера по каталогу. Выбирай, что само по себе смешно или по делу отвечает на последнее сообщение собеседника - как мем-реакция; совпадения слов мало, нужен смысл. Не выбирай стикер, чья подпись просто повторяет слово из последнего сообщения собеседника - это не реакция. "-" - если ничего не подходит, это лучше случайного стикера.`;
+      }
+      function buildSystemPrompt(variants, sticker = false) {
         return `Ты - автодополнение поля ввода в мессенджере ВКонтакте: дописываешь сообщение пользователя («Я») по истории переписки.
-Верни JSON {"variants": [{"mood": "...", "text": "..."}]} из 1-${variants} вариантов.
+Верни JSON {"variants": [{"mood": "...", "text": "..."${sticker ? ', "sticker": "..."' : ""}}]} из 1-${variants} вариантов.
 - text - всё сообщение целиком, каким его отправят: дословно начни с черновика, допиши его. Если в черновике есть каретка ▌, допиши текст на её месте, а текст после неё дословно оставь в конце; сам знак ▌ не пиши.
 - Продолжай черновик с того места, где он оборвался, даже посреди слова. Не меняй уже написанное и не начинай новую реплику.
 - Если черновик и текст после каретки пусты: короткое следующее сообщение - ответ собеседникам, а если последнее сообщение твоё, то продолжение мысли. Предложи хотя бы один вариант, если в истории есть сообщения.
@@ -12814,7 +12711,7 @@ sortAndLimitResults(results, limit) {
 - Опирайся на имена, факты и договорённости из истории; не выдумывай новых.
 - Не повторяй уже отправленные сообщения - ни свои, ни чужие.
 - Без markdown, пояснений и мета-комментариев - только текст, который человек отправит в чат.
-${buildMoodInstruction(variants)}`;
+${buildMoodInstruction(variants)}${sticker ? buildStickerInstruction() : ""}`;
       }
       function trimHistory(messages, budgetChars) {
         if (budgetChars <= 0) {
@@ -12853,37 +12750,75 @@ ${buildMoodInstruction(variants)}`;
         const wanted = Math.min(FOOTER_RESERVE_MAX, Math.max(FOOTER_RESERVE_MIN, Math.floor(maxChars / 10)));
         return Math.min(wanted, Math.floor(free / 2));
       }
-      function buildPrompt(input) {
-        const system = buildSystemPrompt(input.variants);
-        const title2 = input.title?.trim();
-        const owner = `${input.ownerName ? ` ${input.ownerName}` : ""}${input.ownerId !== void 0 ? ` (id ${input.ownerId})` : ""}`;
-        const header = `${title2 ? `Чат: ${title2}
+      const HISTORY_MIN_RESERVE = 8e3;
+      const MAX_STICKER_LIST_CHARS = 8e4;
+      const STICKER_LIST_PREFIX = "\n\nФото-стикеры (номер: подпись):\n";
+      function buildHeader(title2, ownerName, ownerId) {
+        const owner = `${ownerName ? ` ${ownerName}` : ""}${ownerId !== void 0 ? ` (id ${ownerId})` : ""}`;
+        return `${title2 ? `Чат: ${title2}
 ` : ""}История (старые → новые):
 «Я» - сообщения пользователя${owner}; остальные авторы - собеседники, даже если имя совпадает.
 `;
+      }
+      function stickerListBudget(input) {
+        const system = buildSystemPrompt(input.variants, input.sticker);
+        const header = buildHeader(input.title?.trim(), input.ownerName, input.ownerId);
+        const fixed = system.length + header.length + 16;
+        const reserve = footerReserve(input.maxChars, fixed + 16);
+        return Math.min(
+          MAX_STICKER_LIST_CHARS,
+          Math.max(0, input.maxChars - HISTORY_MIN_RESERVE - fixed - reserve - STICKER_LIST_PREFIX.length)
+        );
+      }
+      function truncateStickerCaptions(captions, maxChars) {
+        const result = [];
+        let used = 0;
+        for (const caption of captions) {
+          const length = caption.length + String(result.length + 1).length + 3;
+          if (used + length > maxChars) {
+            break;
+          }
+          used += length;
+          result.push(caption);
+        }
+        return result;
+      }
+      function buildPrompt(input) {
+        const system = buildSystemPrompt(input.variants, Boolean(input.stickerSuggestions));
+        const title2 = input.title?.trim();
+        const header = buildHeader(title2, input.ownerName, input.ownerId);
         const after = input.draftAfter?.trim();
         const lastIsOwn = input.messages.at(-1)?.isOut ?? false;
         const emptyNudge = input.draftBefore.trim() ? "" : lastIsOwn ? "\nПоле пустое, последнее сообщение - твоё и уже отправлено: предложи, чем его дополнить следующим сообщением, не повторяя его." : "\nПоле пустое: предложи, что ответить следующим сообщением.";
         const reply = input.replyTo?.trim();
         const replyLine = reply ? `
 Ответ на: ${reply}` : "";
+        const captions = truncateStickerCaptions(input.stickerCaptions ?? [], stickerListBudget({
+          maxChars: input.maxChars,
+          variants: input.variants,
+          title: title2,
+          ownerName: input.ownerName,
+          ownerId: input.ownerId,
+          sticker: Boolean(input.stickerSuggestions)
+        }));
+        const stickers = captions.length ? `${STICKER_LIST_PREFIX}${captions.map((caption, index) => `${index + 1}: ${caption}`).join("\n")}` : "";
         const footer = after ? `${replyLine}
 
 Черновик (▌ - каретка): ${input.draftBefore}▌${input.draftAfter}` : `${emptyNudge}${replyLine}
 
 Черновик: ${input.draftBefore}`;
         const fixed = system.length + header.length;
-        const reserved = fixed + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
+        const reserved = fixed + stickers.length + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
         const historyBudget = Math.max(0, input.maxChars - reserved);
         const trimmed = trimHistory(input.messages, historyBudget);
         const historyText = trimmed.messages.map((message) => formatChatMessage(message) + "\n").join("");
         const images = input.imageDataUrls ?? [];
         const content = images.length ? [
-          { type: "text", text: `${header}${historyText}
+          { type: "text", text: `${header}${historyText}${stickers}
 Фото из чата:` },
           ...images.map(buildImagePart),
           { type: "text", text: footer }
-        ] : `${header}${historyText}${footer}`;
+        ] : `${header}${historyText}${stickers}${footer}`;
         return {
           messages: [
             { role: "system", content: system },
@@ -13017,377 +12952,42 @@ ${buildMoodInstruction(variants)}`;
         }
         return 0;
       }
+      function echoKey(text) {
+        return text.toLocaleLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
+      }
+      function isLiteralEcho(captions, lastMessage) {
+        const message = echoKey(lastMessage);
+        if (!message) {
+          return false;
+        }
+        const messageWords = new Set(message.split(" "));
+        return captions.some((caption) => {
+          const key = echoKey(caption);
+          if (!key) {
+            return false;
+          }
+          if (key === message) {
+            return true;
+          }
+          const words = key.split(" ");
+          return words.length === 1 && messageWords.has(words[0]);
+        });
+      }
       function toSuggestionVariants(raw, context) {
         const { draft, draftAfter, limit, keyPrefix, sent = [] } = context;
         const checkRepeat = !draft.trim();
         return raw.flatMap(splitMoodLines).slice(0, limit).map((line, index) => {
-          const mood = splitMoodTag(unquote(line));
+          const [body, sticker = ""] = line.split(STICKER_MARK);
+          const mood = splitMoodTag(unquote(body));
+          const stickerChoice = sticker.trim();
           return {
             text: insertionText(unquote(mood.text), draft, draftAfter),
             moodLabel: mood.moodLabel,
             moodEmoji: mood.moodEmoji,
-            variantKey: `${keyPrefix}:${index}:${mood.text}`
+            variantKey: `${keyPrefix}:${index}:${mood.text}`,
+...stickerChoice && stickerChoice !== "-" && { stickerChoice }
           };
         }).filter((variant) => variant.text && !isGarbled(variant.text) && !(checkRepeat && repeatsSent(`${variant.text}${draftAfter}`, sent)));
-      }
-      const MAX_CANDIDATES = 8;
-      const CANDIDATES_PER_VARIANT = 2;
-      const SELECTION_PROMPT_CHARS = 8e3;
-      const QUERY_MAX_TOKENS = 120;
-      const SELECTION_MAX_TOKENS = 60;
-      const IMAGE_SUGGESTION_TIMEOUT = 3e4;
-      function parseQueryBatch(raw, variantsCount) {
-        const perVariant = variantsCount > 0 && raw.length > variantsCount && raw.length % variantsCount === 0 ? raw.length / variantsCount : 1;
-        return Array.from({ length: variantsCount }, (_, index) => {
-          const line = (raw[index * perVariant] ?? "").replace(/^[\s"'«]+|[\s"'»]+$/g, "").trim();
-          if (!line || line === "-" || line === "—" || line === "–") {
-            return void 0;
-          }
-          return line.slice(0, 200);
-        });
-      }
-      function parseSelectionBatch(raw, candidates, variantsCount) {
-        return Array.from({ length: variantsCount }, (_, variantIndex) => {
-          const match2 = /^\s*(\d+)\s*[.)]?\s*$/.exec(raw[variantIndex] ?? "");
-          const index = match2 ? Number(match2[1]) : void 0;
-          return index !== void 0 && candidates[index]?.variantIndex === variantIndex ? index : void 0;
-        });
-      }
-      function collectCandidates(queries, search, options = {}) {
-        const perVariant = options.perVariant ?? CANDIDATES_PER_VARIANT;
-        const maxCandidates = options.maxCandidates ?? MAX_CANDIDATES;
-        const found = queries.map((query) => query ? search(query, perVariant) : []);
-        const seen = new Set();
-        const result = [];
-        for (let round = 0; round < perVariant && result.length < maxCandidates; round++) {
-          for (let variantIndex = 0; variantIndex < found.length && result.length < maxCandidates; variantIndex++) {
-            const sticker = found[variantIndex][round];
-            if (!sticker || seen.has(sticker.photo.id)) {
-              continue;
-            }
-            seen.add(sticker.photo.id);
-            result.push({ variantIndex, sticker });
-          }
-        }
-        return result;
-      }
-      function normalizeVariantText(text) {
-        return text.trim().replace(/\s+/g, " ").slice(0, 300);
-      }
-      function stickerCaption(sticker) {
-        return sticker.suggestions.join(", ").slice(0, 200);
-      }
-      function catalogWordsHint(words = []) {
-        return words.length ? ` Подписи стикеров в каталоге чаще всего содержат слова: ${words.join(", ")}. Бери слова отсюда.` : "";
-      }
-      function buildQueryMessages(variants, catalogWords2) {
-        const lines = variants.map((variant, index) => `${index + 1}. ${normalizeVariantText(variant.text)}`);
-        return [
-          {
-            role: "system",
-            content: `Ты подбираешь картинку-стикер к вариантам ответа в чате. Стикер - реакция на сообщение, поэтому подходит почти к любому живому ответу. Для каждого варианта верни 2-4 ключевых слова для поиска по каталогу стикеров: эмоцию или реакцию (смех, удивление, согласие, грусть) и главный предмет. "-" - только для сухих деловых фраз, где стикер неуместен. Строго JSON-массив строк, по одной на вариант (${variants.length}), без пояснений.` + catalogWordsHint(catalogWords2)
-          },
-          {
-            role: "user",
-            content: `Варианты:
-${lines.join("\n")}`
-          }
-        ];
-      }
-      function buildSelectionMessages(candidates, variants, imageDataUrls = []) {
-        const variantLines = variants.map((variant, index) => `${index + 1}. ${normalizeVariantText(variant.text)}`);
-        const candidateLines = candidates.map((candidate, index) => `${index}. вариант ${candidate.variantIndex + 1}: ${stickerCaption(candidate.sticker)}`);
-        let text = `Варианты ответа:
-${variantLines.join("\n")}
-
-Кандидаты:
-${candidateLines.join("\n")}
-
-Для каждого варианта (1..${variants.length}) выбери номер кандидата этого варианта, который подходит по смыслу или настроению; "-" - только если ни один не подходит. Строго JSON-массив строк, по одной на вариант, без пояснений.`;
-        if (text.length > SELECTION_PROMPT_CHARS) {
-          text = `${text.slice(0, SELECTION_PROMPT_CHARS - 1)}…`;
-        }
-        const withImages = candidates.map((candidate, index) => ({ index, url: imageDataUrls[index] })).filter((item) => Boolean(item.url));
-        if (!withImages.length) {
-          return [{ role: "user", content: text }];
-        }
-        const content = [
-          { type: "text", text }
-        ];
-        for (const item of withImages) {
-          content.push({ type: "text", text: `Кандидат ${item.index}:` });
-          content.push({ type: "image_url", image_url: { url: item.url } });
-        }
-        return [{ role: "user", content }];
-      }
-      async function suggestImages(variants, deps, options, signal) {
-        const result = new Map();
-        if (!variants.length || options.maxImages <= 0) {
-          return result;
-        }
-        const queryRaw = await deps.requestBatch(
-          buildQueryMessages(variants, deps.catalogWords),
-          QUERY_MAX_TOKENS,
-          signal,
-          stringListFormat({ min: variants.length, max: variants.length })
-        );
-        const queries = parseQueryBatch(queryRaw, variants.length);
-        const candidates = collectCandidates(queries, deps.searchStickers, {
-          perVariant: options.perVariant,
-          maxCandidates: options.maxCandidates
-        });
-        Logger.info("imageSuggestions: ключевые слова и кандидаты", {
-          queryRaw,
-          queries,
-          candidates: candidates.map((candidate) => [candidate.variantIndex, stickerCaption(candidate.sticker)])
-        });
-        if (!candidates.length) {
-          return result;
-        }
-        let imageDataUrls = [];
-        if (deps.loadImage) {
-          const loaded = await Promise.allSettled(candidates.map((candidate) => deps.loadImage(getPhotoStickerUrl(candidate.sticker), signal)));
-          imageDataUrls = loaded.map((item) => item.status === "fulfilled" ? item.value ?? void 0 : void 0);
-        }
-        if (signal.aborted) {
-          return result;
-        }
-        const selectionRaw = await deps.requestBatch(
-          buildSelectionMessages(candidates, variants, imageDataUrls),
-          SELECTION_MAX_TOKENS,
-          signal,
-          stringListFormat(
-            { min: variants.length, max: variants.length },
-            ["-", ...candidates.map((_, index) => String(index))]
-          )
-        );
-        const selected = parseSelectionBatch(selectionRaw, candidates, variants.length);
-        selected.forEach((candidateIndex, variantIndex) => {
-          if (candidateIndex !== void 0 && result.size < options.maxImages) {
-            result.set(variants[variantIndex].variantKey, candidates[candidateIndex].sticker);
-          }
-        });
-        Logger.info("imageSuggestions: выбор модели", { selectionRaw, selected, found: result.size });
-        return result;
-      }
-      const HISTORY_STICKER_LIMIT = 5;
-      const HISTORY_QUERY_COUNT = 5;
-      const HISTORY_PROMPT_CHARS = 6e3;
-      const HISTORY_QUERY_MAX_TOKENS = 160;
-      const HISTORY_SELECTION_MAX_TOKENS = 80;
-      const HISTORY_SUGGESTION_TIMEOUT = 3e4;
-      const CANDIDATES_PER_QUERY = 2;
-      const MAX_HISTORY_CANDIDATES = 10;
-      const HISTORY_CACHE_TTL = 10 * 60 * 1e3;
-      const HISTORY_EMPTY_CACHE_TTL = 60 * 1e3;
-      function formatHistoryForPrompt(messages, budgetChars = HISTORY_PROMPT_CHARS) {
-        return trimHistory(messages, budgetChars).messages.map(formatChatMessage).join("\n");
-      }
-      function buildHistoryQueryMessages(messages, queryCount = HISTORY_QUERY_COUNT, catalogWords2) {
-        return [
-          {
-            role: "system",
-            content: `Ты подбираешь фото-стикеры, которыми можно ответить в этом чате. По истории верни до ${queryCount} коротких поисковых запросов (1-3 слова на русском), по одному на строку JSON-массива строк, без пояснений. Стикер - реакция, поэтому запрос описывает реакцию или эмоцию на последние сообщения (смех, удивление, согласие, усталость) или простой предмет из них, а не тему разговора: без брендов, названий и английских слов.` + catalogWordsHint(catalogWords2)
-          },
-          {
-            role: "user",
-            content: `История чата:
-${formatHistoryForPrompt(messages)}`
-          }
-        ];
-      }
-      function collectHistoryCandidates(queries, search) {
-        return collectCandidates(queries, search, {
-          perVariant: CANDIDATES_PER_QUERY,
-          maxCandidates: MAX_HISTORY_CANDIDATES
-        }).map((candidate) => candidate.sticker);
-      }
-      function buildHistorySelectionMessages(candidates, imageDataUrls = []) {
-        const lines = candidates.map((sticker, index) => `${index + 1}. ${stickerCaption(sticker)}`);
-        let text = `Выбери до ${HISTORY_STICKER_LIMIT} подходящих номеров в порядке убывания уместности и верни строго JSON-массив строк с номерами (например, ["3","1"]), без пояснений.
-
-Кандидаты:
-${lines.join("\n")}`;
-        if (text.length > SELECTION_PROMPT_CHARS) {
-          text = `${text.slice(0, SELECTION_PROMPT_CHARS - 1)}…`;
-        }
-        const withImages = imageDataUrls.map((url, index) => ({ index, url })).filter((item) => Boolean(item.url));
-        if (!withImages.length) {
-          return [{ role: "user", content: text }];
-        }
-        const content = [
-          { type: "text", text }
-        ];
-        for (const item of withImages) {
-          content.push({ type: "text", text: `Кандидат ${item.index + 1}:` });
-          content.push({ type: "image_url", image_url: { url: item.url } });
-        }
-        return [{ role: "user", content }];
-      }
-      function parseRankedSelection(raw, candidateCount, limit = HISTORY_STICKER_LIMIT) {
-        const result = [];
-        const seen = new Set();
-        for (const line of raw) {
-          for (const match2 of line.matchAll(/\d+/g)) {
-            const value = Number(match2[0]);
-            if (value < 1 || value > candidateCount || seen.has(value)) {
-              continue;
-            }
-            seen.add(value);
-            result.push(value - 1);
-            if (result.length >= limit) {
-              return result;
-            }
-          }
-        }
-        return result;
-      }
-      async function suggestHistoryStickers(messages, deps, options, signal) {
-        if (!messages.length || signal.aborted) {
-          return [];
-        }
-        const queryCount = options.queryCount ?? HISTORY_QUERY_COUNT;
-        const queryRaw = await deps.requestBatch(
-          buildHistoryQueryMessages(messages, queryCount, deps.catalogWords),
-          HISTORY_QUERY_MAX_TOKENS,
-          signal,
-          stringListFormat({ min: 1, max: queryCount })
-        );
-        if (signal.aborted) {
-          return [];
-        }
-        const queries = parseQueryBatch(queryRaw.slice(0, queryCount), queryCount);
-        const candidates = collectHistoryCandidates(queries, deps.searchStickers);
-        if (!candidates.length) {
-          return [];
-        }
-        let imageDataUrls = [];
-        if (deps.loadImage) {
-          const loaded = await Promise.allSettled(candidates.map((candidate) => deps.loadImage(getPhotoStickerUrl(candidate), signal)));
-          imageDataUrls = loaded.map((item) => item.status === "fulfilled" ? item.value ?? void 0 : void 0);
-        }
-        if (signal.aborted) {
-          return [];
-        }
-        const limit = options.limit ?? HISTORY_STICKER_LIMIT;
-        const selectionRaw = await deps.requestBatch(
-          buildHistorySelectionMessages(candidates, imageDataUrls),
-          HISTORY_SELECTION_MAX_TOKENS,
-          signal,
-          stringListFormat({ max: limit }, candidates.map((_, index) => String(index + 1)))
-        );
-        const selected = parseRankedSelection(selectionRaw, candidates.length, limit);
-        return selected.map((index) => candidates[index]).filter((sticker) => sticker !== void 0);
-      }
-      function createHistoryStickerService(deps) {
-        const cache2 = new BoundedCache(5);
-        let requestSeq2 = 0;
-        let currentPeerId;
-        let inFlight = null;
-        async function run(peerId, requestId, signal) {
-          let stickers = [];
-          let completed = false;
-          const scope = withTimeout$1(signal, HISTORY_SUGGESTION_TIMEOUT, () => {
-            Logger.warn("historyStickers: подбор по истории не успел за 30 с");
-          });
-          try {
-            const history = await deps.readHistory(peerId, scope.signal);
-            if (scope.signal.aborted) {
-              return;
-            }
-            if (!history.length) {
-              completed = true;
-              return;
-            }
-            const signature = `${history[history.length - 1].id}:${history.length}`;
-            const catalogVersion = deps.getCatalogVersion();
-            const cached = cache2.get(String(peerId));
-            if (cached && cached.signature === signature && cached.catalogVersion === catalogVersion && deps.now() - cached.at < cached.ttl) {
-              stickers = cached.stickers;
-              completed = true;
-              return;
-            }
-            stickers = await suggestHistoryStickers(history, {
-              requestBatch: deps.requestBatch,
-              searchStickers: deps.searchStickers,
-              catalogWords: deps.getCatalogWords?.(),
-              loadImage: deps.loadImage
-            }, {}, scope.signal);
-            if (scope.signal.aborted) {
-              return;
-            }
-            completed = true;
-            cache2.set(String(peerId), {
-              signature,
-              catalogVersion,
-              stickers,
-              at: deps.now(),
-              ttl: stickers.length ? HISTORY_CACHE_TTL : HISTORY_EMPTY_CACHE_TTL
-            });
-          } catch (error) {
-            if (!isAbortError(error)) {
-              Logger.warn("historyStickers: не удалось подобрать стикеры по истории", error);
-            }
-            return;
-          } finally {
-            scope.clear();
-            if (requestId === requestSeq2) {
-              deps.emit({ peerId, requestId, loading: false, ...completed ? { stickers } : {} });
-            }
-          }
-        }
-        function request() {
-          const peerId = deps.getPeerId();
-          if (peerId === void 0) {
-            return Promise.resolve();
-          }
-          if (!deps.canRequest()) {
-            deps.emit({ peerId, requestId: requestSeq2, loading: false });
-            return Promise.resolve();
-          }
-          if (inFlight && inFlight.peerId === peerId && !inFlight.controller.signal.aborted) {
-            return inFlight.promise;
-          }
-          if (inFlight) {
-            inFlight.controller.abort();
-          }
-          currentPeerId = peerId;
-          const requestId = ++requestSeq2;
-          const controller = new AbortController();
-          deps.emit({ peerId, requestId, loading: true });
-          const promise = run(peerId, requestId, controller.signal);
-          inFlight = { peerId, controller, promise };
-          void promise.finally(() => {
-            if (inFlight?.promise === promise) {
-              inFlight = null;
-            }
-          });
-          return promise;
-        }
-        function invalidate2() {
-        }
-        function reset(peerId) {
-          if (peerId !== void 0 && peerId === currentPeerId) {
-            return;
-          }
-          if (inFlight) {
-            inFlight.controller.abort();
-            inFlight = null;
-          }
-          currentPeerId = peerId;
-          requestSeq2++;
-          deps.emit({ reset: true, requestId: requestSeq2, loading: false, stickers: [] });
-        }
-        function clearPeer(peerId) {
-          cache2.delete(String(peerId));
-          if (inFlight?.peerId === peerId) {
-            inFlight.controller.abort();
-            inFlight = null;
-            requestSeq2++;
-            deps.emit({ peerId, requestId: requestSeq2, loading: false });
-          }
-        }
-        return { request, invalidate: invalidate2, reset, clearPeer };
       }
       const MARGIN = 8;
       const MIN_PANEL_WIDTH = 220;
@@ -13414,9 +13014,6 @@ ${lines.join("\n")}`;
           panelWidth,
           placement
         };
-      }
-      function panelHints(count, selected) {
-        return Array.from({ length: count }, (_, index) => index === selected ? "Tab" : String(index + 1));
       }
       const PLACEHOLDER_CLASS = "vkfix-autocomplete-active";
       function syncPlaceholderVisibility(state2, container, visible) {
@@ -13458,52 +13055,78 @@ ${lines.join("\n")}`;
     color: var(--vkui--color_text_secondary, #9a9a9a);
     opacity: .85;
 }
+/* Лента карточек над полем ввода - в том же виде, что фото-стикеры */
 .vkfix-autocomplete-panel {
     position: fixed;
     z-index: 100001;
     box-sizing: border-box;
-    padding: 4px;
-    border-radius: 8px;
-    background: var(--vkui--color_background_content, #19191a);
-    border: 1px solid var(--vkui--color_separator_primary, rgba(255, 255, 255, .12));
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--vkui--color_text_primary, #e1e3e6);
-    overflow-y: auto;
-    max-height: 240px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 1px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* скроллбар не показываем: лента листается колесом и сама докручивается к выбранной */
+    scrollbar-width: none;
+    /* пустое место ленты не перекрывает переписку */
+    pointer-events: none;
+}
+.vkfix-autocomplete-panel > * {
+    pointer-events: auto;
+}
+/* пока видна лента, родные подсказки стикеров VK не нужны - как у фото-стикеров */
+body:has(.vkfix-autocomplete-panel--shown) .ConvoComposer__stickersPanel {
+    display: none !important;
 }
 .vkfix-autocomplete-item {
+    flex: 0 0 auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 6px;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 200px;
     cursor: pointer;
-    white-space: nowrap;
 }
-.vkfix-autocomplete-item--active {
-    background: var(--vkui--color_background_secondary, rgba(255, 255, 255, .08));
-    /* выбранный вариант (наведение, стрелки) - целиком, остальные в одну строку */
-    align-items: flex-start;
+.vkfix-autocomplete-item__body,
+.vkfix-autocomplete-info {
+    box-sizing: border-box;
+    padding: 4px;
+    color: #fff;
+    /* непрозрачный фон: сквозь полупрозрачный просвечивала переписка */
+    background-color: #000;
+    outline: 1px solid rgba(255, 255, 255, .67);
+    outline-offset: -1px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.3;
+}
+/* номер или Tab в углу: текст обтекает его, отдельная строка под подпись не нужна */
+.vkfix-autocomplete-item__text {
+    display: block;
     white-space: normal;
     overflow-wrap: anywhere;
-}
-.vkfix-autocomplete-item__text {
+    /* ровно 4 строки, у выбранной карточки - больше с прокруткой */
+    max-height: calc(4 * 1.3em);
     overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
 }
-.vkfix-autocomplete-item__mood {
-    flex-shrink: 0;
-    font-size: 13px;
-    line-height: 1;
-    opacity: .8;
+/* под курсором текст раскрывается; подсветки нет - с клавиатуры лентой не управляют */
+.vkfix-autocomplete-item:hover .vkfix-autocomplete-item__text {
+    max-height: calc(10 * 1.3em);
+    overflow-y: auto;
 }
-.vkfix-autocomplete-item__hint {
-    opacity: .5;
-    font-size: 11px;
-    flex-shrink: 0;
+/* у стикера подпись сверху, картинка снизу - как в попапе фото-стикеров */
+.vkfix-autocomplete-item--sticker .vkfix-autocomplete-item__body {
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -1px;
+}
+.vkfix-autocomplete-item__preview {
+    display: block;
+    height: 99px;
+    width: 100%;
+    object-fit: cover;
+    background-color: #000;
+    outline: 1px solid rgba(255, 255, 255, .67);
+    outline-offset: -1px;
+    border-radius: 0 0 8px 8px;
 }
 .vkfix-autocomplete-info {
     padding: 8px;
@@ -13525,15 +13148,16 @@ ${lines.join("\n")}`;
         let ghostEl = null;
         let panelEl = null;
         let placeholderState = { active: null };
-        let panelItems = [];
-        let panelHintEls = [];
-        let panelAnchor = null;
         function activatePlaceholder(editor, kind) {
           if (!hidesComposerPlaceholder(kind)) {
             return;
           }
           const container = editor.closest(".ConvoComposer");
           placeholderState = syncPlaceholderVisibility(placeholderState, container, true);
+        }
+        function setPanelShown(panel, shown) {
+          panel.style.display = shown ? "flex" : "none";
+          panel.classList.toggle("vkfix-autocomplete-panel--shown", shown);
         }
         function ensureGhost() {
           if (!ghostEl) {
@@ -13546,11 +13170,18 @@ ${lines.join("\n")}`;
         }
         function ensurePanel() {
           if (!panelEl) {
-            panelEl = document.createElement("div");
-            panelEl.className = "vkfix-autocomplete-panel";
-            panelEl.style.display = "none";
-            panelEl.addEventListener("mousedown", (event) => event.preventDefault());
-            document.body.appendChild(panelEl);
+            const panel = document.createElement("div");
+            panel.className = "vkfix-autocomplete-panel";
+            panel.style.display = "none";
+            panel.addEventListener("mousedown", (event) => event.preventDefault());
+            panel.addEventListener("wheel", (event) => {
+              if (event.deltaY && !event.deltaX) {
+                event.preventDefault();
+                panel.scrollLeft += event.deltaY;
+              }
+            }, { passive: false });
+            document.body.appendChild(panel);
+            panelEl = panel;
           }
           return panelEl;
         }
@@ -13572,16 +13203,17 @@ ${lines.join("\n")}`;
             element.style.maxWidth = `${layout.ghostMaxWidth}px`;
           } else {
             element.style.left = `${layout.panelLeft}px`;
-            element.style.top = `${layout.panelTop}px`;
+            element.style.bottom = `${window.innerHeight - layout.panelTop - element.offsetHeight}px`;
             element.style.width = `${layout.panelWidth}px`;
           }
         }
         function viewport() {
           return { width: window.innerWidth, height: window.innerHeight };
         }
-        function layoutFor(panel, caret, editorRect) {
-          return computeUiLayout(caret, editorRect, viewport(), {
-            width: panel.offsetWidth || MIN_PANEL_WIDTH,
+        function layoutFor(panel, caret, editor) {
+          const anchor = toRect((editor.closest(".ConvoComposer") ?? editor).getBoundingClientRect());
+          return computeUiLayout(caret, anchor, viewport(), {
+            width: anchor.width,
             height: panel.offsetHeight || 0
           });
         }
@@ -13600,73 +13232,56 @@ ${lines.join("\n")}`;
             ghost.style.display = "block";
             place(ghost, computeUiLayout(caret, editorRect, viewport(), { width: 0, height: 0 }), "ghost");
           },
-          showPanel(items, selected, caret, editorRect, onPick, onHover, editor) {
+          showPanel(items, caret, onPick, onHover, editor) {
             if (!items.length) {
               return;
             }
             injectStyles();
             const panel = ensurePanel();
-            applyFont(panel, editor);
             activatePlaceholder(editor, "panel");
             panel.replaceChildren();
-            panelItems = [];
-            panelHintEls = [];
-            const hints = panelHints(items.length, selected);
             items.forEach((itemData, index) => {
               const item = document.createElement("div");
-              item.className = `vkfix-autocomplete-item${index === selected ? " vkfix-autocomplete-item--active" : ""}`;
-              if (itemData.moodLabel || itemData.moodEmoji) {
-                const mood = document.createElement("span");
-                mood.className = "vkfix-autocomplete-item__mood";
-                mood.textContent = itemData.moodEmoji ?? itemData.moodLabel ?? "";
-                mood.title = itemData.moodLabel ?? "";
-                item.appendChild(mood);
-              }
+              item.className = `vkfix-autocomplete-item${itemData.imageUrl ? " vkfix-autocomplete-item--sticker" : ""}`;
               const text = document.createElement("span");
               text.className = "vkfix-autocomplete-item__text";
               text.textContent = itemData.text;
-              item.appendChild(text);
-              const hint = document.createElement("span");
-              hint.className = "vkfix-autocomplete-item__hint";
-              hint.textContent = hints[index];
-              item.appendChild(hint);
+              const body = document.createElement("div");
+              body.className = "vkfix-autocomplete-item__body";
+              body.title = itemData.moodLabel ?? "";
+              body.append(text);
+              item.appendChild(body);
+              if (itemData.imageUrl) {
+                const preview = document.createElement("img");
+                preview.className = "vkfix-autocomplete-item__preview";
+                preview.src = itemData.imageUrl;
+                preview.alt = "";
+                preview.addEventListener("dragstart", (event) => event.preventDefault());
+                item.appendChild(preview);
+              }
               item.addEventListener("click", () => onPick(index));
               item.addEventListener("mousemove", () => onHover(index));
               panel.appendChild(item);
-              panelItems.push(item);
-              panelHintEls.push(hint);
             });
-            panel.style.display = "block";
-            panelAnchor = { caret, editorRect };
-            place(panel, layoutFor(panel, caret, editorRect), "panel");
+            setPanelShown(panel, true);
+            place(panel, layoutFor(panel, caret, editor), "panel");
           },
-          setSelected(index, ghostText) {
-            panelItems.forEach((item, itemIndex) => {
-              item.classList.toggle("vkfix-autocomplete-item--active", itemIndex === index);
-            });
-            const hints = panelHints(panelHintEls.length, index);
-            panelHintEls.forEach((hint, hintIndex) => {
-              hint.textContent = hints[hintIndex];
-            });
+          setGhostText(ghostText) {
             if (ghostEl) {
               ghostEl.textContent = ghostText.trimEnd();
             }
-            if (panelEl?.style.display === "block" && panelAnchor) {
-              place(panelEl, layoutFor(panelEl, panelAnchor.caret, panelAnchor.editorRect), "panel");
-            }
           },
-          showInfo(text, caret, editorRect, editor) {
+          showInfo(text, caret, editor) {
             injectStyles();
             const panel = ensurePanel();
-            applyFont(panel, editor);
             activatePlaceholder(editor, "info");
             panel.replaceChildren();
             const info = document.createElement("div");
             info.className = "vkfix-autocomplete-info";
             info.textContent = text;
             panel.appendChild(info);
-            panel.style.display = "block";
-            place(panel, layoutFor(panel, caret, editorRect), "panel");
+            setPanelShown(panel, true);
+            place(panel, layoutFor(panel, caret, editor), "panel");
           },
           hide() {
             placeholderState = syncPlaceholderVisibility(placeholderState, null, false);
@@ -13674,16 +13289,16 @@ ${lines.join("\n")}`;
               ghostEl.style.display = "none";
             }
             if (panelEl) {
-              panelEl.style.display = "none";
+              setPanelShown(panelEl, false);
             }
           },
           hidePanel() {
             if (panelEl) {
-              panelEl.style.display = "none";
+              setPanelShown(panelEl, false);
             }
           },
           isVisible() {
-            return ghostEl?.style.display === "block" || panelEl?.style.display === "block";
+            return ghostEl?.style.display === "block" || panelEl?.style.display === "flex";
           }
         };
       }
@@ -13699,57 +13314,21 @@ ${lines.join("\n")}`;
       let prefetchController = null;
       let debounceTimer;
       let requestSeq = 0;
-      let hiddenVariants = null;
       let stickerCatalog;
       let suggestedImages = new Map();
+      let panelStickers = [];
+      let stickerIndex = null;
+      let stickerCandidates = [];
+      const STICKER_FIELD_TOKENS = 16;
       const emptyRequestAt = new Map();
       const EMPTY_REQUEST_PEERS_LIMIT = 20;
       let composing = false;
       let suppressNextInput = false;
       let requestDraft = null;
       let requestKey = null;
-      let historyService = null;
-      function ensureHistoryService() {
-        if (historyService) {
-          return historyService;
-        }
-        historyService = createHistoryStickerService({
-          getPeerId: () => VKLocation.getPeerId(),
-          getCatalogVersion: () => stickerCatalog?.getCatalogVersion?.() ?? 0,
-          canRequest: () => {
-            const settingsNow = readAutocompleteSettings();
-            return settingsNow.enabled && settingsNow.imageSuggestions && settingsNow.maxImageSuggestions > 0 && Boolean(settingsNow.apiKey) && Boolean(settingsNow.apiUrl);
-          },
-          readHistory: async (peerId, signal) => {
-            const context = await readHistory(peerId, { signal, budgetChars: HISTORY_PROMPT_CHARS });
-            return context.messages;
-          },
-          requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
-            settings: { ...readAutocompleteSettings(), maxSuggestionTokens: maxTokens },
-            messages,
-            signal,
-            responseFormat
-          }),
-          searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
-          getCatalogWords: () => stickerCatalog?.getCatalogWords?.() ?? [],
-          loadImage: (url, signal) => readAutocompleteSettings().sendImages ? loadImageDataUrl(url, signal) : Promise.resolve(null),
-          emit: (event) => stickerCatalog?.onHistorySuggested?.(event),
-          now: () => Date.now()
-        });
-        return historyService;
-      }
-      function requestHistoryStickers() {
-        return ensureHistoryService().request();
-      }
-      function resetHistoryStickers(peerId) {
-        historyService?.reset(peerId);
-      }
-      function clearHistoryStickersForPeer(peerId) {
-        historyService?.clearPeer(peerId);
-      }
       function initComposerAutocomplete(catalog) {
         const current = readAutocompleteSettings();
-        if (!current.enabled) {
+        if (!current.enabled || !current.textVariants && !(catalog && current.imageSuggestions && current.maxImageSuggestions > 0)) {
           return;
         }
         stickerCatalog = catalog;
@@ -13794,12 +13373,18 @@ ${lines.join("\n")}`;
         return resolvePanelMode(panelModeInput()) === "panel";
       }
       function panelModeInput() {
+        if (!settings?.textVariants) {
+          return { autoPanel: true, panelChoice, hasContent: panelStickers.length > 0 || Boolean(state.info), hasVariants: false };
+        }
         return {
-          autoPanel: settings?.autoPanel ?? false,
+          autoPanel: settings.autoPanel,
           panelChoice,
           hasContent: state.variants.length > 0 || Boolean(state.info) || state.status === "loading" || state.status === "streaming",
           hasVariants: state.variants.length > 0
         };
+      }
+      function shownVariants() {
+        return settings?.textVariants ? state.variants : [];
       }
       function startPrefetch() {
         prefetchController?.abort();
@@ -13824,9 +13409,6 @@ ${lines.join("\n")}`;
           return null;
         }
         return editor;
-      }
-      function isPlainCtrlSpace(event) {
-        return event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && (event.code === "Space" || event.key === " ");
       }
       function adoptComposerTarget() {
         const active = document.activeElement;
@@ -13896,7 +13478,8 @@ ${lines.join("\n")}`;
         requestDraft = null;
         requestKey = null;
         panelChoice = "auto";
-        hiddenVariants = null;
+        panelStickers = [];
+        stickerIndex = null;
         if (!options.keepSuggestedImages) {
           clearSuggestedImages();
         }
@@ -14047,7 +13630,7 @@ ${lines.join("\n")}`;
       function onKeyDown(event) {
         let editor = editorFromEvent(event);
         if (!editor) {
-          if (isPlainCtrlSpace(event)) {
+          if (isRequestHotkey(event)) {
             const target = adoptComposerTarget();
             if (target) {
               target.focus();
@@ -14062,100 +13645,30 @@ ${lines.join("\n")}`;
         currentEditor = editor;
         const action = resolveKeyAction(event, {
           panelOpen: isPanelOpen(),
-          variantsCount: state.variants.length
+          variantsCount: shownVariants().length
         });
-        const digit = resolveDigitSelect(event, state.variants.length);
-        if (digit !== null && isPanelOpen()) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          state = reduceSuggestion(state, { type: "select", index: digit });
-          render$2();
-          return;
-        }
         switch (action) {
           case "accept":
             event.preventDefault();
             event.stopImmediatePropagation();
             accept();
             return;
-          case "next":
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            state = reduceSuggestion(state, { type: "next" });
-            render$2();
-            return;
-          case "prev":
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            state = reduceSuggestion(state, { type: "prev" });
-            render$2();
-            return;
           case "dismiss":
             event.preventDefault();
             event.stopImmediatePropagation();
             panelChoice = "closed";
+            stickerIndex = null;
             stickerCatalog?.hideStickers?.();
             render$2();
             return;
           case "request": {
             event.preventDefault();
             event.stopImmediatePropagation();
-            const draft = currentDraft(editor);
-            const key = draftKey(VKLocation.getPeerId() ?? 0, draft.before, draft.after);
-            if (stickerCatalog?.showStickers) {
-              const fresh2 = freshHiddenVariants(hiddenVariants, key);
-              const toggle = resolveSuggestionToggle({
-                textVisible: isPanelOpen(),
-                textBusy: state.status === "loading",
-                hasFreshHiddenVariants: fresh2 !== null,
-                hasVariants: state.variants.length > 0
-              });
-              if (toggle === "show-stickers") {
-                if (!stickerCatalog.showStickers()) {
-                  return;
-                }
-                const ready = state.status === "ready" && state.variants.length ? { draftKey: key, variants: state.variants, selected: state.selected } : null;
-                invalidate({ keepSuggestedImages: true });
-                hiddenVariants = ready;
-                hideUi();
-                return;
-              }
-              stickerCatalog.hideStickers?.();
-              if (toggle === "show-text-panel") {
-                panelChoice = "open";
-                render$2();
-                return;
-              }
-              if (toggle === "show-text-restored" && fresh2) {
-                requestDraft = draft.before;
-                requestKey = key;
-                panelChoice = "open";
-                state = { status: "ready", variants: fresh2.variants, selected: fresh2.selected };
-                render$2();
-                return;
-              }
-              invalidate();
-              void runRequest(editor, true);
-              return;
-            }
             if (!isPanelOpen() && state.variants.length) {
               panelChoice = "open";
               render$2();
               return;
             }
-            const fresh = hiddenVariants && hiddenVariants.draftKey === key ? hiddenVariants : null;
-            const decision = resolveCtrlSpaceAction({
-              panelVisible: isPanelOpen(),
-              hasFreshVariants: fresh !== null
-            });
-            if (decision === "show" && fresh) {
-              requestDraft = draft.before;
-              requestKey = key;
-              state = { status: "ready", variants: fresh.variants, selected: fresh.selected };
-              render$2();
-              return;
-            }
-            hiddenVariants = null;
             invalidate();
             void runRequest(editor, true);
             return;
@@ -14178,7 +13691,6 @@ ${lines.join("\n")}`;
         schedule(currentEditor, 600);
       }
       function onPageHide() {
-        resetHistoryStickers();
         resetComposerAutocomplete();
       }
       async function runRequest(editor, manual) {
@@ -14272,6 +13784,7 @@ pickerOpen: isPickerOpenIn(document),
             historyMessages: activeSettings.historyMessages,
             budgetChars: budget
           });
+          const lastIncoming = [...context.messages].reverse().find((message) => !message.isOut && message.text.trim())?.text ?? "";
           if (requestId !== requestSeq) {
             return;
           }
@@ -14299,6 +13812,22 @@ pickerOpen: isPickerOpenIn(document),
             }
             return;
           }
+          const stickerSuggestions = Boolean(stickerCatalog) && activeSettings.imageSuggestions && activeSettings.maxImageSuggestions > 0;
+          if (stickerSuggestions && stickerCatalog) {
+            const all = stickerCatalog.allStickers();
+            const listBudget = stickerListBudget({
+              maxChars: budget,
+              variants: activeSettings.variants,
+              title: context.title,
+              ownerName: context.ownerName,
+              ownerId: context.ownerId,
+              sticker: true
+            });
+            stickerCandidates = all.slice(0, truncateStickerCaptions(all.map(stickerCaption), listBudget).length);
+          } else {
+            stickerCandidates = [];
+          }
+          const stickerCaptions = stickerCandidates.map(stickerCaption);
           const makePrompt = (maxChars) => buildPrompt({
             draftBefore: draft.before,
             draftAfter: draft.after,
@@ -14309,14 +13838,16 @@ pickerOpen: isPickerOpenIn(document),
             ownerId: context.ownerId,
             maxChars,
             variants: activeSettings.variants,
-            imageDataUrls
+            imageDataUrls,
+            stickerCaptions,
+            stickerSuggestions
           });
           contextScope.clear();
           loadingPhase = "model";
           modelScope = withTimeout$1(controller.signal, 6e4, () => {
             timeoutPhase = "model";
           });
-          await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual);
+          await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual, stickerSuggestions, lastIncoming);
         } catch (error) {
           if (isAbortError(error)) {
             if (!controller.signal.aborted) {
@@ -14343,7 +13874,7 @@ pickerOpen: isPickerOpenIn(document),
           }
         }
       }
-      async function requestWithRetry(activeSettings, makePrompt, budget, contextLength, signal, requestId, draft, draftAfter, manual) {
+      async function requestWithRetry(activeSettings, makePrompt, budget, contextLength, signal, requestId, draft, draftAfter, manual, withSticker, lastIncoming) {
         const run = async (maxChars) => {
           const prompt = makePrompt(maxChars);
           const promptTokens = estimatePromptTokens(prompt);
@@ -14358,14 +13889,14 @@ pickerOpen: isPickerOpenIn(document),
 settings: {
               ...activeSettings,
               maxSuggestionTokens: answerTokenBudget({
-                maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN),
+                maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN) + (withSticker ? STICKER_FIELD_TOKENS : 0),
                 variants: activeSettings.variants,
                 promptTokens,
                 contextLength
               })
             },
             messages: prompt.messages,
-            responseFormat: buildResponseFormat(activeSettings.variants),
+            responseFormat: buildResponseFormat(activeSettings.variants, withSticker),
             signal,
             onVariants: (variants) => {
               if (requestId !== requestSeq || signal.aborted) {
@@ -14395,56 +13926,100 @@ settings: {
         }
         if (requestId === requestSeq && !signal.aborted) {
           state = reduceSuggestion(state, { type: "done", requestId });
-          if (state.status === "idle" && manual) {
-            state = reduceSuggestion(state, { type: "info", text: "Модель не предложила вариантов" });
+          pickStickers(activeSettings, state.variants, manual, lastIncoming);
+          const message = emptySuggestionMessage({
+            manual,
+            textVariants: activeSettings.textVariants,
+            variantsCount: state.variants.length,
+            stickersCount: panelStickers.length
+          });
+          if (message) {
+            state = reduceSuggestion(state, { type: "info", text: message });
           }
           render$2();
-          if ((draft + draftAfter).trim()) {
-            void runImageSuggestions(activeSettings, requestId, signal, draft, draftAfter);
-          }
         }
       }
-      async function runImageSuggestions(activeSettings, requestId, parentSignal, draft, draftAfter) {
-        if (!activeSettings.imageSuggestions || activeSettings.maxImageSuggestions <= 0 || !stickerCatalog) {
+      function pickStickers(activeSettings, variants, manual, lastIncoming) {
+        if (!stickerCatalog) {
+          return;
+        }
+        const catalog = stickerCatalog;
+        if (!manual) {
+          panelStickers = [];
           clearSuggestedImages();
           return;
         }
-        const variants = state.variants;
-        if (!variants.length || requestId !== requestSeq || parentSignal.aborted) {
+        const images = new Map();
+        if (activeSettings.imageSuggestions) {
+          for (const variant of variants) {
+            if (images.size >= activeSettings.maxImageSuggestions) {
+              break;
+            }
+            const choice = variant.stickerChoice?.trim() ?? "";
+            const numeric = /^\d+$/.test(choice);
+            const sticker = numeric ? stickerCandidates[Number(choice) - 1] : !stickerCandidates.length && isSearchPhrase(choice) ? searchStickerByPhrase(catalog.searchStickers, choice) : void 0;
+            if (sticker && !isLiteralEcho(sticker.suggestions, lastIncoming) && ![...images.values()].includes(sticker)) {
+              images.set(variant.variantKey, sticker);
+            }
+          }
+        }
+        Logger.info("composerAutocomplete: стикеры из ответа модели", {
+          queries: variants.map((variant) => variant.stickerChoice),
+          found: images.size
+        });
+        if (images.size) {
+          suggestedImages = images;
+          catalog.onSuggestedImages?.([...images.values()]);
+        }
+        panelStickers = [...images.values()];
+      }
+      function stickerCaption(sticker) {
+        return sticker.suggestions.join(" / ").replace(/\s+/g, " ").slice(0, 120);
+      }
+      function fallbackWords(choice) {
+        const seen = new Set();
+        return choice.trim().split(/\s+/).map((word) => word.toLocaleLowerCase()).filter((word) => /^[\p{L}]+$/u.test(word) && [...word].length >= 3 && !STOP_WORDS.has(word)).filter((word) => !seen.has(word) && Boolean(seen.add(word)));
+      }
+      function searchStickerByPhrase(search, choice) {
+        const queries = [... new Set([choice.trim(), ...fallbackWords(choice)])].filter(Boolean);
+        for (const query of queries) {
+          const found = search(query, 1)[0];
+          if (found) {
+            return found;
+          }
+        }
+        return void 0;
+      }
+      function panelRowsCount() {
+        return shownVariants().length + panelStickers.length;
+      }
+      function selectedRow() {
+        return stickerIndex === null ? state.selected : shownVariants().length + stickerIndex;
+      }
+      function selectRow(row) {
+        const textCount = shownVariants().length;
+        if (row < textCount) {
+          state = reduceSuggestion(state, { type: "select", index: row });
+          stickerIndex = null;
+        } else {
+          stickerIndex = row - textCount;
+        }
+      }
+      function pickSelected() {
+        if (stickerIndex !== null) {
+          sendPanelSticker(stickerIndex);
+        } else {
+          accept();
+        }
+      }
+      function sendPanelSticker(index) {
+        const sticker = panelStickers[index];
+        Logger.info("composerAutocomplete: отправка стикера из панели", { index, sticker, hasSender: Boolean(stickerCatalog?.sendSticker) });
+        if (!sticker || !stickerCatalog?.sendSticker) {
           return;
         }
-        const scope = withTimeout$1(parentSignal, IMAGE_SUGGESTION_TIMEOUT, () => {
-          Logger.warn("composerAutocomplete: картинки к вариантам не успели за 30 с");
-        });
-        try {
-          const images = await suggestImages(
-variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${variant.text}${draftAfter}` })),
-            {
-              requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
-                settings: { ...activeSettings, maxSuggestionTokens: maxTokens },
-                messages,
-                signal,
-                responseFormat
-              }),
-              searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
-              catalogWords: stickerCatalog.getCatalogWords?.(),
-              loadImage: activeSettings.sendImages ? (url, signal) => loadImageDataUrl(url, signal) : void 0
-            },
-            { maxImages: activeSettings.maxImageSuggestions },
-            scope.signal
-          );
-          if (!images.size || requestId !== requestSeq || scope.signal.aborted) {
-            return;
-          }
-          suggestedImages = images;
-          stickerCatalog?.onSuggestedImages?.([...images.values()]);
-        } catch (error) {
-          if (!isAbortError(error)) {
-            Logger.error("composerAutocomplete: ошибка подбора картинок", error);
-          }
-        } finally {
-          scope.clear();
-        }
+        invalidate();
+        stickerCatalog.sendSticker(sticker);
       }
       function render$2() {
         if (!ui || !currentEditor) {
@@ -14472,36 +14047,42 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         }
         if ((state.status === "loading" || state.status === "info") && state.info) {
           hideUi();
-          ui.showInfo(state.info, caretLike, editorLike, editor);
+          ui.showInfo(state.info, caretLike, editor);
           markUiVisible();
           return;
         }
-        if (!state.variants.length) {
+        const texts = shownVariants();
+        if (!texts.length && !panelStickers.length) {
           hideUi();
           if (state.status === "loading" || state.status === "streaming") {
-            ui.showInfo("Загрузка…", caretLike, editorLike, editor);
+            ui.showInfo("Загрузка…", caretLike, editor);
             markUiVisible();
           }
           return;
         }
-        const selected = variantView(state.variants, state.selected);
-        ui.showGhost(selected.ghostText, caretLike, editorLike, editor);
+        ui.showGhost(texts.length ? variantView(texts, state.selected).ghostText : "", caretLike, editorLike, editor);
         ui.showPanel(
-          state.variants.map((_, index) => variantView(state.variants, index).panelItem),
-          state.selected,
+          [
+            ...texts.map((_, index) => variantView(texts, index).panelItem),
+...panelStickers.map((sticker) => ({
+              text: sticker.suggestions[0] ?? "",
+              imageUrl: getPhotoStickerUrl(sticker)
+            }))
+          ],
           caretLike,
-          editorLike,
-          (index) => {
-            state = reduceSuggestion(state, { type: "select", index });
-            accept();
+          (row) => {
+            selectRow(row);
+            pickSelected();
           },
           (hovered) => {
-            const target = nextSelection(state.selected, hovered, state.variants.length);
-            if (target === state.selected) {
+            const target = nextSelection(selectedRow(), hovered, panelRowsCount());
+            if (target === selectedRow()) {
               return;
             }
-            state = reduceSuggestion(state, { type: "select", index: target });
-            ui?.setSelected(state.selected, variantView(state.variants, state.selected).ghostText);
+            selectRow(target);
+            if (texts.length) {
+              ui?.setGhostText(variantView(texts, state.selected).ghostText);
+            }
           },
           editor
         );
@@ -14571,7 +14152,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         editor.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
         return true;
       }
-      const CATALOG_WORDS_LIMIT = 80;
       const STICKERS_POPUP_LIMIT = 30;
       const PHOTOS_GET_COUNT = 1e3;
       const MESSENGER_RENDER_TIMEOUT_MS = 15e3;
@@ -14650,7 +14230,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
             composerInputInput.value.textContent = "";
             stickersStore.draftEmpty = true;
           }
-          clearHistoryStickersForPeer(peerId);
           if (cmid !== void 0) {
             const resetEl = popupStickerEl.value.querySelector(".Composer__button.ComposerOverMessage__close");
             Logger.info("onSendSticker: resetEl", resetEl);
@@ -14672,14 +14251,20 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         clearSuggestedImages();
         dispatchStickerPopup({ type: "escape" });
       }
-      const galleryHistory = shallowReactive({ ...EMPTY_GALLERY_HISTORY });
-      const catalogWords = computed(() => getTopStickerWords(stickersStore.photos, CATALOG_WORDS_LIMIT));
       const galleryState = shallowReactive({
         visible: false,
         onSendSticker: async (sticker) => {
           stickersStore.onSendSticker(sticker);
         }
       });
+      useMutationObserver(composerInputInput, () => {
+        if (stickersStore.draftEmpty || !composerInputInput.value || getComposerText(composerInputInput.value).trim() !== "") {
+          return;
+        }
+        Logger.info("messenger: поле очищено без ввода - скрываем фото-стикеры");
+        stickersStore.draftEmpty = true;
+        dispatchStickerPopup({ type: "show", generation: stickersStore.stickersGeneration, stickers: [] });
+      }, { childList: true, characterData: true, subtree: true });
       useEventListener(composerInputInput, "keydown", (e) => {
         if (e.key === "Shift") {
           return;
@@ -14715,7 +14300,7 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         if (!isEnabledPhotoStickers) {
           return;
         }
-        if (!(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === "Space")) {
+        if (!(e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.code === "Space")) {
           return;
         }
         if (!isMessengerComposerFocused()) {
@@ -14723,9 +14308,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         }
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (!galleryState.visible && stickersStore.photos.length) {
-          requestHistoryStickers();
-        }
         galleryState.visible = !galleryState.visible;
       }, { capture: true });
       function isMessengerContext() {
@@ -14849,15 +14431,11 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         return Boolean(composer && composer.closest(".ConvoMain"));
       }
       async function messenger() {
-        const peerId = VKLocation.getPeerId();
-        resetHistoryStickers(peerId);
-        if (galleryState.visible) {
-          requestHistoryStickers();
-        }
         stickersStore.stickers = [];
         stickersStore.suggested = [];
         initComposerAutocomplete(isEnabledPhotoStickers ? {
           searchStickers: (query, limit) => smartStickerSearch(stickersStore.photos, query, limit),
+          allStickers: () => stickersStore.photos,
           onSuggestedImages: (stickers) => {
             stickersStore.suggested = stickers;
           },
@@ -14865,11 +14443,7 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
             stickersStore.suggestionPanelVisible = visible;
           },
           getCatalogVersion: () => photoStickersVersion.value,
-          getCatalogWords: () => catalogWords.value,
-          onHistorySuggested: (event) => {
-            Object.assign(galleryHistory, reduceGalleryHistory(galleryHistory, event, VKLocation.getPeerId()));
-          },
-          showStickers: showStickersNow,
+          sendSticker: (sticker) => stickersStore.onSendSticker(sticker),
           hideStickers
         } : void 0);
         if (!isEnabledPhotoStickers) {
@@ -14925,10 +14499,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         const albums = albumsResult.response.items;
         return albums.map((x) => x.id);
       }
-      function canSuggestStickers() {
-        const current = readAutocompleteSettings();
-        return current.imageSuggestions && current.maxImageSuggestions > 0;
-      }
       async function initPhotoStickers() {
         if (!isEnabledPhotoStickers || photoStickersInitState.value === true) {
           return;
@@ -14961,10 +14531,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
             render: () => h(_sfc_main$3, {
               visible: galleryState.visible,
               photos: stickersStore.photos,
-              suggested: mergeSuggestedStickers(galleryHistory.stickers, stickersStore.suggested),
-              suggestedLoading: galleryHistory.loading,
-              suggestedEnabled: canSuggestStickers(),
-              suggestedOutcome: galleryHistory.outcome,
               onSendSticker: galleryState.onSendSticker,
               onClose: () => {
                 galleryState.visible = false;
@@ -15019,8 +14585,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
           examples: [...photoStickersByImageKey.keys()].slice(0, 3)
         });
         photoStickersVersion.value++;
-        resetHistoryStickers();
-        Object.assign(galleryHistory, EMPTY_GALLERY_HISTORY);
         initializeStickerSearch(stickersStore.photos);
       }
       async function loadPhotos(albumIds2) {
@@ -15058,16 +14622,20 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
         setPhotos(photos);
         Logger.info("messenger: update cache photos", photos);
       }
-      function applyStickersSearch(text, generation) {
+      async function showStickers(text, generation = stickersStore.stickersGeneration) {
+        await initPhotoStickers();
+        if (photoStickersInitState.value === false) {
+          return;
+        }
         if (getConvoComposerEditing()) {
           dispatchStickerPopup({ type: "show", generation, stickers: [] });
-          return false;
+          return;
         }
         const empty = text.trim() === "";
         stickersStore.draftEmpty = empty;
         if (empty || !composerInputInput.value) {
           dispatchStickerPopup({ type: "show", generation, stickers: [] });
-          return false;
+          return;
         }
         const textLower = text.toLocaleLowerCase();
         Logger.info(`messenger words`, getWords(textLower));
@@ -15077,21 +14645,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
           dispatchStickerPopup({ type: "show", generation, stickers: [] });
         }
         Logger.info(`messenger find stickers`, stickersStore.stickers);
-        return stickersStore.stickers.length + stickersStore.suggested.length > 0;
-      }
-      async function showStickers(text, generation = stickersStore.stickersGeneration) {
-        await initPhotoStickers();
-        if (photoStickersInitState.value === false) {
-          return false;
-        }
-        return applyStickersSearch(text, generation);
-      }
-      function showStickersNow() {
-        if (photoStickersInitState.value !== true) {
-          return false;
-        }
-        const text = composerInputInput.value ? getComposerText(composerInputInput.value) : "";
-        return applyStickersSearch(text, stickersStore.stickersGeneration);
       }
       async function initGroupInfoTeleport() {
         if (!GlobalConfig.Config.get("groupInfoTeleport")) {
@@ -15234,7 +14787,6 @@ variants.map((variant) => ({ variantKey: variant.variantKey, text: `${draft}${va
           messenger();
         } else {
           resetComposerAutocomplete();
-          resetHistoryStickers();
         }
         initGroupInfoTeleport();
       }
@@ -38063,6 +37615,9 @@ as: {
           icon: gst,
           fieldKeys: [
             "messenger.tab-autocomplete",
+            "messenger.tab-autocomplete.text-variants",
+            "messenger.tab-autocomplete.image-suggestions",
+            "messenger.tab-autocomplete.max-image-suggestions",
             "messenger.tab-autocomplete.api-url",
             "messenger.tab-autocomplete.api-key",
             "messenger.tab-autocomplete.model",
@@ -38072,8 +37627,6 @@ as: {
             "messenger.tab-autocomplete.max-suggestion-tokens",
             "messenger.tab-autocomplete.send-images",
             "messenger.tab-autocomplete.max-images",
-            "messenger.tab-autocomplete.image-suggestions",
-            "messenger.tab-autocomplete.max-image-suggestions",
             "messenger.tab-autocomplete.auto-panel",
             "messenger.tab-autocomplete.request-extra"
           ]
@@ -38167,7 +37720,7 @@ as: {
           label: "Всплывающие подсказки из фотографий с описанием",
           type: "checkbox",
           icon: "🎭",
-          description: "Дополнительно: в чате по нажатию на Ctrl+Shift+Space открывается модальное окно со всеми доступными фотографиями."
+          description: "Дополнительно: в чате по нажатию на Ctrl+Space открывается модальное окно со всеми доступными фотографиями."
         },
         "messenger.photo-stickers.albums": {
           key: "messenger.photo-stickers.albums",
@@ -38178,10 +37731,17 @@ as: {
         },
         "messenger.tab-autocomplete": {
           key: "messenger.tab-autocomplete",
-          label: "Автодополнение сообщений по Tab (OpenAI API)",
+          label: "Подсказки нейросети (OpenAI API)",
           type: "checkbox",
           icon: "✨",
-          description: "Подсказки-варианты по истории чата: Tab - принять, Esc - закрыть, Ctrl+Space - открыть вручную. По умолчанию выключено"
+          description: "Лента подсказок над полем ввода по истории чата: клик - выбрать, Esc - закрыть, Ctrl+Shift+Space - открыть вручную. Что в ней показывать - опции ниже. По умолчанию выключено"
+        },
+        "messenger.tab-autocomplete.text-variants": {
+          key: "messenger.tab-autocomplete.text-variants",
+          label: "Текстовые варианты",
+          type: "checkbox",
+          icon: "💬",
+          description: "Варианты сообщения карточками и ghost-текстом в поле: Tab - принять. По умолчанию включено"
         },
         "messenger.tab-autocomplete.api-url": {
           key: "messenger.tab-autocomplete.api-url",
@@ -38246,10 +37806,10 @@ as: {
         },
         "messenger.tab-autocomplete.image-suggestions": {
           key: "messenger.tab-autocomplete.image-suggestions",
-          label: "Подбирать фото-стикеры по вариантам",
+          label: "Фото-стикеры",
           type: "checkbox",
           icon: "🎯",
-          description: "Модель ищет стикер по ключевым словам вариантов; найденные показываются в попапе и галерее. Нужны включённые фото-стикеры. По умолчанию выключено"
+          description: "Модель подбирает фото-стикеры к ответу в том же запросе; они показываются в ленте и попапе. Нужны включённые фото-стикеры. По умолчанию выключено"
         },
         "messenger.tab-autocomplete.max-image-suggestions": {
           key: "messenger.tab-autocomplete.max-image-suggestions",
@@ -38262,7 +37822,7 @@ as: {
           label: "Открывать панель вариантов автоматически",
           type: "checkbox",
           icon: "📋",
-          description: "По умолчанию панель открывается только по Ctrl+Space, а автоматические подсказки показываются ghost-текстом в поле"
+          description: "По умолчанию панель открывается только по Ctrl+Shift+Space, а автоматические подсказки показываются ghost-текстом в поле"
         },
         "messenger.tab-autocomplete.request-extra": {
           key: "messenger.tab-autocomplete.request-extra",

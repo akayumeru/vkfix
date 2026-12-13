@@ -76,30 +76,25 @@ export function computeUiLayout(
 export interface PanelItem {
     text: string;
     moodLabel?: string;
-    moodEmoji?: string;
-}
-
-/** Подписи строк: у выбранной - Tab, у остальных - номер */
-export function panelHints(count: number, selected: number): string[] {
-    return Array.from({length: count}, (_, index) => index === selected ? 'Tab' : String(index + 1));
+    /** Строка фото-стикера: подпись в text, картинка раскрывается у выбранной строки */
+    imageUrl?: string;
 }
 
 export interface SuggestionUi {
     showGhost(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
+    /** Лента управляется мышью: клик выбирает карточку, наведение меняет ghost */
     showPanel(
         items: PanelItem[],
-        selected: number,
         caret: RectLike,
-        editorRect: RectLike,
         onPick: (index: number) => void,
         onHover: (index: number) => void,
         editor: HTMLElement,
     ): void;
-    showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void;
+    showInfo(text: string, caret: RectLike, editor: HTMLElement): void;
     /** Скрыть панель (варианты или info), не трогая ghost */
     hidePanel(): void;
-    /** Обновить выбор без перестроения панели (hover) */
-    setSelected(index: number, ghostText: string): void;
+    /** Обновить ghost без перестроения панели (hover) */
+    setGhostText(ghostText: string): void;
     hide(): void;
     isVisible(): boolean;
 }
@@ -175,52 +170,78 @@ function injectStyles(): void {
     color: var(--vkui--color_text_secondary, #9a9a9a);
     opacity: .85;
 }
+/* Лента карточек над полем ввода - в том же виде, что фото-стикеры */
 .vkfix-autocomplete-panel {
     position: fixed;
     z-index: 100001;
     box-sizing: border-box;
-    padding: 4px;
-    border-radius: 8px;
-    background: var(--vkui--color_background_content, #19191a);
-    border: 1px solid var(--vkui--color_separator_primary, rgba(255, 255, 255, .12));
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--vkui--color_text_primary, #e1e3e6);
-    overflow-y: auto;
-    max-height: 240px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding: 1px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* скроллбар не показываем: лента листается колесом и сама докручивается к выбранной */
+    scrollbar-width: none;
+    /* пустое место ленты не перекрывает переписку */
+    pointer-events: none;
+}
+.vkfix-autocomplete-panel > * {
+    pointer-events: auto;
+}
+/* пока видна лента, родные подсказки стикеров VK не нужны - как у фото-стикеров */
+body:has(.vkfix-autocomplete-panel--shown) .ConvoComposer__stickersPanel {
+    display: none !important;
 }
 .vkfix-autocomplete-item {
+    flex: 0 0 auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 6px;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 200px;
     cursor: pointer;
-    white-space: nowrap;
 }
-.vkfix-autocomplete-item--active {
-    background: var(--vkui--color_background_secondary, rgba(255, 255, 255, .08));
-    /* выбранный вариант (наведение, стрелки) - целиком, остальные в одну строку */
-    align-items: flex-start;
+.vkfix-autocomplete-item__body,
+.vkfix-autocomplete-info {
+    box-sizing: border-box;
+    padding: 4px;
+    color: #fff;
+    /* непрозрачный фон: сквозь полупрозрачный просвечивала переписка */
+    background-color: #000;
+    outline: 1px solid rgba(255, 255, 255, .67);
+    outline-offset: -1px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.3;
+}
+/* номер или Tab в углу: текст обтекает его, отдельная строка под подпись не нужна */
+.vkfix-autocomplete-item__text {
+    display: block;
     white-space: normal;
     overflow-wrap: anywhere;
-}
-.vkfix-autocomplete-item__text {
+    /* ровно 4 строки, у выбранной карточки - больше с прокруткой */
+    max-height: calc(4 * 1.3em);
     overflow: hidden;
-    text-overflow: ellipsis;
-    flex: 1;
 }
-.vkfix-autocomplete-item__mood {
-    flex-shrink: 0;
-    font-size: 13px;
-    line-height: 1;
-    opacity: .8;
+/* под курсором текст раскрывается; подсветки нет - с клавиатуры лентой не управляют */
+.vkfix-autocomplete-item:hover .vkfix-autocomplete-item__text {
+    max-height: calc(10 * 1.3em);
+    overflow-y: auto;
 }
-.vkfix-autocomplete-item__hint {
-    opacity: .5;
-    font-size: 11px;
-    flex-shrink: 0;
+/* у стикера подпись сверху, картинка снизу - как в попапе фото-стикеров */
+.vkfix-autocomplete-item--sticker .vkfix-autocomplete-item__body {
+    border-radius: 8px 8px 0 0;
+    margin-bottom: -1px;
+}
+.vkfix-autocomplete-item__preview {
+    display: block;
+    height: 99px;
+    width: 100%;
+    object-fit: cover;
+    background-color: #000;
+    outline: 1px solid rgba(255, 255, 255, .67);
+    outline-offset: -1px;
+    border-radius: 0 0 8px 8px;
 }
 .vkfix-autocomplete-info {
     padding: 8px;
@@ -248,10 +269,6 @@ export function createSuggestionUi(): SuggestionUi {
     let ghostEl: HTMLDivElement | null = null;
     let panelEl: HTMLDivElement | null = null;
     let placeholderState: PlaceholderState = {active: null};
-    let panelItems: HTMLElement[] = [];
-    let panelHintEls: HTMLElement[] = [];
-    /** Якорь последнего показа панели: выбранная строка раскрывается, и высоту надо пересчитать */
-    let panelAnchor: {caret: RectLike; editorRect: RectLike} | null = null;
 
     /** Ставит класс на текущий composer и запоминает его */
     function activatePlaceholder(editor: HTMLElement, kind: 'ghost' | 'panel' | 'info'): void {
@@ -261,6 +278,12 @@ export function createSuggestionUi(): SuggestionUi {
 
         const container = editor.closest('.ConvoComposer') as PlaceholderContainerLike | null;
         placeholderState = syncPlaceholderVisibility(placeholderState, container, true);
+    }
+
+    /** Показ/скрытие ленты; класс прячет родные подсказки стикеров VK */
+    function setPanelShown(panel: HTMLDivElement, shown: boolean): void {
+        panel.style.display = shown ? 'flex' : 'none';
+        panel.classList.toggle('vkfix-autocomplete-panel--shown', shown);
     }
 
     function ensureGhost(): HTMLDivElement {
@@ -276,12 +299,20 @@ export function createSuggestionUi(): SuggestionUi {
 
     function ensurePanel(): HTMLDivElement {
         if (!panelEl) {
-            panelEl = document.createElement('div');
-            panelEl.className = 'vkfix-autocomplete-panel';
-            panelEl.style.display = 'none';
+            const panel = document.createElement('div');
+            panel.className = 'vkfix-autocomplete-panel';
+            panel.style.display = 'none';
             // клик по панели не должен уводить фокус из composer'а
-            panelEl.addEventListener('mousedown', event => event.preventDefault());
-            document.body.appendChild(panelEl);
+            panel.addEventListener('mousedown', event => event.preventDefault());
+            // Без видимого скроллбара обычное колесо листает ленту вбок
+            panel.addEventListener('wheel', event => {
+                if (event.deltaY && !event.deltaX) {
+                    event.preventDefault();
+                    panel.scrollLeft += event.deltaY;
+                }
+            }, {passive: false});
+            document.body.appendChild(panel);
+            panelEl = panel;
         }
 
         return panelEl;
@@ -307,7 +338,8 @@ export function createSuggestionUi(): SuggestionUi {
             element.style.maxWidth = `${layout.ghostMaxWidth}px`;
         } else {
             element.style.left = `${layout.panelLeft}px`;
-            element.style.top = `${layout.panelTop}px`;
+            // Привязка нижним краем: раскрытая под курсором карточка растит ленту вверх, не на поле ввода
+            element.style.bottom = `${window.innerHeight - layout.panelTop - element.offsetHeight}px`;
             element.style.width = `${layout.panelWidth}px`;
         }
     }
@@ -316,9 +348,11 @@ export function createSuggestionUi(): SuggestionUi {
         return {width: window.innerWidth, height: window.innerHeight};
     }
 
-    function layoutFor(panel: HTMLDivElement, caret: RectLike, editorRect: RectLike): UiLayout {
-        return computeUiLayout(caret, editorRect, viewport(), {
-            width: panel.offsetWidth || MIN_PANEL_WIDTH,
+    /** Лента во всю ширину composer'а, прямо над ним - на месте подсказок стикеров VK */
+    function layoutFor(panel: HTMLDivElement, caret: RectLike, editor: HTMLElement): UiLayout {
+        const anchor = toRect((editor.closest('.ConvoComposer') ?? editor).getBoundingClientRect());
+        return computeUiLayout(caret, anchor, viewport(), {
+            width: anchor.width,
             height: panel.offsetHeight || 0,
         });
     }
@@ -342,9 +376,7 @@ export function createSuggestionUi(): SuggestionUi {
 
         showPanel(
             items: PanelItem[],
-            selected: number,
             caret: RectLike,
-            editorRect: RectLike,
             onPick: (index: number) => void,
             onHover: (index: number) => void,
             editor: HTMLElement,
@@ -355,36 +387,33 @@ export function createSuggestionUi(): SuggestionUi {
 
             injectStyles();
             const panel = ensurePanel();
-            applyFont(panel, editor);
             activatePlaceholder(editor, 'panel');
             panel.replaceChildren();
 
-            panelItems = [];
-            panelHintEls = [];
-            const hints = panelHints(items.length, selected);
-
             items.forEach((itemData, index) => {
                 const item = document.createElement('div');
-                item.className = `vkfix-autocomplete-item${index === selected ? ' vkfix-autocomplete-item--active' : ''}`;
+                item.className = `vkfix-autocomplete-item${itemData.imageUrl ? ' vkfix-autocomplete-item--sticker' : ''}`;
 
-                if (itemData.moodLabel || itemData.moodEmoji) {
-                    const mood = document.createElement('span');
-                    mood.className = 'vkfix-autocomplete-item__mood';
-                    // Эмодзи вместо слова: короче и не съедает ширину строки
-                    mood.textContent = itemData.moodEmoji ?? itemData.moodLabel ?? '';
-                    mood.title = itemData.moodLabel ?? '';
-                    item.appendChild(mood);
-                }
 
                 const text = document.createElement('span');
                 text.className = 'vkfix-autocomplete-item__text';
                 text.textContent = itemData.text;
-                item.appendChild(text);
 
-                const hint = document.createElement('span');
-                hint.className = 'vkfix-autocomplete-item__hint';
-                hint.textContent = hints[index];
-                item.appendChild(hint);
+                const body = document.createElement('div');
+                body.className = 'vkfix-autocomplete-item__body';
+                // Настроение - только подсказкой при наведении: эмодзи на карточке мешали читать
+                body.title = itemData.moodLabel ?? '';
+                body.append(text);
+                item.appendChild(body);
+
+                if (itemData.imageUrl) {
+                    const preview = document.createElement('img');
+                    preview.className = 'vkfix-autocomplete-item__preview';
+                    preview.src = itemData.imageUrl;
+                    preview.alt = '';
+                    preview.addEventListener('dragstart', event => event.preventDefault());
+                    item.appendChild(preview);
+                }
 
                 item.addEventListener('click', () => onPick(index));
                 // mousemove, а не mouseenter: срабатывает только при реальном движении
@@ -392,38 +421,21 @@ export function createSuggestionUi(): SuggestionUi {
                 item.addEventListener('mousemove', () => onHover(index));
 
                 panel.appendChild(item);
-                panelItems.push(item);
-                panelHintEls.push(hint);
             });
 
-            panel.style.display = 'block';
-            panelAnchor = {caret, editorRect};
-            place(panel, layoutFor(panel, caret, editorRect), 'panel');
+            setPanelShown(panel, true);
+            place(panel, layoutFor(panel, caret, editor), 'panel');
         },
 
-        setSelected(index: number, ghostText: string): void {
-            panelItems.forEach((item, itemIndex) => {
-                item.classList.toggle('vkfix-autocomplete-item--active', itemIndex === index);
-            });
-
-            const hints = panelHints(panelHintEls.length, index);
-            panelHintEls.forEach((hint, hintIndex) => {
-                hint.textContent = hints[hintIndex];
-            });
-
+        setGhostText(ghostText: string): void {
             if (ghostEl) {
                 ghostEl.textContent = ghostText.trimEnd();
             }
-
-            if (panelEl?.style.display === 'block' && panelAnchor) {
-                place(panelEl, layoutFor(panelEl, panelAnchor.caret, panelAnchor.editorRect), 'panel');
-            }
         },
 
-        showInfo(text: string, caret: RectLike, editorRect: RectLike, editor: HTMLElement): void {
+        showInfo(text: string, caret: RectLike, editor: HTMLElement): void {
             injectStyles();
             const panel = ensurePanel();
-            applyFont(panel, editor);
             activatePlaceholder(editor, 'info');
             panel.replaceChildren();
 
@@ -432,8 +444,8 @@ export function createSuggestionUi(): SuggestionUi {
             info.textContent = text;
             panel.appendChild(info);
 
-            panel.style.display = 'block';
-            place(panel, layoutFor(panel, caret, editorRect), 'panel');
+            setPanelShown(panel, true);
+            place(panel, layoutFor(panel, caret, editor), 'panel');
         },
 
         hide(): void {
@@ -442,18 +454,18 @@ export function createSuggestionUi(): SuggestionUi {
                 ghostEl.style.display = 'none';
             }
             if (panelEl) {
-                panelEl.style.display = 'none';
+                setPanelShown(panelEl, false);
             }
         },
 
         hidePanel(): void {
             if (panelEl) {
-                panelEl.style.display = 'none';
+                setPanelShown(panelEl, false);
             }
         },
 
         isVisible(): boolean {
-            return ghostEl?.style.display === 'block' || panelEl?.style.display === 'block';
+            return ghostEl?.style.display === 'block' || panelEl?.style.display === 'flex';
         },
     };
 }

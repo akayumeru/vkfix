@@ -170,10 +170,23 @@ function storeAttachments(attaches: unknown): ChatAttachment[] {
             continue;
         }
 
-        result.push({type: key});
+        result.push(storeAttachment(key, toRecord(value)));
     }
 
     return result;
+}
+
+/**
+ * Вложение стора, кроме фото. Новые вложения лежат под числовыми ключами с полем kind;
+ * у голосового в transcription.text - расшифровка VK, она и есть его смысл для модели.
+ */
+function storeAttachment(key: string, value: Record<string, unknown> | undefined): ChatAttachment {
+    if (value?.kind === 'Voice') {
+        const text = toRecord(value.transcription)?.text;
+        return {type: 'audio_message', caption: typeof text === 'string' && text.trim() ? text.trim() : undefined};
+    }
+
+    return {type: typeof value?.kind === 'string' ? value.kind.toLowerCase() : key};
 }
 
 function apiAttachment(raw: unknown): ChatAttachment | undefined {
@@ -204,6 +217,10 @@ function apiAttachment(raw: unknown): ChatAttachment | undefined {
         case 'doc': {
             const doc = toRecord(record.doc);
             return {type, caption: typeof doc?.title === 'string' ? doc.title : undefined};
+        }
+        case 'audio_message': {
+            const transcript = toRecord(record.audio_message)?.transcript;
+            return {type, caption: typeof transcript === 'string' && transcript.trim() ? transcript.trim() : undefined};
         }
         case 'link': {
             const link = toRecord(record.link);

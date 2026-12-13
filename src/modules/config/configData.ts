@@ -67,6 +67,9 @@ export const configSections: ConfigSectionInfo[] = [
     icon: Icon28MagicWandOutline,
     fieldKeys: [
       'messenger.tab-autocomplete',
+      'messenger.tab-autocomplete.text-variants',
+      'messenger.tab-autocomplete.image-suggestions',
+      'messenger.tab-autocomplete.max-image-suggestions',
       'messenger.tab-autocomplete.api-url',
       'messenger.tab-autocomplete.api-key',
       'messenger.tab-autocomplete.model',
@@ -76,8 +79,6 @@ export const configSections: ConfigSectionInfo[] = [
       'messenger.tab-autocomplete.max-suggestion-tokens',
       'messenger.tab-autocomplete.send-images',
       'messenger.tab-autocomplete.max-images',
-      'messenger.tab-autocomplete.image-suggestions',
-      'messenger.tab-autocomplete.max-image-suggestions',
       'messenger.tab-autocomplete.auto-panel',
       'messenger.tab-autocomplete.request-extra',
     ],
@@ -175,7 +176,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Всплывающие подсказки из фотографий с описанием',
     type: 'checkbox',
     icon: '🎭',
-    description: "Дополнительно: в чате по нажатию на Ctrl+Shift+Space открывается модальное окно со всеми доступными фотографиями."
+    description: "Дополнительно: в чате по нажатию на Ctrl+Space открывается модальное окно со всеми доступными фотографиями."
   },
   'messenger.photo-stickers.albums': {
     key: 'messenger.photo-stickers.albums',
@@ -186,10 +187,17 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
   },
   'messenger.tab-autocomplete': {
     key: 'messenger.tab-autocomplete',
-    label: 'Автодополнение сообщений по Tab (OpenAI API)',
+    label: 'Подсказки нейросети (OpenAI API)',
     type: 'checkbox',
     icon: '✨',
-    description: 'Подсказки-варианты по истории чата: Tab - принять, Esc - закрыть, Ctrl+Space - открыть вручную. По умолчанию выключено'
+    description: 'Лента подсказок над полем ввода по истории чата: клик - выбрать, Esc - закрыть, Ctrl+Shift+Space - открыть вручную. Что в ней показывать - опции ниже. По умолчанию выключено'
+  },
+  'messenger.tab-autocomplete.text-variants': {
+    key: 'messenger.tab-autocomplete.text-variants',
+    label: 'Текстовые варианты',
+    type: 'checkbox',
+    icon: '💬',
+    description: 'Варианты сообщения карточками и ghost-текстом в поле: Tab - принять. По умолчанию включено'
   },
   'messenger.tab-autocomplete.api-url': {
     key: 'messenger.tab-autocomplete.api-url',
@@ -254,10 +262,10 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
   },
   'messenger.tab-autocomplete.image-suggestions': {
     key: 'messenger.tab-autocomplete.image-suggestions',
-    label: 'Подбирать фото-стикеры по вариантам',
+    label: 'Фото-стикеры',
     type: 'checkbox',
     icon: '🎯',
-    description: 'Модель ищет стикер по ключевым словам вариантов; найденные показываются в попапе и галерее. Нужны включённые фото-стикеры. По умолчанию выключено'
+    description: 'Модель подбирает фото-стикеры к ответу в том же запросе; они показываются в ленте и попапе. Нужны включённые фото-стикеры. По умолчанию выключено'
   },
   'messenger.tab-autocomplete.max-image-suggestions': {
     key: 'messenger.tab-autocomplete.max-image-suggestions',
@@ -270,7 +278,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Открывать панель вариантов автоматически',
     type: 'checkbox',
     icon: '📋',
-    description: 'По умолчанию панель открывается только по Ctrl+Space, а автоматические подсказки показываются ghost-текстом в поле'
+    description: 'По умолчанию панель открывается только по Ctrl+Shift+Space, а автоматические подсказки показываются ghost-текстом в поле'
   },
   'messenger.tab-autocomplete.request-extra': {
     key: 'messenger.tab-autocomplete.request-extra',

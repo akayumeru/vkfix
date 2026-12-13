@@ -15,7 +15,7 @@ describe('configData', () => {
     }
   })
 
-  it('состав секций: Мессенджер - фото-стикеры, Нейросеть - автодополнение', () => {
+  it('состав секций: Мессенджер - фото-стикеры, Нейросеть - подсказки и их опции', () => {
     const messenger = configSections.find(section => section.id === 'messenger')
     const neural = configSections.find(section => section.id === 'neural')
 
@@ -27,6 +27,9 @@ describe('configData', () => {
     expect(neural?.icon).toBe(Icon28MagicWandOutline)
     expect(neural?.fieldKeys).toEqual([
       'messenger.tab-autocomplete',
+      'messenger.tab-autocomplete.text-variants',
+      'messenger.tab-autocomplete.image-suggestions',
+      'messenger.tab-autocomplete.max-image-suggestions',
       'messenger.tab-autocomplete.api-url',
       'messenger.tab-autocomplete.api-key',
       'messenger.tab-autocomplete.model',
@@ -36,8 +39,6 @@ describe('configData', () => {
       'messenger.tab-autocomplete.max-suggestion-tokens',
       'messenger.tab-autocomplete.send-images',
       'messenger.tab-autocomplete.max-images',
-      'messenger.tab-autocomplete.image-suggestions',
-      'messenger.tab-autocomplete.max-image-suggestions',
       'messenger.tab-autocomplete.auto-panel',
       'messenger.tab-autocomplete.request-extra',
     ])

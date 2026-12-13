@@ -18,18 +18,6 @@
             @keydown.stop
           />
           <span class="v-photo-stickers-gallery__count">{{ filteredStickers.length }}{{ hasMore ? '+' : '' }}</span>
-          <span
-            v-if="slots.status"
-            class="v-photo-stickers-gallery__status"
-            role="status"
-            aria-live="polite"
-          >Подбираю…</span>
-          <span
-            v-if="slots.note"
-            class="v-photo-stickers-gallery__status"
-            role="status"
-            aria-live="polite"
-          >{{ slots.note }}</span>
         </div>
         <div v-if="showEmojiPanel" class="v-photo-stickers-gallery__emoji-panel">
           <button
@@ -45,12 +33,6 @@
           >{{ emoji }}</button>
         </div>
         <div ref="gridEl" class="v-photo-stickers-gallery__grid">
-          <div
-            v-for="n in slots.skeletons"
-            :key="`skeleton-${n}`"
-            class="v-photo-stickers-gallery__skeleton"
-            aria-hidden="true"
-          />
           <a
             v-for="sticker in filteredStickers"
             :key="sticker.photo.id"
@@ -71,13 +53,8 @@
               />
             </div>
             <div class="v-photo-stickers-gallery__label">{{ sticker.suggestions[0] }}</div>
-            <span
-              v-if="suggestedIds.has(sticker.photo.id)"
-              class="v-photo-stickers-gallery__ai"
-              aria-hidden="true"
-            >AI</span>
           </a>
-          <div v-if="slots.empty" class="v-photo-stickers-gallery__empty">
+          <div v-if="!filteredStickers.length" class="v-photo-stickers-gallery__empty">
             Нет стикеров
           </div>
         </div>
@@ -93,8 +70,6 @@ import {PhotoSticker} from "./types";
 import {smartStickerSearch} from "../../classes/AdvancedStickerFilter";
 import {getPhotoStickerHref, getPhotoStickerUrl} from "./photoStickerUtils";
 import {getTopStickerEmoji} from "./photoStickerEmoji";
-import {gallerySlots, type GalleryHistoryState} from "./autocomplete/gallerySuggestions";
-import {uniqBy} from "es-toolkit";
 
 /** Сколько стикеров добавляется за одну подгрузку при скролле */
 const PAGE_SIZE = 60;
@@ -124,12 +99,6 @@ const EDGE_INSET = 6;
 const props = defineProps<{
   visible: boolean;
   photos: PhotoSticker[];
-  suggested: PhotoSticker[];
-  suggestedLoading?: boolean;
-  /** Подбор по истории включён настройкой */
-  suggestedEnabled?: boolean;
-  /** Исход последнего подбора */
-  suggestedOutcome?: GalleryHistoryState['outcome'];
 }>();
 
 const emit = defineEmits<{
@@ -148,9 +117,7 @@ const filteredStickers = computed(() => {
   const query = searchQuery.value.trim();
 
   if (!query) {
-    // Предложенные нейросетью - первыми, без дублей с обычной выдачей
-    return uniqBy([...props.suggested, ...props.photos.toReversed()], sticker => sticker.photo.id)
-      .slice(0, visibleLimit.value);
+    return props.photos.toReversed().slice(0, visibleLimit.value);
   }
 
   return smartStickerSearch(props.photos, query, visibleLimit.value);
@@ -158,19 +125,6 @@ const filteredStickers = computed(() => {
 
 // Выдача обрезана ровно по лимиту — значит, дальше может быть ещё
 const hasMore = computed(() => filteredStickers.value.length >= visibleLimit.value);
-
-/** Что показать: скелетоны/статус/пусто/заметку - решает чистая gallerySlots */
-const slots = computed(() => gallerySlots({
-  suggestedLoading: Boolean(props.suggestedLoading),
-  searchQuery: searchQuery.value,
-  suggestedCount: props.suggested.length,
-  resultCount: filteredStickers.value.length,
-  suggestedEnabled: props.suggestedEnabled,
-  suggestedOutcome: props.suggestedOutcome,
-}));
-
-/** Id стикеров, подобранных нейросетью: на них рисуем значок AI */
-const suggestedIds = computed(() => new Set(props.suggested.map(item => item.photo.id)));
 
 /** Смайлы из подсказок всех стикеров - по частоте в уникальных стикерах. */
 const topEmoji = computed(() => getTopStickerEmoji(props.photos, EMOJI_PANEL_LIMIT));
@@ -476,23 +430,6 @@ function onItemMouseMove(e: MouseEvent) {
     }
   }
 
-  // значок у стикеров, подобранных нейросетью
-  &__ai {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    z-index: 2;
-    padding: 1px 4px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.65);
-    color: #fff;
-    font-size: 10px;
-    line-height: 1.4;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    pointer-events: none;
-  }
-
   &__img-wrap {
     flex: 1;
     min-height: 0;
@@ -544,29 +481,6 @@ function onItemMouseMove(e: MouseEvent) {
     color: rgba(255, 255, 255, 0.4);
     padding: 40px 0;
     font-size: 14px;
-  }
-
-  &__status {
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  &__skeleton {
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.06);
-    animation: v-photo-stickers-pulse 1.4s ease-in-out infinite;
-  }
-}
-
-@keyframes v-photo-stickers-pulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .v-photo-stickers-gallery__skeleton {
-    animation: none;
   }
 }
 </style>

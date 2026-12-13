@@ -13,6 +13,7 @@ const DEFAULT_VALUES: Record<string, boolean | string> = {
   'messenger.photo-stickers': false,
   'messenger.photo-stickers.albums': '-15,',
   'messenger.tab-autocomplete': false,
+  'messenger.tab-autocomplete.text-variants': true,
   'messenger.tab-autocomplete.api-url': 'http://127.0.0.1:47831/v1',
   'messenger.tab-autocomplete.api-key': '',
   'messenger.tab-autocomplete.model': 'qwen4-35b-a3b-gsq-rco-iq3_s',

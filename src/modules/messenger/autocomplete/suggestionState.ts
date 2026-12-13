@@ -32,54 +32,14 @@ export function emptyRequestDelay(
     return Math.max(0, cooldown - (now - lastAt));
 }
 
-/** Что делает Ctrl+Space: открытая панель - перезапрос, закрытая с готовыми - показ, иначе запрос */
-export function resolveCtrlSpaceAction(input: {
-    panelVisible: boolean;
-    hasFreshVariants: boolean;
-}): 'refresh' | 'show' | 'request' {
-    if (input.panelVisible) {
-        return 'refresh';
-    }
-
-    return input.hasFreshVariants ? 'show' : 'request';
-}
-
-/** Скрытые варианты, только если они относятся к текущей каретке */
-export function freshHiddenVariants(hidden: HiddenVariants | null, draftKeyValue: string): HiddenVariants | null {
-    return hidden && hidden.draftKey === draftKeyValue ? hidden : null;
-}
-
-export type SuggestionToggle = 'show-stickers' | 'show-text-panel' | 'show-text-restored' | 'show-text-request';
-
-/**
- * Ctrl+Space чередует подсказки: текст виден или идёт запрос → показать стикеры;
- * иначе → текст (готовую панель, восстановленное из hidden или новый запрос).
- */
-export function resolveSuggestionToggle(input: {
-    textVisible: boolean;
-    textBusy: boolean;
-    hasFreshHiddenVariants: boolean;
-    hasVariants: boolean;
-}): SuggestionToggle {
-    if (input.textVisible || input.textBusy) {
-        return 'show-stickers';
-    }
-
-    if (input.hasVariants) {
-        return 'show-text-panel';
-    }
-
-    return input.hasFreshHiddenVariants ? 'show-text-restored' : 'show-text-request';
-}
-
 export type PanelMode = 'panel' | 'ghost-only' | 'hidden';
 
-/** Выбор пользователя о панели: по настройке, открыта Ctrl+Space или закрыта Esc */
+/** Выбор пользователя о панели: по настройке, открыта Ctrl+Shift+Space или закрыта Esc */
 export type PanelChoice = 'auto' | 'open' | 'closed';
 
 /**
  * Что показывать: полную панель, только ghost или ничего.
- * Панель открыта явно (Ctrl+Space) или включена настройкой, если Esc её не закрыл;
+ * Панель открыта явно (Ctrl+Shift+Space) или включена настройкой, если Esc её не закрыл;
  * иначе при вариантах - только ghost, а без содержимого - ничего.
  */
 export function resolvePanelMode(input: {
@@ -104,7 +64,7 @@ export function nextPanelChoice(choice: PanelChoice, mode: PanelMode): PanelChoi
     return mode === 'hidden' ? 'auto' : choice;
 }
 
-export type KeyAction = 'accept' | 'next' | 'prev' | 'dismiss' | 'request' | 'none';
+export type KeyAction = 'accept' | 'dismiss' | 'request' | 'none';
 
 export interface KeyLike {
     key: string;
@@ -116,8 +76,8 @@ export interface KeyLike {
 }
 
 /**
- * Что делать с нажатием. Tab принимает вариант и из ghost, стрелки листают только
- * открытую панель (иначе это навигация каретки), Ctrl+Space - ручной запрос,
+ * Что делать с нажатием. Tab принимает текстовый вариант из ghost (только текст, не стикер);
+ * лентой управляют мышью - стрелки, Enter и цифры остаются полю ввода. Ctrl+Shift+Space - ручной запрос,
  * Esc - закрытие открытой панели; без неё Esc уходит VK (выход из чата).
  */
 export function resolveKeyAction(
@@ -129,43 +89,21 @@ export function resolveKeyAction(
         return 'accept';
     }
 
-    if (event.key === 'ArrowDown' && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
-        return 'next';
-    }
-
-    if (event.key === 'ArrowUp' && !event.ctrlKey && !event.altKey && !event.metaKey && context.panelOpen) {
-        return 'prev';
-    }
-
     if (event.key === 'Escape' && context.panelOpen) {
         return 'dismiss';
     }
 
-    if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
-        && (event.code === 'Space' || event.key === ' ')) {
+    if (isRequestHotkey(event)) {
         return 'request';
     }
 
     return 'none';
 }
 
-/** Индекс варианта по цифре 1-5 без модификаторов: цифры-хинты в панели действительно выбирают */
-export function resolveDigitSelect(event: KeyLike, variantsCount: number): number | null {
-    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) {
-        return null;
-    }
-
-    // Только по key: у Numpad без NumLock key = 'End' и код 'Numpad1' - это навигация, не цифра
-    if (!/^[1-9]$/.test(event.key)) {
-        return null;
-    }
-
-    const digit = Number(event.key);
-    if (digit > variantsCount) {
-        return null;
-    }
-
-    return digit - 1;
+/** Ручной запрос вариантов - Ctrl+Shift+Space; Ctrl+Shift+Space отдан галерее фото-стикеров */
+export function isRequestHotkey(event: KeyLike): boolean {
+    return Boolean(event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey)
+        && (event.code === 'Space' || event.key === ' ');
 }
 
 export type LoadingPhase = 'request' | 'context' | 'model';
@@ -193,13 +131,43 @@ export function tickLoading(
     return {...state, info: loadingMessage(phase, seconds)};
 }
 
-/** Можно ли перехватить Ctrl+Space, когда фокус не в composer'е */
+/** Можно ли перехватить Ctrl+Shift+Space, когда фокус не в composer'е */
 export function canAdoptComposer(input: {
     activeEditable: boolean;
     overlayOpen: boolean;
     galleryOpen: boolean;
 }): boolean {
     return !input.activeEditable && !input.overlayOpen && !input.galleryOpen;
+}
+
+/**
+ * Что сказать, когда ручной запрос завершился, а показать нечего.
+ * Порядок важен: уже найденные стикеры не прячем, «нет вариантов» важнее «нет стикеров»,
+ * а при включённом тексте варианты сами будут на экране.
+ */
+export function emptySuggestionMessage(input: {
+    manual: boolean;
+    textVariants: boolean;
+    variantsCount: number;
+    stickersCount: number;
+}): string | null {
+    if (!input.manual || input.stickersCount > 0) {
+        return null;
+    }
+
+    if (input.variantsCount === 0) {
+        return 'Модель не предложила вариантов';
+    }
+
+    return input.textVariants ? null : 'Стикеры не подобрались';
+}
+
+/** Годится ли словесный выбор стикера: 1-4 слова только из букв, хотя бы одно от 2 букв */
+export function isSearchPhrase(query: string): boolean {
+    const words = query.trim().split(/\s+/).filter(Boolean);
+    return words.length >= 1 && words.length <= 4
+        && words.every(word => /^[\p{L}]+$/u.test(word))
+        && words.some(word => [...word].length >= 2);
 }
 
 /** Верхний слой для Esc: подсказка → галерея → стикеры → VK */
@@ -239,7 +207,7 @@ export interface RequestPredicateInput {
 }
 
 /**
- * Можно ли запускать запрос. Ручной Ctrl+Space обходит автоматические
+ * Можно ли запускать запрос. Ручной Ctrl+Shift+Space обходит автоматические
  * ограничения (длину, «раз на фокус», уже показанное), но не базовые guard'ы.
  */
 export function shouldRequest(input: RequestPredicateInput): boolean {
@@ -314,7 +282,6 @@ export function variantView(
         panelItem: {
             text: variant?.text ?? '',
             moodLabel: variant?.moodLabel,
-            moodEmoji: variant?.moodEmoji,
         },
     };
 }
@@ -329,13 +296,6 @@ export interface SuggestionState {
 
 export const IDLE_STATE: SuggestionState = {status: 'idle', variants: [], selected: 0};
 
-/** Готовые варианты, скрытые Esc: Ctrl+Space показывает их без нового запроса */
-export interface HiddenVariants {
-    draftKey: string;
-    variants: SuggestionVariant[];
-    selected: number;
-}
-
 export type SuggestionEvent =
     | { type: 'request'; requestId: number; info?: string }
     | { type: 'variants'; requestId: number; variants: SuggestionVariant[] }
@@ -343,8 +303,6 @@ export type SuggestionEvent =
     | { type: 'fail'; requestId: number; message?: string }
     | { type: 'info'; text: string }
     | { type: 'reset' }
-    | { type: 'next' }
-    | { type: 'prev' }
     | { type: 'select'; index: number };
 
 /** Чистый редьюсер состояний подсказки */
@@ -376,14 +334,6 @@ export function reduceSuggestion(state: SuggestionState, event: SuggestionEvent)
             return {status: 'info', variants: [], selected: 0, info: event.text};
         case 'reset':
             return IDLE_STATE;
-        case 'next':
-            return state.variants.length
-                ? {...state, selected: (state.selected + 1) % state.variants.length}
-                : state;
-        case 'prev':
-            return state.variants.length
-                ? {...state, selected: (state.selected - 1 + state.variants.length) % state.variants.length}
-                : state;
         case 'select':
             return event.index >= 0 && event.index < state.variants.length
                 ? {...state, selected: event.index}

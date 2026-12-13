@@ -58,8 +58,6 @@ export interface SearchFeatures {
 export interface ValidationRules {
   /** Минимальная длина запроса */
   minQueryLength: number;
-  /** Максимальная длина запроса */
-  maxQueryLength: number;
   /** Разрешить запросы из одной буквы */
   allowSingleLetter: boolean;
 }
@@ -103,7 +101,6 @@ export const DEFAULT_SEARCH_CONFIG: StickerSearchConfig = {
   },
   validation: {
     minQueryLength: 1,
-    maxQueryLength: 50,
     allowSingleLetter: false
   }
 } as const;

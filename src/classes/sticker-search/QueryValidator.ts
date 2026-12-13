@@ -29,10 +29,6 @@ export class QueryValidator {
     // Запрос только из эмодзи - разрешаем даже одиночные символы
     const emojiQuery = normalizedQuery.replace(/[\s\u200D]/g, '');
     if (emojiQuery.length > 0 && isEmojiOnly(emojiQuery)) {
-      // Проверяем только максимальную длину
-      if (normalizedQuery.length > this.rules.maxQueryLength) {
-        return { isValid: false, reason: 'Query too long' };
-      }
       return { isValid: true };
     }
 
@@ -41,10 +37,8 @@ export class QueryValidator {
       return { isValid: false, reason: 'Query too short' };
     }
 
-    // Слишком длинный запрос
-    if (normalizedQuery.length > this.rules.maxQueryLength) {
-      return { isValid: false, reason: 'Query too long' };
-    }
+    // Длину не ограничиваем: движок сам отбирает значимые слова (maxQueryWords),
+    // поэтому длинное сообщение ищется по своей самой информативной части
 
     // Команда (начинается с /)
     if (normalizedQuery.startsWith('/')) {

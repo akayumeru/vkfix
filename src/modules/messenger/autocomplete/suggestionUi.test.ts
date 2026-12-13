@@ -2,7 +2,6 @@ import {describe, it, expect} from 'vitest'
 import {
   computeUiLayout,
   hidesComposerPlaceholder,
-  panelHints,
   PLACEHOLDER_CLASS,
   PlaceholderContainerLike,
   PlaceholderState,
@@ -103,10 +102,5 @@ describe('suggestionUi: syncPlaceholderVisibility', () => {
     expect(hidesComposerPlaceholder('ghost')).toBe(true)
     expect(hidesComposerPlaceholder('panel')).toBe(true)
     expect(hidesComposerPlaceholder('info')).toBe(false)
-  })
-
-  it('panelHints: Tab у выбранной строки, номера у остальных', () => {
-    expect(panelHints(3, 1)).toEqual(['1', 'Tab', '3'])
-    expect(panelHints(0, 0)).toEqual([])
   })
 })

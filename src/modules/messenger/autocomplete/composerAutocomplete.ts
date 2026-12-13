@@ -2,8 +2,8 @@ import {useEventListener} from '@vueuse/core';
 import {Logger} from '../../../classes/Logger';
 import {VKLocation} from '../../../classes/VKLocation';
 import {getComposerReplyText, getComposerTextAfterCaret, getComposerTextBeforeCaret} from '../composerText';
-import {prefetchHistory, readHistory, watchHistory} from './chatHistory';
-import {buildPrompt, buildResponseFormat, BuiltPrompt, estimatePromptTokens} from './prompt';
+import {ChatMessage, prefetchHistory, readHistory, watchHistory} from './chatHistory';
+import {buildPrompt, buildResponseFormat, BuiltPrompt, estimatePromptTokens, stickerListBudget, truncateStickerCaptions} from './prompt';
 import {AutocompleteSettings, CHARS_PER_TOKEN, computeCharBudget, readAutocompleteSettings} from './settings';
 import {
     answerTokenBudget,
@@ -14,25 +14,21 @@ import {
     shouldRetryWithSmallerContext,
 } from './openaiClient';
 import {loadImageDataUrl, selectRecentImageUrls} from './chatImages';
-import {SuggestionVariant, toSuggestionVariants} from './variants';
-import {IMAGE_SUGGESTION_TIMEOUT, suggestImages} from './imageSuggestions';
-import {createHistoryStickerService, HISTORY_PROMPT_CHARS, HistoryStickerService} from './historyStickers';
-import type {GalleryHistoryEvent} from './gallerySuggestions';
+import {isLiteralEcho, SuggestionVariant, toSuggestionVariants} from './variants';
 import {PhotoSticker} from '../types';
+import {getPhotoStickerUrl} from '../photoStickerUtils';
+import {STOP_WORDS} from '../../../classes/sticker-search/config';
 import {createSuggestionUi, PanelItem, RectLike, SuggestionUi, toRect} from './suggestionUi';
 import {isAbortError, withTimeout} from './errors';
 import {
     timeoutMessage,
     nextSelection,
     emptyRequestDelay,
-    resolveCtrlSpaceAction,
-    freshHiddenVariants,
-    resolveSuggestionToggle,
     PanelChoice,
     resolvePanelMode,
     nextPanelChoice,
+    isRequestHotkey,
     resolveKeyAction,
-    resolveDigitSelect,
     LoadingPhase,
     tickLoading,
     canAdoptComposer,
@@ -42,17 +38,18 @@ import {
     variantView,
     SuggestionState,
     IDLE_STATE,
-    HiddenVariants,
     reduceSuggestion,
     isDraftStillValid,
     shouldAcceptSuggestion,
     isPickerOpenIn,
+    emptySuggestionMessage,
+    isSearchPhrase,
 } from './suggestionState';
 
 let settings: AutocompleteSettings | null = null;
 let ui: SuggestionUi | null = null;
 let state: SuggestionState = IDLE_STATE;
-/** Панель вариантов открыта явно (Ctrl+Space) или закрыта Esc - в отличие от просто готовых вариантов */
+/** Панель вариантов открыта явно (Ctrl+Shift+Space) или закрыта Esc - в отличие от просто готовых вариантов */
 let panelChoice: PanelChoice = 'auto';
 /** Фаза текущего запроса для индикатора хода */
 let loadingPhase: LoadingPhase = 'request';
@@ -63,10 +60,17 @@ let requestController: AbortController | null = null;
 let prefetchController: AbortController | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 let requestSeq = 0;
-let hiddenVariants: HiddenVariants | null = null;
 let stickerCatalog: AutocompleteCatalog | undefined;
 /** Картинки, выбранные моделью: variantKey → стикер */
 let suggestedImages = new Map<string, PhotoSticker>();
+/** Полоса фото-стикеров в панели: выбранные моделью, затем найденные по тексту черновика */
+let panelStickers: PhotoSticker[] = [];
+/** Выбранный стикер панели (индекс среди стикеров); null - выбран текстовый вариант */
+let stickerIndex: number | null = null;
+/** Кандидаты последнего запроса: номер из ответа модели указывает сюда */
+let stickerCandidates: PhotoSticker[] = [];
+/** Запас токенов ответа на поле sticker одного варианта */
+const STICKER_FIELD_TOKENS = 16;
 /** Время последнего пустого запроса по peer'ам (ограниченная Map) */
 const emptyRequestAt = new Map<number, number>();
 const EMPTY_REQUEST_PEERS_LIMIT = 20;
@@ -77,73 +81,19 @@ let requestDraft: string | null = null;
 /** Полный ключ черновика на момент запроса: возврат фокуса сверяется с ним */
 let requestKey: string | null = null;
 
-let historyService: HistoryStickerService | null = null;
-
-/** Сервис подбора по истории: создаётся при первом обращении, живёт вне черновика */
-function ensureHistoryService(): HistoryStickerService {
-    if (historyService) {
-        return historyService;
-    }
-
-    historyService = createHistoryStickerService({
-        getPeerId: () => VKLocation.getPeerId(),
-        getCatalogVersion: () => stickerCatalog?.getCatalogVersion?.() ?? 0,
-        canRequest: () => {
-            const settingsNow = readAutocompleteSettings();
-            return settingsNow.enabled && settingsNow.imageSuggestions && settingsNow.maxImageSuggestions > 0
-                && Boolean(settingsNow.apiKey) && Boolean(settingsNow.apiUrl);
-        },
-        readHistory: async (peerId, signal) => {
-            const context = await readHistory(peerId, {signal, budgetChars: HISTORY_PROMPT_CHARS});
-            return context.messages;
-        },
-        requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
-            settings: {...readAutocompleteSettings(), maxSuggestionTokens: maxTokens},
-            messages,
-            signal,
-            responseFormat,
-        }),
-        searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
-        getCatalogWords: () => stickerCatalog?.getCatalogWords?.() ?? [],
-        loadImage: (url, signal) => readAutocompleteSettings().sendImages
-            ? loadImageDataUrl(url, signal)
-            : Promise.resolve(null),
-        emit: event => stickerCatalog?.onHistorySuggested?.(event),
-        now: () => Date.now(),
-    });
-
-    return historyService;
-}
-
-/** Подбор стикеров по истории для галереи (вызывается при её открытии) */
-export function requestHistoryStickers(): Promise<void> {
-    return ensureHistoryService().request();
-}
-
-/** Сброс подбора: без аргумента - безусловно, с peerId - только при смене чата */
-export function resetHistoryStickers(peerId?: number): void {
-    historyService?.reset(peerId);
-}
-
-/** После отправки стикера кэш и in-flight этого чата устаревают */
-export function clearHistoryStickersForPeer(peerId: number): void {
-    historyService?.clearPeer(peerId);
-}
-
 /** Каталог фото-стикеров и приёмник предложенных картинок - передаёт messenger() */
 export interface AutocompleteCatalog {
     searchStickers(query: string, limit: number): PhotoSticker[];
+    /** Весь каталог в стабильном порядке: модель выбирает стикер среди всех */
+    allStickers(): PhotoSticker[];
     /** Версия каталога: меняется после перезагрузки альбомов */
     getCatalogVersion?(): number;
     /** Частые слова подписей каталога: словарь для поисковых запросов модели */
-    getCatalogWords?(): string[];
     onSuggestedImages?(stickers: PhotoSticker[]): void;
     /** Видимость панели текстовых подсказок: пока она на экране, попап фото-стикеров скрыт */
     onSuggestionPanelVisibility?(visible: boolean): void;
-    /** Подбор стикеров по истории чата для галереи */
-    onHistorySuggested?(event: GalleryHistoryEvent): void;
-    /** Показать попап фото-стикеров по текущему черновику; false - показывать нечего */
-    showStickers?(): boolean;
+    /** Отправить фото-стикер, выбранный в панели */
+    sendSticker?(sticker: PhotoSticker): void;
     /** Скрыть попап и предложенные картинки */
     hideStickers?(): void;
 }
@@ -154,7 +104,8 @@ export interface AutocompleteCatalog {
  */
 export function initComposerAutocomplete(catalog?: AutocompleteCatalog): void {
     const current = readAutocompleteSettings();
-    if (!current.enabled) {
+    // Обе опции сняты - показывать нечего, как при выключенной главной галочке
+    if (!current.enabled || (!current.textVariants && !(catalog && current.imageSuggestions && current.maxImageSuggestions > 0))) {
         return;
     }
 
@@ -211,13 +162,23 @@ export function isPanelOpen(): boolean {
 }
 
 function panelModeInput(): Parameters<typeof resolvePanelMode>[0] {
+    if (!settings?.textVariants) {
+        // Только фото-стикеры: ghost нет, лента показывается сама, когда модель выбрала стикеры
+        return {autoPanel: true, panelChoice, hasContent: panelStickers.length > 0 || Boolean(state.info), hasVariants: false};
+    }
+
     return {
-        autoPanel: settings?.autoPanel ?? false,
+        autoPanel: settings.autoPanel,
         panelChoice,
         hasContent: state.variants.length > 0 || Boolean(state.info)
             || state.status === 'loading' || state.status === 'streaming',
         hasVariants: state.variants.length > 0,
     };
+}
+
+/** Текстовые варианты в ленте: при выключенной опции их нет, хотя модель их пишет (по ним выбирает стикер) */
+function shownVariants(): SuggestionVariant[] {
+    return settings?.textVariants ? state.variants : [];
 }
 
 function startPrefetch(): void {
@@ -251,12 +212,7 @@ function editorFromEvent(event: Event): HTMLElement | null {
     return editor;
 }
 
-function isPlainCtrlSpace(event: KeyboardEvent): boolean {
-    return event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey
-        && (event.code === 'Space' || event.key === ' ');
-}
-
-/** Поле ввода мессенджера, которое можно сфокусировать под Ctrl+Space */
+/** Поле ввода мессенджера, которое можно сфокусировать под Ctrl+Shift+Space */
 function adoptComposerTarget(): HTMLElement | null {
     const active = document.activeElement;
     const activeEditable = active instanceof HTMLElement
@@ -336,7 +292,8 @@ function invalidate(options: {keepSuggestedImages?: boolean} = {}): void {
     requestDraft = null;
     requestKey = null;
     panelChoice = 'auto';
-    hiddenVariants = null;
+    panelStickers = [];
+    stickerIndex = null;
     if (!options.keepSuggestedImages) {
         clearSuggestedImages();
     }
@@ -534,8 +491,8 @@ function onSelectionChange(): void {
 function onKeyDown(event: KeyboardEvent): void {
     let editor = editorFromEvent(event);
     if (!editor) {
-        // Ctrl+Space в открытом чате не должен пропадать молча: фокусируем поле и продолжаем
-        if (isPlainCtrlSpace(event)) {
+        // Ctrl+Shift+Space в открытом чате не должен пропадать молча: фокусируем поле и продолжаем
+        if (isRequestHotkey(event)) {
             const target = adoptComposerTarget();
             if (target) {
                 target.focus();
@@ -553,36 +510,15 @@ function onKeyDown(event: KeyboardEvent): void {
 
     const action = resolveKeyAction(event, {
         panelOpen: isPanelOpen(),
-        variantsCount: state.variants.length,
+        variantsCount: shownVariants().length,
     });
-
-    // Цифры-хинты работают только при открытой панели, иначе это обычный текст
-    const digit = resolveDigitSelect(event, state.variants.length);
-    if (digit !== null && isPanelOpen()) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        state = reduceSuggestion(state, {type: 'select', index: digit});
-        render();
-        return;
-    }
 
     switch (action) {
         case 'accept':
+            // Tab - только текст из ghost: карточку ленты (и стикер) выбирают кликом
             event.preventDefault();
             event.stopImmediatePropagation();
             accept();
-            return;
-        case 'next':
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            state = reduceSuggestion(state, {type: 'next'});
-            render();
-            return;
-        case 'prev':
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            state = reduceSuggestion(state, {type: 'prev'});
-            render();
             return;
         case 'dismiss':
             // Esc закрывает только панель: ghost и идущий запрос остаются, Tab по-прежнему принимает.
@@ -590,6 +526,8 @@ function onKeyDown(event: KeyboardEvent): void {
             event.preventDefault();
             event.stopImmediatePropagation();
             panelChoice = 'closed';
+            // Без панели Tab принимает ghost-текст, а не стикер из скрытой панели
+            stickerIndex = null;
             // Esc при видимой панели должен скрыть и попап фото-стикеров
             stickerCatalog?.hideStickers?.();
             render();
@@ -597,80 +535,14 @@ function onKeyDown(event: KeyboardEvent): void {
         case 'request': {
             event.preventDefault();
             event.stopImmediatePropagation();
-            const draft = currentDraft(editor);
-            const key = draftKey(VKLocation.getPeerId() ?? 0, draft.before, draft.after);
-
-            if (stickerCatalog?.showStickers) {
-                const fresh = freshHiddenVariants(hiddenVariants, key);
-                const toggle = resolveSuggestionToggle({
-                    textVisible: isPanelOpen(),
-                    textBusy: state.status === 'loading',
-                    hasFreshHiddenVariants: fresh !== null,
-                    hasVariants: state.variants.length > 0,
-                });
-
-                if (toggle === 'show-stickers') {
-                    // Нечего показать - текст остаётся как есть
-                    if (!stickerCatalog.showStickers()) {
-                        return;
-                    }
-
-                    // Порядок важен: invalidate обнуляет hiddenVariants
-                    const ready = state.status === 'ready' && state.variants.length
-                        ? {draftKey: key, variants: state.variants, selected: state.selected}
-                        : null;
-                    invalidate({keepSuggestedImages: true});
-                    hiddenVariants = ready;
-                    hideUi();
-                    return;
-                }
-
-                stickerCatalog.hideStickers?.();
-                if (toggle === 'show-text-panel') {
-                    // Готовые варианты уже есть - раскрываем панель без нового запроса
-                    panelChoice = 'open';
-                    render();
-                    return;
-                }
-
-                if (toggle === 'show-text-restored' && fresh) {
-                    requestDraft = draft.before;
-                    requestKey = key;
-                    panelChoice = 'open';
-                    state = {status: 'ready', variants: fresh.variants, selected: fresh.selected};
-                    render();
-                    return;
-                }
-
-                invalidate();
-                void runRequest(editor, true);
-                return;
-            }
-
             if (!isPanelOpen() && state.variants.length) {
-                // Ctrl+Space при ghost-вариантах раскрывает панель, а не запрашивает заново
+                // Ctrl+Shift+Space при ghost-вариантах раскрывает панель, а не запрашивает заново
                 panelChoice = 'open';
                 render();
                 return;
             }
 
-            const fresh = hiddenVariants && hiddenVariants.draftKey === key ? hiddenVariants : null;
-            const decision = resolveCtrlSpaceAction({
-                panelVisible: isPanelOpen(),
-                hasFreshVariants: fresh !== null,
-            });
-
-            if (decision === 'show' && fresh) {
-                // Показываем уже сгенерированное: сетевого запроса нет
-                requestDraft = draft.before;
-                requestKey = key;
-                state = {status: 'ready', variants: fresh.variants, selected: fresh.selected};
-                render();
-                return;
-            }
-
-            // 'refresh' при открытой панели или 'request' без готовых вариантов
-            hiddenVariants = null;
+            // Открытая панель - перезапрос, без вариантов - новый запрос
             invalidate();
             void runRequest(editor, true);
             return;
@@ -698,7 +570,6 @@ function onHistoryChange(): void {
 }
 
 function onPageHide(): void {
-    resetHistoryStickers();
     resetComposerAutocomplete();
 }
 
@@ -810,6 +681,10 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
             historyMessages: activeSettings.historyMessages,
             budgetChars: budget,
         });
+        // Последнее входящее с текстом: на него отвечает стикер, его слова не должны эхом
+        // повторяться в подписи стикера
+        const lastIncoming = [...context.messages].reverse()
+            .find(message => !message.isOut && message.text.trim())?.text ?? '';
 
         if (requestId !== requestSeq) {
             return;
@@ -843,6 +718,24 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
             return;
         }
 
+        // Стикеры к вариантам - в том же ответе модели: весь каталог подписями в промпте
+        const stickerSuggestions = Boolean(stickerCatalog)
+            && activeSettings.imageSuggestions && activeSettings.maxImageSuggestions > 0;
+        if (stickerSuggestions && stickerCatalog) {
+            const all = stickerCatalog.allStickers()
+            const listBudget = stickerListBudget({
+                maxChars: budget,
+                variants: activeSettings.variants,
+                title: context.title,
+                ownerName: context.ownerName,
+                ownerId: context.ownerId,
+                sticker: true,
+            })
+            stickerCandidates = all.slice(0, truncateStickerCaptions(all.map(stickerCaption), listBudget).length)
+        } else {
+            stickerCandidates = []
+        }
+        const stickerCaptions = stickerCandidates.map(stickerCaption);
         const makePrompt = (maxChars: number): BuiltPrompt => buildPrompt({
             draftBefore: draft.before,
             draftAfter: draft.after,
@@ -854,6 +747,8 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
             maxChars,
             variants: activeSettings.variants,
             imageDataUrls,
+            stickerCaptions,
+            stickerSuggestions,
         });
 
         contextScope.clear();
@@ -861,7 +756,7 @@ async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
         modelScope = withTimeout(controller.signal, 60000, () => {
             timeoutPhase = 'model';
         });
-        await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual);
+        await requestWithRetry(activeSettings, makePrompt, budget, contextLength, modelScope.signal, requestId, draft.before, draft.after, manual, stickerSuggestions, lastIncoming);
     } catch (error) {
         if (isAbortError(error)) {
             if (!controller.signal.aborted) {
@@ -908,6 +803,8 @@ async function requestWithRetry(
     draft: string,
     draftAfter: string,
     manual: boolean,
+    withSticker: boolean,
+    lastIncoming: string,
 ): Promise<void> {
     const run = async (maxChars: number): Promise<string[]> => {
         const prompt = makePrompt(maxChars);
@@ -924,14 +821,15 @@ async function requestWithRetry(
             settings: {
                 ...activeSettings,
                 maxSuggestionTokens: answerTokenBudget({
-                    maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN),
+                    maxPerVariant: activeSettings.maxSuggestionTokens + Math.ceil((draft.length + draftAfter.length) / CHARS_PER_TOKEN)
+                        + (withSticker ? STICKER_FIELD_TOKENS : 0),
                     variants: activeSettings.variants,
                     promptTokens,
                     contextLength,
                 }),
             },
             messages: prompt.messages as OpenAiMessage[],
-            responseFormat: buildResponseFormat(activeSettings.variants),
+            responseFormat: buildResponseFormat(activeSettings.variants, withSticker),
             signal,
             onVariants: variants => {
                 if (requestId !== requestSeq || signal.aborted) {
@@ -966,78 +864,148 @@ async function requestWithRetry(
 
     if (requestId === requestSeq && !signal.aborted) {
         state = reduceSuggestion(state, {type: 'done', requestId});
-        if (state.status === 'idle' && manual) {
-            state = reduceSuggestion(state, {type: 'info', text: 'Модель не предложила вариантов'});
+        pickStickers(activeSettings, state.variants, manual, lastIncoming);
+        const message = emptySuggestionMessage({
+            manual,
+            textVariants: activeSettings.textVariants,
+            variantsCount: state.variants.length,
+            stickersCount: panelStickers.length,
+        });
+        if (message) {
+            state = reduceSuggestion(state, {type: 'info', text: message});
         }
         render();
-        // Пустое поле - готовые ответы: фото-стикеры к ним не подбираем, без ввода попап пуст
-        if ((draft + draftAfter).trim()) {
-            void runImageSuggestions(activeSettings, requestId, signal, draft, draftAfter);
-        }
     }
 }
 
 /**
- * Фаза картинок: не блокирует текстовый ответ и не переживает отмену.
- * Каталог, настройки и таймаут проверяются до первого запроса.
+ * Стикеры из того же ответа модели, без новых запросов: модель называет номер кандидата
+ * или ключевые слова. Предсказания показываем только после явного Ctrl+Shift+Space.
  */
-async function runImageSuggestions(
-    activeSettings: AutocompleteSettings,
-    requestId: number,
-    parentSignal: AbortSignal,
-    draft: string,
-    draftAfter: string,
-): Promise<void> {
-    if (!activeSettings.imageSuggestions || activeSettings.maxImageSuggestions <= 0 || !stickerCatalog) {
-        // Настройка выключена - убираем и остатки прошлого подбора из попапа/галереи
+function pickStickers(activeSettings: AutocompleteSettings, variants: SuggestionVariant[], manual: boolean, lastIncoming: string): void {
+    if (!stickerCatalog) {
+        return;
+    }
+
+    const catalog = stickerCatalog;
+    if (!manual) {
+        // Авто-запрос стикеры не открывает: и ленту, и попап очищаем
+        panelStickers = [];
         clearSuggestedImages();
         return;
     }
 
-    const variants = state.variants;
-    if (!variants.length || requestId !== requestSeq || parentSignal.aborted) {
+    const images = new Map<string, PhotoSticker>();
+    if (activeSettings.imageSuggestions) {
+        for (const variant of variants) {
+            if (images.size >= activeSettings.maxImageSuggestions) {
+                break;
+            }
+
+            const choice = variant.stickerChoice?.trim() ?? '';
+            const numeric = /^\d+$/.test(choice);
+            // Со списком кандидатов - номер; без списка - ключевые слова для поиска по каталогу
+            const sticker = numeric
+                ? stickerCandidates[Number(choice) - 1]
+                : !stickerCandidates.length && isSearchPhrase(choice)
+                    ? searchStickerByPhrase(catalog.searchStickers, choice)
+                    : undefined;
+            if (sticker && !isLiteralEcho(sticker.suggestions, lastIncoming) && ![...images.values()].includes(sticker)) {
+                images.set(variant.variantKey, sticker);
+            }
+        }
+    }
+
+    Logger.info('composerAutocomplete: стикеры из ответа модели', {
+        queries: variants.map(variant => variant.stickerChoice),
+        found: images.size,
+    });
+
+    if (images.size) {
+        suggestedImages = images;
+        // Попап показывает их, пока панель закрыта
+        catalog.onSuggestedImages?.([...images.values()]);
+    }
+
+    // Только выбранные моделью: добивка поиском по черновику давала случайные стикеры
+    panelStickers = [...images.values()];
+}
+
+function stickerCaption(sticker: PhotoSticker): string {
+    return sticker.suggestions.join(' / ').replace(/\s+/g, ' ').slice(0, 120);
+}
+
+/**
+ * Слова словесного фолбэка: от 3 букв и не стоп-слова - общее слово («это»)
+ * не должно вытягивать пороговое нерелевантное совпадение.
+ */
+export function fallbackWords(choice: string): string[] {
+    const seen = new Set<string>();
+
+    return choice.trim().split(/\s+/)
+        .map(word => word.toLocaleLowerCase())
+        .filter(word => /^[\p{L}]+$/u.test(word) && [...word].length >= 3 && !STOP_WORDS.has(word))
+        .filter(word => !seen.has(word) && Boolean(seen.add(word)));
+}
+
+/**
+ * Стикер по словесному выбору модели: сначала вся фраза, затем отдельные значимые слова.
+ * Если ничего не нашлось - undefined: лучше ничего, чем случайный стикер.
+ */
+export function searchStickerByPhrase(
+    search: (query: string, limit: number) => PhotoSticker[],
+    choice: string,
+): PhotoSticker | undefined {
+    const queries = [...new Set([choice.trim(), ...fallbackWords(choice)])].filter(Boolean);
+
+    for (const query of queries) {
+        const found = search(query, 1)[0];
+        if (found) {
+            return found;
+        }
+    }
+
+    return undefined;
+}
+
+/** Строк в панели: текстовые варианты, затем стикеры */
+function panelRowsCount(): number {
+    return shownVariants().length + panelStickers.length;
+}
+
+function selectedRow(): number {
+    return stickerIndex === null ? state.selected : shownVariants().length + stickerIndex;
+}
+
+function selectRow(row: number): void {
+    const textCount = shownVariants().length;
+    if (row < textCount) {
+        state = reduceSuggestion(state, {type: 'select', index: row});
+        stickerIndex = null;
+    } else {
+        stickerIndex = row - textCount;
+    }
+}
+
+/** Выбор карточки (клик, Enter): текст предзаполняет поле, стикер отправляется */
+function pickSelected(): void {
+    if (stickerIndex !== null) {
+        sendPanelSticker(stickerIndex);
+    } else {
+        accept();
+    }
+}
+
+/** Отправка стикера из панели: подсказка больше не нужна */
+function sendPanelSticker(index: number): void {
+    const sticker = panelStickers[index];
+    Logger.info('composerAutocomplete: отправка стикера из панели', {index, sticker, hasSender: Boolean(stickerCatalog?.sendSticker)});
+    if (!sticker || !stickerCatalog?.sendSticker) {
         return;
     }
 
-    const scope = withTimeout(parentSignal, IMAGE_SUGGESTION_TIMEOUT, () => {
-        Logger.warn('composerAutocomplete: картинки к вариантам не успели за 30 с');
-    });
-
-    try {
-        const images = await suggestImages(
-            // Ключевые слова ищем по сообщению целиком: сама вставка бывает обрывком слова
-            variants.map(variant => ({variantKey: variant.variantKey, text: `${draft}${variant.text}${draftAfter}`})),
-            {
-                requestBatch: (messages, maxTokens, signal, responseFormat) => requestVariants({
-                    settings: {...activeSettings, maxSuggestionTokens: maxTokens},
-                    messages,
-                    signal,
-                    responseFormat,
-                }),
-                searchStickers: (query, limit) => stickerCatalog?.searchStickers(query, limit) ?? [],
-                catalogWords: stickerCatalog.getCatalogWords?.(),
-                loadImage: activeSettings.sendImages
-                    ? (url, signal) => loadImageDataUrl(url, signal)
-                    : undefined,
-            },
-            {maxImages: activeSettings.maxImageSuggestions},
-            scope.signal,
-        );
-
-        if (!images.size || requestId !== requestSeq || scope.signal.aborted) {
-            return;
-        }
-
-        suggestedImages = images;
-        // Картинки больше не прикрепляем к вариантам: они показываются только в попапе/галерее
-        stickerCatalog?.onSuggestedImages?.([...images.values()]);
-    } catch (error) {
-        if (!isAbortError(error)) {
-            Logger.error('composerAutocomplete: ошибка подбора картинок', error);
-        }
-    } finally {
-        scope.clear();
-    }
+    invalidate();
+    stickerCatalog.sendSticker(sticker);
 }
 
 function render(): void {
@@ -1075,41 +1043,49 @@ function render(): void {
 
     if ((state.status === 'loading' || state.status === 'info') && state.info) {
         hideUi();
-        ui.showInfo(state.info, caretLike, editorLike, editor);
+        ui.showInfo(state.info, caretLike, editor);
         markUiVisible();
         return;
     }
 
-    if (!state.variants.length) {
+    const texts = shownVariants();
+    if (!texts.length && !panelStickers.length) {
         hideUi();
         // Пока вариантов нет, честнее показать загрузку, чем пустоту или недописанные строки
         if (state.status === 'loading' || state.status === 'streaming') {
-            ui.showInfo('Загрузка…', caretLike, editorLike, editor);
+            ui.showInfo('Загрузка…', caretLike, editor);
             markUiVisible();
         }
         return;
     }
 
-    const selected = variantView(state.variants, state.selected);
-    ui.showGhost(selected.ghostText, caretLike, editorLike, editor);
+    // ghost - всегда текстовый вариант: его принимает Tab, даже пока в ленте выбран стикер
+    ui.showGhost(texts.length ? variantView(texts, state.selected).ghostText : '', caretLike, editorLike, editor);
     ui.showPanel(
-        state.variants.map((_, index) => variantView(state.variants, index).panelItem),
-        state.selected,
+        [
+            ...texts.map((_, index) => variantView(texts, index).panelItem),
+            // Стикер - карточка с подписью и картинкой, как в попапе фото-стикеров
+            ...panelStickers.map(sticker => ({
+                text: sticker.suggestions[0] ?? '',
+                imageUrl: getPhotoStickerUrl(sticker),
+            })),
+        ],
         caretLike,
-        editorLike,
-        index => {
-            state = reduceSuggestion(state, {type: 'select', index});
-            accept();
+        row => {
+            selectRow(row);
+            pickSelected();
         },
         hovered => {
-            const target = nextSelection(state.selected, hovered, state.variants.length);
-            if (target === state.selected) {
+            const target = nextSelection(selectedRow(), hovered, panelRowsCount());
+            if (target === selectedRow()) {
                 return;
             }
 
-            state = reduceSuggestion(state, {type: 'select', index: target});
-            // Без перестроения панели: обновляем только подсветку, хинты и ghost
-            ui?.setSelected(state.selected, variantView(state.variants, state.selected).ghostText);
+            selectRow(target);
+            // Без перестроения панели: наведённый текст становится ghost (его примет Tab)
+            if (texts.length) {
+                ui?.setGhostText(variantView(texts, state.selected).ghostText);
+            }
         },
         editor,
     );

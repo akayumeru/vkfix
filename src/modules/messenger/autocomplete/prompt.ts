@@ -18,6 +18,11 @@ export interface BuildPromptInput {
     maxChars: number;
     variants: number;
     imageDataUrls?: string[];
+    /** Словарь подписей фото-стикеров: с ним модель в том же ответе подбирает стикер к варианту */
+    /** Подписи фото-стикеров-кандидатов: модель выбирает номер к варианту */
+    stickerCaptions?: string[];
+    /** Подбор стикеров включён: поле sticker просим даже без кандидатов (тогда ключевые слова) */
+    stickerSuggestions?: boolean;
 }
 
 export interface BuiltPrompt {
@@ -66,8 +71,9 @@ export function buildMoodInstruction(variants: number): string {
 }
 
 /** response_format вариантов: модель не сломает формат и не выдумает настроение */
-export function buildResponseFormat(variants: number): object {
+export function buildResponseFormat(variants: number, withSticker = false): object {
     const moods = moodsFor(variants);
+    const fields = withSticker ? ['mood', 'text', 'sticker'] : ['mood', 'text'];
 
     // Пустой ответ при живом контексте - бесполезный запрос: хоть один вариант обязателен
     return arrayFieldFormat('variants', {
@@ -76,10 +82,11 @@ export function buildResponseFormat(variants: number): object {
         items: {
             type: 'object',
             additionalProperties: false,
-            required: ['mood', 'text'],
+            required: fields,
             properties: {
                 mood: {type: 'string', enum: moods.map(mood => mood.tag)},
                 text: {type: 'string'},
+                ...(withSticker && {sticker: {type: 'string'}}),
             },
         },
     });
@@ -176,9 +183,23 @@ export function formatChatMessage(message: ChatMessage): string {
     return parts.join(' ');
 }
 
-export function buildSystemPrompt(variants: number): string {
+/**
+ * Инструкция поля sticker: фото-стикер к варианту в том же запросе.
+ * Текст один на оба случая - со списком кандидатов и без, - чтобы system-промпт
+ * не менялся от черновика и не сбивал prompt-cache.
+ */
+export function buildStickerInstruction(): string {
+    return `\n- sticker - фото-стикер к варианту: картинка с подписью-цитатой, которую отправят вместе с вариантом. `
+        + `Если в конце сообщения есть список фото-стикеров - верни номер подходящего из списка. `
+        + `Если списка нет - верни 2-4 ключевых слова для поиска стикера по каталогу. `
+        + `Выбирай, что само по себе смешно или по делу отвечает на последнее сообщение собеседника - как мем-реакция; совпадения слов мало, нужен смысл. `
+        + `Не выбирай стикер, чья подпись просто повторяет слово из последнего сообщения собеседника - это не реакция. `
+        + `"-" - если ничего не подходит, это лучше случайного стикера.`;
+}
+
+export function buildSystemPrompt(variants: number, sticker = false): string {
     return `Ты - автодополнение поля ввода в мессенджере ВКонтакте: дописываешь сообщение пользователя («Я») по истории переписки.
-Верни JSON {"variants": [{"mood": "...", "text": "..."}]} из 1-${variants} вариантов.
+Верни JSON {"variants": [{"mood": "...", "text": "..."${sticker ? ', "sticker": "..."' : ''}}]} из 1-${variants} вариантов.
 - text - всё сообщение целиком, каким его отправят: дословно начни с черновика, допиши его. Если в черновике есть каретка ▌, допиши текст на её месте, а текст после неё дословно оставь в конце; сам знак ▌ не пиши.
 - Продолжай черновик с того места, где он оборвался, даже посреди слова. Не меняй уже написанное и не начинай новую реплику.
 - Если черновик и текст после каретки пусты: короткое следующее сообщение - ответ собеседникам, а если последнее сообщение твоё, то продолжение мысли. Предложи хотя бы один вариант, если в истории есть сообщения.
@@ -186,7 +207,7 @@ export function buildSystemPrompt(variants: number): string {
 - Опирайся на имена, факты и договорённости из истории; не выдумывай новых.
 - Не повторяй уже отправленные сообщения - ни свои, ни чужие.
 - Без markdown, пояснений и мета-комментариев - только текст, который человек отправит в чат.
-${buildMoodInstruction(variants)}`;
+${buildMoodInstruction(variants)}${sticker ? buildStickerInstruction() : ''}`;
 }
 
 export interface TrimmedHistory {
@@ -255,18 +276,72 @@ export function footerReserve(maxChars: number, fixedChars = 0): number {
     return Math.min(wanted, Math.floor(free / 2));
 }
 
+/** Сколько минимум оставляем истории, когда список стикеров претендует на бюджет */
+const HISTORY_MIN_RESERVE = 8000;
+/** Потолок списка подписей стикеров */
+const MAX_STICKER_LIST_CHARS = 80000;
+/** Заголовок секции списка: тоже занимает место в промпте */
+const STICKER_LIST_PREFIX = '\n\nФото-стикеры (номер: подпись):\n';
+
+/** Шапка промпта: заголовок чата и легенда о ролях. Стабильна - стоит в префиксе. */
+function buildHeader(title: string | undefined, ownerName?: string, ownerId?: number): string {
+    const owner = `${ownerName ? ` ${ownerName}` : ''}${ownerId !== undefined ? ` (id ${ownerId})` : ''}`;
+    return `${title ? `Чат: ${title}\n` : ''}История (старые → новые):\n`
+        + `«Я» - сообщения пользователя${owner}; остальные авторы - собеседники, даже если имя совпадает.\n`;
+}
+
+export interface StickerListBudgetInput {
+    maxChars: number;
+    variants: number;
+    title?: string;
+    ownerName?: string;
+    ownerId?: number;
+    sticker: boolean;
+}
+
+/**
+ * Сколько символов можно отдать под список подписей стикеров: весь бюджет минус
+ * фиксированная часть промпта и минимальный резерв истории.
+ */
+export function stickerListBudget(input: StickerListBudgetInput): number {
+    const system = buildSystemPrompt(input.variants, input.sticker);
+    const header = buildHeader(input.title?.trim(), input.ownerName, input.ownerId);
+    const fixed = system.length + header.length + 16;
+    // Хвост с черновиком резервируется отдельно - иначе история недополучит минимум
+    const reserve = footerReserve(input.maxChars, fixed + 16);
+    return Math.min(
+        MAX_STICKER_LIST_CHARS,
+        Math.max(0, input.maxChars - HISTORY_MIN_RESERVE - fixed - reserve - STICKER_LIST_PREFIX.length),
+    );
+}
+
+/** Префикс списка подписей, который помещается в бюджет (нумерация сохраняется) */
+export function truncateStickerCaptions(captions: string[], maxChars: number): string[] {
+    const result: string[] = [];
+    let used = 0;
+
+    for (const caption of captions) {
+        // номер, двоеточие, пробел и перевод строки
+        const length = caption.length + String(result.length + 1).length + 3;
+        if (used + length > maxChars) {
+            break;
+        }
+
+        used += length;
+        result.push(caption);
+    }
+
+    return result;
+}
+
 /**
  * Собирает сообщения для модели: system + транскрипт истории + черновик в конце.
  * Стабильный длинный префикс и меняющийся хвост дают попадания в prompt-cache.
  */
 export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
-    const system = buildSystemPrompt(input.variants);
+    const system = buildSystemPrompt(input.variants, Boolean(input.stickerSuggestions));
     const title = input.title?.trim();
-    // Легенда: модель должна знать, кто в транскрипте пользователь, а кто собеседники.
-    // Стоит в стабильном префиксе - prompt-cache не страдает от набора текста.
-    const owner = `${input.ownerName ? ` ${input.ownerName}` : ''}${input.ownerId !== undefined ? ` (id ${input.ownerId})` : ''}`;
-    const header = `${title ? `Чат: ${title}\n` : ''}История (старые → новые):\n`
-        + `«Я» - сообщения пользователя${owner}; остальные авторы - собеседники, даже если имя совпадает.\n`;
+    const header = buildHeader(title, input.ownerName, input.ownerId);
     const after = input.draftAfter?.trim();
     const lastIsOwn = input.messages.at(-1)?.isOut ?? false;
     const emptyNudge = input.draftBefore.trim()
@@ -277,13 +352,27 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
             : '\nПоле пустое: предложи, что ответить следующим сообщением.';
     const reply = input.replyTo?.trim();
     const replyLine = reply ? `\nОтвет на: ${reply}` : '';
+    // Список стикеров - стабильная часть хвоста: обрезается один раз по бюджету,
+    // который не зависит от черновика, иначе каждый символ сдвигал бы нумерацию
+    const captions = truncateStickerCaptions(input.stickerCaptions ?? [], stickerListBudget({
+        maxChars: input.maxChars,
+        variants: input.variants,
+        title,
+        ownerName: input.ownerName,
+        ownerId: input.ownerId,
+        sticker: Boolean(input.stickerSuggestions),
+    }));
+    const stickers = captions.length
+        ? `${STICKER_LIST_PREFIX}${captions.map((caption, index) => `${index + 1}: ${caption}`).join('\n')}`
+        : '';
     // Каретка - маркером внутри черновика: так модель не путает, что идёт до неё, а что после
     const footer = after
         ? `${replyLine}\n\nЧерновик (▌ - каретка): ${input.draftBefore}▌${input.draftAfter}`
         : `${emptyNudge}${replyLine}\n\nЧерновик: ${input.draftBefore}`;
 
     const fixed = system.length + header.length;
-    const reserved = fixed + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
+    const reserved = fixed + stickers.length
+        + Math.max(footer.length, footerReserve(input.maxChars, fixed + 16)) + 16;
     const historyBudget = Math.max(0, input.maxChars - reserved);
     const trimmed = trimHistory(input.messages, historyBudget);
 
@@ -293,11 +382,11 @@ export function buildPrompt(input: BuildPromptInput): BuiltPrompt {
     // Картинки - до черновика: меняющийся хвост не должен выбивать их из prompt-cache
     const content: string | OpenAiContentPart[] = images.length
         ? [
-            {type: 'text', text: `${header}${historyText}\nФото из чата:`},
+            {type: 'text', text: `${header}${historyText}${stickers}\nФото из чата:`},
             ...images.map(buildImagePart),
             {type: 'text', text: footer},
         ]
-        : `${header}${historyText}${footer}`;
+        : `${header}${historyText}${stickers}${footer}`;
 
     return {
         messages: [

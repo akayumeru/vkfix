@@ -83,6 +83,15 @@ describe.skipIf(!enabled)('качество подсказок на живой �
     requestExtra: {chat_template_kwargs: {enable_thinking: false}},
   }
 
+  // VKFIX_QUALITY_STICKERS=1 - тот же запрос с полем sticker и кандидатами-подписями (как в каталоге: цитаты и реакции)
+  const STICKER_CAPTIONS = process.env.VKFIX_QUALITY_STICKERS
+    ? [
+      'Они пришли сюда в погоне за своей мечтой…?', 'Уж точно не тебя. Не-а, ни за что.', 'Ну и кринж', 'Я ничего не поняла, но очень интересно',
+      'Конечно, сделаю! Положитесь на меня!', 'Опять работа…', 'Это судьба', 'Хочу спать', 'Шашлык! Шашлык!',
+      'Обнимашки!', 'Ты гений!', 'Я в шоке', 'Пятница, наконец-то', 'Кто здесь?', 'Мама, я дома',
+    ]
+    : []
+
   it('сценарии', async () => {
     const report: string[] = []
     let total = 0
@@ -99,9 +108,10 @@ describe.skipIf(!enabled)('качество подсказок на живой �
           ownerId: 1,
           maxChars: 64000,
           variants: 3,
+          stickerCaptions: STICKER_CAPTIONS,
         })
         const started = performance.now()
-        const raw = await requestVariants({settings, messages: prompt.messages, responseFormat: buildResponseFormat(3), signal: new AbortController().signal})
+        const raw = await requestVariants({settings, messages: prompt.messages, responseFormat: buildResponseFormat(3, STICKER_CAPTIONS.length > 0), signal: new AbortController().signal})
         const variants = toSuggestionVariants(raw, {draft: scenario.draft, draftAfter: scenario.after ?? '', limit: 3, keyPrefix: run, sent: prompt.sentTexts})
         const ms = Math.round(performance.now() - started)
 
@@ -116,7 +126,7 @@ describe.skipIf(!enabled)('качество подсказок на живой �
           missed++
         }
 
-        report.push(`${scenario.name} #${run + 1} ${ms}мс${hit ? '' : ' ПРОМАХ'}\n  raw: ${JSON.stringify(raw)}\n${variants.map(item => `  ${item.moodEmoji ?? '·'} «${scenario.draft}${item.text}»`).join('\n')}`)
+        report.push(`${scenario.name} #${run + 1} ${ms}мс${hit ? '' : ' ПРОМАХ'}\n  raw: ${JSON.stringify(raw)}\n${variants.map(item => `  ${item.moodEmoji ?? '·'} «${scenario.draft}${item.text}»${item.stickerChoice ? ` 🖼 ${STICKER_CAPTIONS[Number.parseInt(item.stickerChoice, 10) - 1] ?? `?${item.stickerChoice}`}` : ''}`).join('\n')}`)
       }
     }
 

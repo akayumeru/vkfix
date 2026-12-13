@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest'
-import {buildMoodInstruction, buildPrompt, buildSystemPrompt, estimatePromptTokens, footerReserve, formatChatMessage, splitMoodLines, splitMoodTag, trimHistory} from './prompt'
+import {buildMoodInstruction, buildPrompt, buildResponseFormat, buildSystemPrompt, estimatePromptTokens, footerReserve, formatChatMessage, splitMoodLines, splitMoodTag, stickerListBudget, trimHistory, truncateStickerCaptions} from './prompt'
 import {ChatMessage} from './chatHistory'
 
 function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
@@ -243,5 +243,81 @@ describe('prompt: кто пользователь', () => {
       .messages[1].content as string).split('\n\nЧерновик:')[0]
 
     expect(prefix('а')).toBe(prefix('а'.repeat(200)))
+  })
+})
+
+describe('prompt: стикер в том же ответе', () => {
+  it('кандидаты с номерами идут в хвост, поле sticker - при включённом подборе', () => {
+    expect(buildSystemPrompt(3)).not.toContain('sticker')
+    expect(buildSystemPrompt(3, true)).toContain('"sticker"')
+
+    const prompt = buildPrompt({draftBefore: '', messages: [], maxChars: 20000, variants: 3, stickerSuggestions: true, stickerCaptions: ['ору', 'ну и кринж']})
+    expect(prompt.messages[0].content).toContain('"sticker"')
+    const user = prompt.messages[1].content as string
+    expect(user).toContain('1: ору\n2: ну и кринж')
+    expect(user.indexOf('2: ну и кринж')).toBeLessThan(user.indexOf('Черновик:'))
+
+    expect(JSON.stringify(buildResponseFormat(3, true))).toContain('"sticker"')
+    expect(JSON.stringify(buildResponseFormat(3))).not.toContain('sticker')
+  })
+
+  it('без кандидатов поле sticker просит ключевые слова, а не номер', () => {
+    const prompt = buildPrompt({draftBefore: 'привет', messages: [], maxChars: 4000, variants: 1, stickerSuggestions: true})
+
+    expect(prompt.messages[0].content).toContain('"sticker"')
+    expect(prompt.messages[0].content).toContain('2-4 ключевых слова')
+    expect(prompt.messages[1].content as string).not.toContain('Фото-стикеры (номер: подпись)')
+  })
+})
+
+describe('prompt: список стикеров и его бюджет', () => {
+  const longCaptions = Array.from({length: 40}, (_, index) => `подпись стикера ${index} `.repeat(3))
+
+  function captionsInPrompt(captions: string[]): number {
+    const prompt = buildPrompt({
+      draftBefore: 'привет',
+      messages: [],
+      maxChars: 12000,
+      variants: 3,
+      stickerSuggestions: true,
+      stickerCaptions: captions,
+    })
+    const text = prompt.messages[1].content as string
+    return (text.match(/^\d+: /gm) ?? []).length
+  }
+
+  it('длинный список обрезается по бюджету, короткий входит целиком', () => {
+    expect(captionsInPrompt(['а', 'б', 'в'])).toBe(3)
+    expect(captionsInPrompt(longCaptions)).toBeLessThan(longCaptions.length)
+  })
+
+  it('бюджет списка не зависит от черновика и учитывает шапку', () => {
+    const input = {maxChars: 12000, variants: 3, title: 'Чат', ownerName: 'Иван', ownerId: 1, sticker: true}
+    // с легендой владельца шапка длиннее - под список остаётся меньше
+    expect(stickerListBudget(input)).toBeLessThan(stickerListBudget({...input, ownerName: undefined, ownerId: undefined}))
+  })
+
+  it('история получает свой минимум даже при огромном списке стикеров', () => {
+    const captions = Array.from({length: 500}, (_, index) => `подпись ${index} `.repeat(5))
+    const messages = Array.from({length: 300}, (_, index) => message({id: `id${index}`, text: 'х'.repeat(80)}))
+    const prompt = buildPrompt({
+      draftBefore: 'привет',
+      messages,
+      maxChars: 20000,
+      variants: 3,
+      stickerSuggestions: true,
+      stickerCaptions: captions,
+    })
+
+    const user = prompt.messages[1].content as string
+    const history = user.slice(user.indexOf('История (старые → новые):'), user.indexOf('\n\nФото-стикеры'))
+    expect(history.length).toBeGreaterThan(7800)
+  })
+
+  it('длина списка в composer-обрезке совпадает с числом подписей в промпте', () => {
+    const budget = stickerListBudget({maxChars: 12000, variants: 3, sticker: true})
+    const shown = truncateStickerCaptions(longCaptions, budget)
+
+    expect(captionsInPrompt(longCaptions)).toBe(shown.length)
   })
 })

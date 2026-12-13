@@ -231,12 +231,19 @@ export function createVariantParser(): { push(chunk: string): string[]; finish()
     };
 }
 
+/**
+ * Разделитель запроса фото-стикера в строке варианта: `[mood] текст\u0000запрос`.
+ * Модель такого символа не пишет, а конвейер вариантов отрезает его до разбора текста.
+ */
+export const STICKER_MARK = '\u0000';
+
 /** Известные поля, в которых модель держит сам текст варианта */
 const VARIANT_TEXT_KEYS = ['text', 'variant', 'content', 'message', 'response'] as const;
 
 /**
  * Текст варианта из объекта: известное поле, иначе единственное строковое значение.
- * Настроение из поля mood превращается в тег `[mood] текст` - дальше его снимает общий конвейер.
+ * Настроение из поля mood превращается в тег `[mood] текст`, запрос стикера - в хвост после STICKER_MARK;
+ * дальше их снимает общий конвейер.
  */
 export function variantTextFromObject(item: object): string | undefined {
     const record = item as Record<string, unknown>;
@@ -245,7 +252,8 @@ export function variantTextFromObject(item: object): string | undefined {
         const value = record[key];
         if (typeof value === 'string' && value.trim()) {
             const mood = typeof record.mood === 'string' ? record.mood.trim() : '';
-            return mood ? `[${mood}] ${value.trim()}` : value.trim();
+            const sticker = typeof record.sticker === 'string' ? record.sticker.trim() : '';
+            return `${mood ? `[${mood}] ` : ''}${value.trim()}${sticker ? `${STICKER_MARK}${sticker}` : ''}`;
         }
     }
 
@@ -461,7 +469,9 @@ async function streamVariants(options: RequestVariantsOptions): Promise<string[]
     const response = await fetch(url, {
         method: 'POST',
         headers,
-        body: JSON.stringify(body),
+        // Обрезка текста посреди эмодзи оставляет одиночную половину суррогатной пары - Python-сервер
+        // отвечает 400 «surrogates not allowed». Чиним на границе: здесь проходит любой текст промпта
+        body: JSON.stringify(body, (_key, value: unknown) => typeof value === 'string' ? value.toWellFormed() : value),
         signal,
     });
 

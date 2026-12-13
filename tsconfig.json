@@ -5,6 +5,7 @@
     "sourceMap": true,
     "lib": [
       "ES2023",
+      "ESNext.String",
       "DOM",
       "DOM.Iterable"
     ],

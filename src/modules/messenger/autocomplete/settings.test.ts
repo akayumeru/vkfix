@@ -43,6 +43,7 @@ describe('settings: дефолты', () => {
 
     expect(settings).toMatchObject({
       enabled: false,
+      textVariants: true,
       apiUrl: 'http://127.0.0.1:47831/v1',
       apiKey: '',
       model: 'qwen4-35b-a3b-gsq-rco-iq3_s',

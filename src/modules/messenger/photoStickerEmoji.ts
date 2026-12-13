@@ -29,8 +29,3 @@ function topByStickerCount(
 export function getTopStickerEmoji(stickers: PhotoSticker[], limit: number): string[] {
   return topByStickerCount(stickers, extractEmojiChars, limit);
 }
-
-/** Топ слов из подписей стикеров: словарь каталога для поисковых запросов модели */
-export function getTopStickerWords(stickers: PhotoSticker[], limit: number): string[] {
-  return topByStickerCount(stickers, text => text.match(/[\p{L}\d]{3,}/gu) ?? [], limit);
-}

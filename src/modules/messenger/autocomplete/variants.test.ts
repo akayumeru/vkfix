@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest'
-import {insertionText, joinSuggestion, repeatsSent, toSuggestionVariants, unquote} from './variants'
+import {insertionText, isLiteralEcho, joinSuggestion, repeatsSent, toSuggestionVariants, unquote} from './variants'
 
 describe('variants', () => {
   it('unquote снимает обрамляющие кавычки', () => {
@@ -114,5 +114,32 @@ describe('variants', () => {
     expect(toSuggestionVariants(variants, {draft: '', draftAfter: '', limit: 3, keyPrefix: 1, sent}).map(item => item.text))
       .toEqual(['Ну что, ответишь?'])
     expect(toSuggestionVariants(variants, {draft: 'Маркк, какой', draftAfter: '', limit: 3, keyPrefix: 1, sent})).toHaveLength(2)
+  })
+
+  it('запрос стикера из того же ответа отделяется от текста, "-" - без стикера', () => {
+    const raw = ['[полезное] Привет\u0000ору кот', '[смешное] Пока\u0000-', '[тёплое] Ага']
+    const variants = toSuggestionVariants(raw, {draft: '', draftAfter: '', limit: 3, keyPrefix: 1})
+    expect(variants.map(item => [item.text, item.stickerChoice])).toEqual([['Привет', 'ору кот'], ['Пока', undefined], ['Ага', undefined]])
+  })
+})
+
+describe('variants: isLiteralEcho', () => {
+  it('отбрасывает буквальный повтор слова', () => {
+    expect(isLiteralEcho(['Заткнись.'], 'уже распределили, заткнись')).toBe(true)
+    expect(isLiteralEcho(['Привет!'], 'привет')).toBe(true)
+    expect(isLiteralEcho(['терпение'], 'терпим: терпение')).toBe(true)
+  })
+
+  it('не трогает осмысленные реакции и многословные пересечения', () => {
+    // многословная подпись, пересекающаяся со словами сообщения, - ещё реакция
+    expect(isLiteralEcho(['не смешно'], 'это не смешно')).toBe(false)
+    expect(isLiteralEcho(['умный кот'], 'умный кот пришёл')).toBe(false)
+    expect(isLiteralEcho(['Заткнись.'], 'как дела?')).toBe(false)
+  })
+
+  it('границы: несколько подписей, эмодзи, пустое сообщение', () => {
+    expect(isLiteralEcho(['ору', 'заткнись'], 'заткнись')).toBe(true)
+    expect(isLiteralEcho(['😂😂'], 'заткнись')).toBe(false)
+    expect(isLiteralEcho(['привет'], '')).toBe(false)
   })
 })

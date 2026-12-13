@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getTopStickerEmoji, getTopStickerWords } from './photoStickerEmoji';
+import { getTopStickerEmoji } from './photoStickerEmoji';
 import { extractEmojiChars } from '../../classes/sticker-search/EmojiChars';
 import { IndexBuilder } from '../../classes/sticker-search/IndexBuilder';
 import { PhotoSticker } from './types';
@@ -168,17 +168,5 @@ describe('Контракт панели и поискового индекса',
         expect(index.exactWords.has(chip) || index.exactSuggestions.has(chip)).toBe(true);
       }
     }
-  });
-});
-
-describe('getTopStickerWords', () => {
-  it('считает слова по уникальным стикерам и отбрасывает короткие', () => {
-    const stickers = [
-      { lowerSuggestions: ['ору ору', 'кот'] },
-      { lowerSuggestions: ['ору с кота'] },
-      { lowerSuggestions: ['пёс 😂'] },
-    ] as unknown as PhotoSticker[];
-
-    expect(getTopStickerWords(stickers, 3)).toEqual(['ору', 'кот', 'кота']);
   });
 });

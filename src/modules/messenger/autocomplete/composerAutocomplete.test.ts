@@ -1,25 +1,23 @@
 import {describe, it, expect, vi} from 'vitest'
-import {clearSuggestedImagesFor} from './composerAutocomplete'
+import {clearSuggestedImagesFor, searchStickerByPhrase} from './composerAutocomplete'
 import {
   canAdoptComposer,
   chooseEscapeLayer,
   emptyRequestDelay,
-  freshHiddenVariants,
+  emptySuggestionMessage,
   IDLE_STATE,
   isDraftStillValid,
   isPickerOpenIn,
+  isSearchPhrase,
   loadingMessage,
   nextPanelChoice,
   nextSelection,
   PickerRootLike,
   reduceSuggestion,
-  resolveCtrlSpaceAction,
-  resolveDigitSelect,
   resolveFocusOut,
   resolveFocusRestore,
   resolveKeyAction,
   resolvePanelMode,
-  resolveSuggestionToggle,
   shouldAcceptSuggestion,
   shouldRequest,
   SuggestionState,
@@ -57,27 +55,16 @@ describe('composerAutocomplete: resolveKeyAction', () => {
     expect(resolveKeyAction({key: 'Tab', shiftKey: true}, visible)).toBe('none')
   })
 
-  it('стрелки листают варианты, Enter не перехватывается', () => {
-    expect(resolveKeyAction({key: 'ArrowDown'}, visible)).toBe('next')
-    expect(resolveKeyAction({key: 'ArrowUp'}, visible)).toBe('prev')
-    expect(resolveKeyAction({key: 'Enter'}, visible)).toBe('none')
+  it('лентой управляют мышью: стрелки, Enter и цифры остаются полю ввода', () => {
+    for (const key of ['ArrowDown', 'ArrowUp', 'Enter', '1']) {
+      expect(resolveKeyAction({key}, visible)).toBe('none')
+    }
   })
 
-  it('стрелки перехватываются и при info/loading без вариантов', () => {
-    expect(resolveKeyAction({key: 'ArrowDown'}, {panelOpen: true, variantsCount: 0}))
-      .toBe('next')
-    expect(resolveKeyAction({key: 'ArrowUp'}, {panelOpen: false, variantsCount: 0}))
-      .toBe('none')
-  })
-
-  it('при одном ghost стрелки двигают каретку, а не листают варианты', () => {
-    expect(resolveKeyAction({key: 'ArrowUp'}, {...visible, panelOpen: false})).toBe('none')
-    expect(resolveKeyAction({key: 'ArrowDown'}, {...visible, panelOpen: false})).toBe('none')
-  })
-
-  it('Ctrl+Space - только точная комбинация', () => {
-    expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true}, visible)).toBe('request')
-    expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true, shiftKey: true}, visible)).toBe('none')
+  it('Ctrl+Shift+Space - только точная комбинация, Ctrl+Space отдан галерее', () => {
+    expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true, shiftKey: true}, visible)).toBe('request')
+    expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true}, visible)).toBe('none')
+    expect(resolveKeyAction({key: ' ', code: 'Space', ctrlKey: true, shiftKey: true, altKey: true}, visible)).toBe('none')
     expect(resolveKeyAction({key: ' ', code: 'Space'}, visible)).toBe('none')
   })
 
@@ -100,37 +87,6 @@ describe('composerAutocomplete: chooseEscapeLayer', () => {
 
   it('в чужом оверлее VK стикеры Esc не перехватывают', () => {
     expect(chooseEscapeLayer({...none, stickersVisible: true, stickersInContext: false})).toBe('pass')
-  })
-})
-
-describe('composerAutocomplete: freshHiddenVariants', () => {
-  const hidden = {draftKey: '1|a', variants: [], selected: 0}
-
-  it('отдаёт только варианты текущей каретки', () => {
-    expect(freshHiddenVariants(hidden, '1|a')).toBe(hidden)
-    expect(freshHiddenVariants(hidden, '1|b')).toBeNull()
-    expect(freshHiddenVariants(null, '1|a')).toBeNull()
-  })
-})
-
-describe('composerAutocomplete: resolveSuggestionToggle', () => {
-  it('текст виден или идёт запрос → показать стикеры', () => {
-    expect(resolveSuggestionToggle({textVisible: true, textBusy: false, hasFreshHiddenVariants: false, hasVariants: true}))
-      .toBe('show-stickers')
-    expect(resolveSuggestionToggle({textVisible: false, textBusy: true, hasFreshHiddenVariants: true, hasVariants: false}))
-      .toBe('show-stickers')
-  })
-
-  it('готовые варианты при закрытой панели → раскрыть панель без запроса', () => {
-    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: false, hasVariants: true}))
-      .toBe('show-text-panel')
-  })
-
-  it('иначе текст: готовый из hidden без запроса или новый запрос', () => {
-    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: true, hasVariants: false}))
-      .toBe('show-text-restored')
-    expect(resolveSuggestionToggle({textVisible: false, textBusy: false, hasFreshHiddenVariants: false, hasVariants: false}))
-      .toBe('show-text-request')
   })
 })
 
@@ -171,7 +127,7 @@ describe('composerAutocomplete: suggested', () => {
     const onSuggestedImages = vi.fn()
     const images = new Map([['k', sticker(1)]])
 
-    const next = clearSuggestedImagesFor({searchStickers: () => [], onSuggestedImages}, images)
+    const next = clearSuggestedImagesFor({searchStickers: () => [], allStickers: () => [], onSuggestedImages}, images)
 
     expect(onSuggestedImages).toHaveBeenCalledWith([])
     expect(next.size).toBe(0)
@@ -182,7 +138,7 @@ describe('composerAutocomplete: suggested', () => {
     const onSuggestedImages = vi.fn()
     const images = new Map<string, PhotoSticker>()
 
-    expect(clearSuggestedImagesFor({searchStickers: () => [], onSuggestedImages}, images)).toBe(images)
+    expect(clearSuggestedImagesFor({searchStickers: () => [], allStickers: () => [], onSuggestedImages}, images)).toBe(images)
     expect(onSuggestedImages).not.toHaveBeenCalled()
   })
 })
@@ -327,12 +283,8 @@ describe('composerAutocomplete: reduceSuggestion', () => {
     expect(state).toEqual(IDLE_STATE)
   })
 
-  it('next/prev листают по кругу, select проверяет индекс', () => {
+  it('select проверяет индекс', () => {
     let state: SuggestionState = {status: 'ready', requestId: 1, variants: [v('а'), v('б'), v('в')], selected: 0}
-    state = reduceSuggestion(state, {type: 'prev'})
-    expect(state.selected).toBe(2)
-    state = reduceSuggestion(state, {type: 'next'})
-    expect(state.selected).toBe(0)
     state = reduceSuggestion(state, {type: 'select', index: 1})
     expect(state.selected).toBe(1)
     state = reduceSuggestion(state, {type: 'select', index: 9})
@@ -343,11 +295,11 @@ describe('composerAutocomplete: reduceSuggestion', () => {
     const variants = [{text: ' привет', moodLabel: 'Смешное', variantKey: '1:0:привет'}]
     expect(variantView(variants, 0)).toEqual({
       ghostText: ' привет',
-      panelItem: {text: ' привет', moodLabel: 'Смешное', moodEmoji: undefined},
+      panelItem: {text: ' привет', moodLabel: 'Смешное'},
     })
     expect(variantView(variants, 5)).toEqual({
       ghostText: '',
-      panelItem: {text: '', moodLabel: undefined, moodEmoji: undefined},
+      panelItem: {text: '', moodLabel: undefined},
     })
   })
 
@@ -370,13 +322,6 @@ describe('composerAutocomplete: защита от устаревшей подс�
     expect(nextSelection(1, 9, 3)).toBe(1)
     expect(nextSelection(1, -1, 3)).toBe(1)
     expect(nextSelection(1, 1.5, 3)).toBe(1)
-  })
-
-  it('resolveCtrlSpaceAction: открытая панель - refresh, готовые - show, иначе request', () => {
-    expect(resolveCtrlSpaceAction({panelVisible: true, hasFreshVariants: true})).toBe('refresh')
-    expect(resolveCtrlSpaceAction({panelVisible: true, hasFreshVariants: false})).toBe('refresh')
-    expect(resolveCtrlSpaceAction({panelVisible: false, hasFreshVariants: true})).toBe('show')
-    expect(resolveCtrlSpaceAction({panelVisible: false, hasFreshVariants: false})).toBe('request')
   })
 
   it('emptyRequestDelay: 0 без прошлого запроса и остаток cooldown', () => {
@@ -415,22 +360,6 @@ describe('composerAutocomplete: защита от устаревшей подс�
   })
 })
 
-describe('composerAutocomplete: resolveDigitSelect', () => {  it('цифра выбирает вариант по индексу', () => {
-    expect(resolveDigitSelect({key: '1'}, 3)).toBe(0)
-    expect(resolveDigitSelect({key: '3'}, 3)).toBe(2)
-    expect(resolveDigitSelect({key: '9', code: 'Numpad9'}, 9)).toBe(8)
-  })
-
-  it('вне количества, с модификаторами и не цифра - не перехватываем', () => {
-    expect(resolveDigitSelect({key: '4'}, 3)).toBeNull()
-    expect(resolveDigitSelect({key: '2', ctrlKey: true}, 3)).toBeNull()
-    expect(resolveDigitSelect({key: 'а'}, 3)).toBeNull()
-    expect(resolveDigitSelect({key: '0'}, 3)).toBeNull()
-    // Numpad без NumLock: key - навигация, хотя code выглядит цифрой
-    expect(resolveDigitSelect({key: 'End', code: 'Numpad1'}, 3)).toBeNull()
-  })
-})
-
 describe('composerAutocomplete: индикатор хода', () => {
   it('сообщение зависит от фазы и секунд', () => {
     expect(loadingMessage('request', 0)).toBe('Запрашиваю… 0 с')
@@ -447,11 +376,62 @@ describe('composerAutocomplete: индикатор хода', () => {
     expect(tickLoading({...state, requestId: 6}, 5, 'model', 3)).toBeNull()
   })
 
-  it('Ctrl+Space не забирает поле у чужих инпутов и галереи', () => {
+  it('Ctrl+Shift+Space не забирает поле у чужих инпутов и галереи', () => {
     const base = {activeEditable: false, overlayOpen: false, galleryOpen: false}
     expect(canAdoptComposer(base)).toBe(true)
     expect(canAdoptComposer({...base, activeEditable: true})).toBe(false)
     expect(canAdoptComposer({...base, galleryOpen: true})).toBe(false)
     expect(canAdoptComposer({...base, overlayOpen: true})).toBe(false)
+  })
+})
+
+describe('suggestionState: пустой результат и словесный выбор', () => {
+  const base = {manual: true, textVariants: false, variantsCount: 3, stickersCount: 0}
+
+  it('сообщения: ручной запрос без результата', () => {
+    expect(emptySuggestionMessage(base)).toBe('Стикеры не подобрались')
+    expect(emptySuggestionMessage({...base, variantsCount: 0})).toBe('Модель не предложила вариантов')
+  })
+
+  it('сообщения: молчит, когда есть что показать', () => {
+    expect(emptySuggestionMessage({...base, stickersCount: 1})).toBeNull()
+    expect(emptySuggestionMessage({...base, textVariants: true})).toBeNull()
+    expect(emptySuggestionMessage({...base, manual: false})).toBeNull()
+  })
+
+  it('isSearchPhrase принимает 1-4 слова из букв, если есть слово от 2 букв', () => {
+    expect(isSearchPhrase('грусть тоска')).toBe(true)
+    expect(isSearchPhrase('очень смешной кот')).toBe(true)
+    expect(isSearchPhrase('грусть')).toBe(true)
+    // короткое слово не отбрасывает всю фразу целиком
+    expect(isSearchPhrase('я кот')).toBe(true)
+    expect(isSearchPhrase('я')).toBe(false)
+    expect(isSearchPhrase('грусть 2')).toBe(false)
+    expect(isSearchPhrase('-')).toBe(false)
+    expect(isSearchPhrase('один два три четыре пять')).toBe(false)
+  })
+})
+
+describe('composerAutocomplete: словесный фолбэк стикера', () => {
+  it('сначала фраза, потом значимые слова; стоп-слова пропускаются', () => {
+    const queries: string[] = []
+    const search = (query: string) => {
+      queries.push(query)
+      return query === 'грусть' ? [sticker(1)] : []
+    }
+
+    expect(searchStickerByPhrase(search, 'это очень грусть')).toEqual(sticker(1))
+    expect(queries).toEqual(['это очень грусть', 'очень', 'грусть'])
+  })
+
+  it('одно слово ищется один раз', () => {
+    const queries: string[] = []
+    searchStickerByPhrase((query) => { queries.push(query); return [] }, 'термос')
+
+    expect(queries).toEqual(['термос'])
+  })
+
+  it('ничего не нашлось - undefined, случайный стикер не подставляем', () => {
+    expect(searchStickerByPhrase(() => [], 'термос взрыв')).toBeUndefined()
   })
 })

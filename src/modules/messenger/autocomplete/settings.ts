@@ -10,6 +10,8 @@ export const CHARS_PER_TOKEN = 2.5;
 
 export interface AutocompleteSettings {
     enabled: boolean;
+    /** Показывать текстовые варианты (карточки и ghost); без них лента - только фото-стикеры */
+    textVariants: boolean;
     apiUrl: string;
     apiKey: string;
     model: string;
@@ -21,7 +23,7 @@ export interface AutocompleteSettings {
     maxImages: number;
     imageSuggestions: boolean;
     maxImageSuggestions: number;
-    /** Открывать панель вариантов автоматически, без Ctrl+Space */
+    /** Открывать панель вариантов автоматически, без Ctrl+Shift+Space */
     autoPanel: boolean;
     requestExtra: Record<string, unknown>;
 }
@@ -100,7 +102,9 @@ function boolSetting(key: string): boolean {
 
 export function readAutocompleteSettings(): AutocompleteSettings {
     return {
+        // Главная галочка «Подсказки нейросети»; что показывать - опции текста и фото-стикеров
         enabled: boolSetting('messenger.tab-autocomplete'),
+        textVariants: boolSetting('messenger.tab-autocomplete.text-variants'),
         apiUrl: textSetting('messenger.tab-autocomplete.api-url').trim().replace(/\/+$/, ''),
         apiKey: textSetting('messenger.tab-autocomplete.api-key', true).trim(),
         model: textSetting('messenger.tab-autocomplete.model', true).trim(),

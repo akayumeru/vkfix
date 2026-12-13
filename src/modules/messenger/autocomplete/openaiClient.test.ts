@@ -194,6 +194,20 @@ describe('openaiClient: requestVariants', () => {
     expect(seen.flat().every(item => item === 'первый' || item === 'второй')).toBe(true)
   })
 
+  it('одиночная половина эмодзи от обрезки не уходит на сервер', async () => {
+    let body = ''
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      body = String(init.body)
+      return sseResponse([sseEvent('["ок"]'), 'data: [DONE]\n\n'])
+    }))
+
+    // '😀'.slice(0, 1) - старшая половина пары, как после обрезки подписи посреди эмодзи
+    await requestVariants({settings, messages: [{role: 'user', content: 'a' + '😀'.slice(0, 1)}], signal: new AbortController().signal})
+
+    expect(body).not.toMatch(/\\ud83d/i)
+    expect(body).toContain('a\uFFFD')
+  })
+
   it('понимает сервер, который проигнорировал stream', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(
       JSON.stringify({choices: [{message: {content: '["один"]'}}]}),

@@ -3,37 +3,23 @@ import {GlobalConfig} from "../../GlobalConfig";
 import {querySelectorWithTimeout} from "../../common/helpers/querySelectorWithTimeout";
 import {APIInteractor} from "../../classes/ApiInteractor";
 import {extractQuotedTexts} from "../../common/helpers/extractQuotedTexts";
-import {computed, createApp, h, ref, shallowReactive, watch} from "vue";
+import {createApp, h, ref, shallowReactive, watch} from "vue";
 import VPhotoStickersPopup from "./VPhotoStickersPopup.vue";
 import VPhotoStickersGallery from "./VPhotoStickersGallery.vue";
 import {VKLocation} from "../../classes/VKLocation";
 import {Album, Photo, PhotoSticker} from "./types";
 import {initializeStickerSearch, smartStickerSearch} from "../../classes/AdvancedStickerFilter";
 import {debounce} from "es-toolkit";
-import {useEventListener} from "@vueuse/core";
+import {useEventListener, useMutationObserver} from "@vueuse/core";
 import {PhotoCache} from "../../classes/PhotoCache";
 import {getPhotoImageKey, getPhotoKey, reduceStickerPopup, StickerPopupEvent} from "./photoStickerUtils";
 import {getComposerText} from "./composerText";
 import {chooseEscapeLayer} from "./autocomplete/suggestionState";
 import {
-    clearHistoryStickersForPeer,
     clearSuggestedImages,
     initComposerAutocomplete,
     isPanelOpen,
-    requestHistoryStickers,
-    resetHistoryStickers,
 } from "./autocomplete/composerAutocomplete";
-import {
-    EMPTY_GALLERY_HISTORY,
-    GalleryHistoryState,
-    mergeSuggestedStickers,
-    reduceGalleryHistory,
-} from "./autocomplete/gallerySuggestions";
-import {readAutocompleteSettings} from "./autocomplete/settings";
-import {getTopStickerWords} from "./photoStickerEmoji";
-
-/** Сколько частых слов каталога подсказываем модели */
-const CATALOG_WORDS_LIMIT = 80;
 
 
 /**
@@ -150,9 +136,6 @@ const stickersStore = shallowReactive<{
             stickersStore.draftEmpty = true
         }
 
-        // история изменилась - подсказки по ней устарели
-        clearHistoryStickersForPeer(peerId)
-
         // сбрасываем ответное сообщение
         if (cmid !== undefined) {
             const resetEl = popupStickerEl.value.querySelector<HTMLButtonElement>('.Composer__button.ComposerOverMessage__close')
@@ -180,12 +163,6 @@ function hideStickers(): void {
     dispatchStickerPopup({type: 'escape'})
 }
 
-/** Подсказки галереи по истории - отдельно от suggested попапа */
-const galleryHistory = shallowReactive<GalleryHistoryState>({...EMPTY_GALLERY_HISTORY})
-
-/** Словарь каталога для поисковых запросов модели: пересчитывается при смене каталога */
-const catalogWords = computed(() => getTopStickerWords(stickersStore.photos, CATALOG_WORDS_LIMIT))
-
 const galleryState = shallowReactive<{
     visible: boolean
     onSendSticker(sticker: PhotoSticker): void
@@ -195,6 +172,18 @@ const galleryState = shallowReactive<{
         stickersStore.onSendSticker(sticker)
     }
 })
+
+// VK очищает поле после отправки мутацией DOM, без события input: без этого попап
+// фото-стикеров оставался висеть над пустым полем
+useMutationObserver(composerInputInput, () => {
+    if (stickersStore.draftEmpty || !composerInputInput.value || getComposerText(composerInputInput.value).trim() !== '') {
+        return
+    }
+
+    Logger.info('messenger: поле очищено без ввода - скрываем фото-стикеры')
+    stickersStore.draftEmpty = true
+    dispatchStickerPopup({type: 'show', generation: stickersStore.stickersGeneration, stickers: []})
+}, {childList: true, characterData: true, subtree: true})
 
 useEventListener(composerInputInput, 'keydown', (e: KeyboardEvent) => {
     if (e.key === 'Shift') {
@@ -243,9 +232,9 @@ useEventListener('keydown', (e: KeyboardEvent) => {
         return
     }
 
-    // Галерея - на Ctrl+Shift+Space. Голый Shift+Space остаётся обычным пробелом,
-    // пробел подавляем только в composer'е
-    if (!(e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && e.code === 'Space')) {
+    // Галерея - на Ctrl+Space (Ctrl+Shift+Space - ручной запрос автодополнения).
+    // Пробел подавляем только в composer'е
+    if (!(e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.code === 'Space')) {
         return
     }
 
@@ -255,9 +244,6 @@ useEventListener('keydown', (e: KeyboardEvent) => {
 
     e.preventDefault()
     e.stopImmediatePropagation()
-    if (!galleryState.visible && stickersStore.photos.length) {
-        requestHistoryStickers()
-    }
     galleryState.visible = !galleryState.visible
 }, {capture: true})
 
@@ -416,19 +402,12 @@ function isMessengerComposerFocused(): boolean {
 }
 
 export async function messenger() {
-    // messenger() вызывается на любое изменение URL внутри /im/convo/, поэтому
-    // сброс истории - только при реальной смене чата (reset сам сверяет peer)
-    const peerId = VKLocation.getPeerId()
-    resetHistoryStickers(peerId)
-    if (galleryState.visible) {
-        requestHistoryStickers()
-    }
-
     // при повторной инициализации сбрасываем предыдущие подсказки
     stickersStore.stickers = []
     stickersStore.suggested = []
     initComposerAutocomplete(isEnabledPhotoStickers ? {
         searchStickers: (query, limit) => smartStickerSearch(stickersStore.photos, query, limit),
+        allStickers: () => stickersStore.photos,
         onSuggestedImages: stickers => {
             stickersStore.suggested = stickers
         },
@@ -436,11 +415,7 @@ export async function messenger() {
             stickersStore.suggestionPanelVisible = visible
         },
         getCatalogVersion: () => photoStickersVersion.value,
-        getCatalogWords: () => catalogWords.value,
-        onHistorySuggested: event => {
-            Object.assign(galleryHistory, reduceGalleryHistory(galleryHistory, event, VKLocation.getPeerId()))
-        },
-        showStickers: showStickersNow,
+        sendSticker: sticker => stickersStore.onSendSticker(sticker),
         hideStickers,
     } : undefined)
 
@@ -518,12 +493,6 @@ async function getAlbumsIds(): Promise<number[]> {
     return albums.map(x => x.id)
 }
 
-/** Подсказки фото-стикеров включены: и к вариантам, и по истории */
-function canSuggestStickers(): boolean {
-    const current = readAutocompleteSettings()
-    return current.imageSuggestions && current.maxImageSuggestions > 0
-}
-
 export async function initPhotoStickers(): Promise<void> {
     if (!isEnabledPhotoStickers || photoStickersInitState.value === true) {
         return
@@ -562,10 +531,6 @@ export async function initPhotoStickers(): Promise<void> {
             render: () => h(VPhotoStickersGallery, {
                 visible: galleryState.visible,
                 photos: stickersStore.photos,
-                suggested: mergeSuggestedStickers(galleryHistory.stickers, stickersStore.suggested),
-                suggestedLoading: galleryHistory.loading,
-                suggestedEnabled: canSuggestStickers(),
-                suggestedOutcome: galleryHistory.outcome,
                 onSendSticker: galleryState.onSendSticker,
                 onClose: () => { galleryState.visible = false }
             })
@@ -626,8 +591,6 @@ function setPhotos(photos: PhotoSticker[]) {
     })
     photoStickersVersion.value++
     // старые объекты стикеров (и URL в них) больше не действительны - отменяем подбор и сбрасываем подсказки
-    resetHistoryStickers()
-    Object.assign(galleryHistory, EMPTY_GALLERY_HISTORY)
     initializeStickerSearch(stickersStore.photos)
 }
 
@@ -671,12 +634,17 @@ async function loadPhotos(albumIds: number[]) {
     Logger.info('messenger: update cache photos', photos)
 }
 
-/** Синхронная часть показа: поиск по тексту и применение через редьюсер поколений */
-function applyStickersSearch(text: string, generation: number): boolean {
+/** Поиск фото-стикеров по тексту поля и применение через редьюсер поколений */
+async function showStickers(text: string, generation = stickersStore.stickersGeneration): Promise<void> {
+    await initPhotoStickers()
+    if (photoStickersInitState.value === false) {
+        return
+    }
+
     if (getConvoComposerEditing()) {
         // Режим редактирования сообщения: подсказки не показываем вообще
         dispatchStickerPopup({type: 'show', generation, stickers: []})
-        return false
+        return
     }
 
     // «Пусто» - тот же критерий, что у модели: одни пробелы считаются пустым полем
@@ -685,7 +653,7 @@ function applyStickersSearch(text: string, generation: number): boolean {
     if (empty || !composerInputInput.value) {
         // Без ввода не показываем ничего: ни совпадений, ни suggested, ни остатков
         dispatchStickerPopup({type: 'show', generation, stickers: []})
-        return false
+        return
     }
 
     const textLower = text.toLocaleLowerCase()
@@ -699,24 +667,4 @@ function applyStickersSearch(text: string, generation: number): boolean {
     }
 
     Logger.info(`messenger find stickers`, stickersStore.stickers)
-    return stickersStore.stickers.length + stickersStore.suggested.length > 0
-}
-
-async function showStickers(text: string, generation = stickersStore.stickersGeneration): Promise<boolean> {
-    await initPhotoStickers()
-    if (photoStickersInitState.value === false) {
-        return false
-    }
-
-    return applyStickersSearch(text, generation)
-}
-
-/** Синхронный показ для Ctrl+Space: если каталог ещё не загружен, показывать нечего */
-function showStickersNow(): boolean {
-    if (photoStickersInitState.value !== true) {
-        return false
-    }
-
-    const text = composerInputInput.value ? getComposerText(composerInputInput.value) : ''
-    return applyStickersSearch(text, stickersStore.stickersGeneration)
 }

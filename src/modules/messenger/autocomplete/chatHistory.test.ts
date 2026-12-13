@@ -81,6 +81,23 @@ describe('chatHistory: адаптеры', () => {
     })
   })
 
+  it('голосовое несёт расшифровку и из стора, и из API', () => {
+    const store = fromStoreItem({
+      cmid: 1, peerId: 1, isOut: false, chunks: [],
+      attaches: {
+        0: {kind: 'Voice', duration: 17, transcription: {state: 'done', text: 'давно хотел сказать'}},
+        1: {kind: 'Voice', transcription: {state: 'done'}},
+      },
+    })
+    expect(store?.attachments).toEqual([
+      {type: 'audio_message', caption: 'давно хотел сказать'},
+      {type: 'audio_message', caption: undefined},
+    ])
+
+    const api = fromApiItem(apiItem(1, 2, '', {attachments: [{type: 'audio_message', audio_message: {transcript: 'привет'}}]}))
+    expect(api?.attachments).toEqual([{type: 'audio_message', caption: 'привет'}])
+  })
+
   it('из API item: «Я» для исходящих, секунды → миллисекунды, лучший размер фото', () => {
     const message = fromApiItem(apiItem(100, 9, 'привет', {
       out: true,

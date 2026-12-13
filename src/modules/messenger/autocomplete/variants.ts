@@ -1,4 +1,5 @@
 import {splitMoodLines, splitMoodTag} from './prompt';
+import {STICKER_MARK} from './openaiClient';
 
 /** Канонический вариант: текст без тега, подпись настроения и стабильный ключ для картинок */
 export interface SuggestionVariant {
@@ -6,6 +7,8 @@ export interface SuggestionVariant {
     moodLabel?: string;
     moodEmoji?: string;
     variantKey: string;
+    /** Номер фото-стикера из кандидатов промпта (с 1) - из того же ответа модели */
+    stickerChoice?: string;
 }
 
 /** Снимает обрамляющие кавычки, в которые модель иногда заворачивает вариант */
@@ -190,6 +193,43 @@ export function overlapLength(left: string, right: string): number {
     return 0;
 }
 
+/** Ключ сравнения: регистр, ё→е, только буквы, цифры и пробелы */
+function echoKey(text: string): string {
+    return text.toLocaleLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+/**
+ * Подпись стикера - буквальный повтор сообщения собеседника: подпись из одного слова,
+ * которое есть в сообщении, или подпись целиком равна сообщению. Многословные пересечения
+ * не считаем: «не смешно» - ещё реакция, а не эхо.
+ */
+export function isLiteralEcho(captions: string[], lastMessage: string): boolean {
+    const message = echoKey(lastMessage);
+    if (!message) {
+        return false;
+    }
+
+    const messageWords = new Set(message.split(' '));
+
+    return captions.some(caption => {
+        const key = echoKey(caption);
+        if (!key) {
+            return false;
+        }
+
+        if (key === message) {
+            return true;
+        }
+
+        const words = key.split(' ');
+        return words.length === 1 && messageWords.has(words[0]);
+    });
+}
+
 /**
  * Сырые строки модели → варианты для показа: разрезать склеенные настроения → снять кавычки
  * и тег → снять кавычки под тегом → вырезать вставку для каретки.
@@ -206,13 +246,17 @@ export function toSuggestionVariants(
         .flatMap(splitMoodLines)
         .slice(0, limit)
         .map((line, index): SuggestionVariant => {
-            const mood = splitMoodTag(unquote(line));
+            const [body, sticker = ''] = line.split(STICKER_MARK);
+            const mood = splitMoodTag(unquote(body));
+            const stickerChoice = sticker.trim();
 
             return {
                 text: insertionText(unquote(mood.text), draft, draftAfter),
                 moodLabel: mood.moodLabel,
                 moodEmoji: mood.moodEmoji,
                 variantKey: `${keyPrefix}:${index}:${mood.text}`,
+                // "-" - модель решила, что стикер к варианту неуместен
+                ...(stickerChoice && stickerChoice !== '-' && {stickerChoice}),
             };
         })
         .filter(variant => variant.text

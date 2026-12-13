@@ -124,10 +124,10 @@ function onError() {
   justify-content: flex-end;
   transition: all 0.2s ease;
 
-  // значок у стикеров, подобранных нейросетью
+  // значок у стикеров, подобранных нейросетью: в углу картинки, а не поверх подписи
   .v-photo-sticker__ai {
     position: absolute;
-    top: 4px;
+    bottom: 4px;
     left: 4px;
     z-index: 2;
     padding: 1px 4px;
