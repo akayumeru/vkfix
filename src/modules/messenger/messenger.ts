@@ -43,8 +43,8 @@ const convoMainComposer = ref<HTMLDivElement | null>(null)
 const composerInputInput = ref<HTMLSpanElement | null>(null)
 const messageText = ref('')
 /** Поколение ввода: отложенный показ стикеров старого поколения после Esc отбрасывается */
-const debounceShowStickers = debounce((text: string, generation: number) => {
-    void showStickers(text, generation)
+const debounceShowStickers = debounce((generation: number) => {
+    void showStickers(generation)
 }, 200)
 const photoCache = PhotoCache.getInstance()
 let albumIds: number[] | undefined
@@ -95,7 +95,7 @@ const stickersStore = shallowReactive<{
         Logger.error('messenger: фото не загрузилось после всех попыток, перезапрашиваем альбомы', sticker.photo)
         await loadPhotos(albumIds)
         // показанные подсказки держат старые объекты с мёртвыми ссылками - пересобираем их
-        await showStickers(messageText.value)
+        await showStickers()
     }, onSendSticker: async (sticker: PhotoSticker) => {
         stickersStore.stickers = []
         Logger.info('onSendSticker: sticker', sticker)
@@ -134,6 +134,8 @@ const stickersStore = shallowReactive<{
         if (composerInputInput.value) {
             composerInputInput.value.textContent = ''
             stickersStore.draftEmpty = true
+            // отложенный показ от прошлого текста не должен вернуть попап
+            debounceShowStickers.cancel()
         }
 
         // сбрасываем ответное сообщение
@@ -176,7 +178,11 @@ const galleryState = shallowReactive<{
 // VK очищает поле после отправки мутацией DOM, без события input: без этого попап
 // фото-стикеров оставался висеть над пустым полем
 useMutationObserver(composerInputInput, () => {
-    if (stickersStore.draftEmpty || !composerInputInput.value || getComposerText(composerInputInput.value).trim() !== '') {
+    // Быстрый отказ: гарантированно непусто - не парсим текст.
+    // Пустой textContent ещё не значит пустое поле: эмодзи живут в alt картинок
+    if (stickersStore.draftEmpty || !composerInputInput.value
+        || (composerInputInput.value.textContent ?? '').trim() !== ''
+        || getComposerText(composerInputInput.value).trim() !== '') {
         return
     }
 
@@ -191,6 +197,8 @@ useEventListener(composerInputInput, 'keydown', (e: KeyboardEvent) => {
     }
 
     if ((e.key === 'Escape' || e.key === 'Enter' || !composerInputInput.value)) {
+        // отложенный показ от прошлого текста не должен вернуть попап после отправки/Esc
+        debounceShowStickers.cancel()
         if (e.key === 'Escape') {
             // Скрытый список не держит Esc: иначе VK не выйдет из чата
             if (stickerPopupVisible()) {
@@ -222,7 +230,6 @@ useEventListener(composerInputInput, 'keydown', (e: KeyboardEvent) => {
         dispatchStickerPopup({type: 'input'})
         stickersStore.stickers = []
         messageText.value = newText
-        debounceShowStickers(newText, stickersStore.stickersGeneration)
         Logger.info(`messenger: keydown ${e.key}, text: ${newText}`)
     })
 }, {capture: true})
@@ -293,7 +300,7 @@ useEventListener(composerInputInput, 'input', () => {
 })
 
 useEventListener(composerInputInput, 'focus', () => {
-    showStickers(getComposerText(composerInputInput.value)).then()
+    showStickers().then()
 })
 
 useEventListener('focusout', () => {
@@ -340,7 +347,8 @@ watch(composerInputInput, (composerInputInput) => {
 }, {flush: 'sync'})
 
 watch([composerInputInput, messageText], () => {
-    showStickers(messageText.value).then()
+    // Один отложенный путь на все источники: ввод не запускает поиск на каждый символ
+    debounceShowStickers(stickersStore.stickersGeneration)
 })
 
 // возвращает инфу о текущем вводе сообщения (например reply)
@@ -634,8 +642,8 @@ async function loadPhotos(albumIds: number[]) {
     Logger.info('messenger: update cache photos', photos)
 }
 
-/** Поиск фото-стикеров по тексту поля и применение через редьюсер поколений */
-async function showStickers(text: string, generation = stickersStore.stickersGeneration): Promise<void> {
+/** Поиск фото-стикеров по текущему тексту поля и применение через редьюсер поколений */
+async function showStickers(generation = stickersStore.stickersGeneration): Promise<void> {
     await initPhotoStickers()
     if (photoStickersInitState.value === false) {
         return
@@ -647,6 +655,9 @@ async function showStickers(text: string, generation = stickersStore.stickersGen
         return
     }
 
+    // Текст читаем в момент вызова, а не планирования: устаревший debounce после отправки
+    // не должен вернуть попап на уже пустое поле
+    const text = composerInputInput.value ? getComposerText(composerInputInput.value) : ''
     // «Пусто» - тот же критерий, что у модели: одни пробелы считаются пустым полем
     const empty = text.trim() === ''
     stickersStore.draftEmpty = empty
@@ -660,11 +671,6 @@ async function showStickers(text: string, generation = stickersStore.stickersGen
     Logger.info(`messenger words`, getWords(textLower))
     const found = smartStickerSearch(stickersStore.photos, textLower, STICKERS_POPUP_LIMIT);
     dispatchStickerPopup({type: 'show', generation, stickers: found})
-
-    // предотвращаем появление стикеров после отправки сообщения
-    if (getComposerText(composerInputInput.value) !== text) {
-        dispatchStickerPopup({type: 'show', generation, stickers: []})
-    }
 
     Logger.info(`messenger find stickers`, stickersStore.stickers)
 }

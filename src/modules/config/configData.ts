@@ -17,8 +17,8 @@ export interface ConfigFieldInfo {
   description?: string
   /** Прятать значение под паролем (ключи, токены) */
   secret?: boolean
-  /** Свой плейсхолдер вместо значения по умолчанию */
-  placeholder?: string
+  /** Дефолт показывать подсказкой, а не значением (поле «Модель»: пусто = первая доступная) */
+  defaultAsPlaceholder?: boolean
 }
 
 export interface ConfigSectionInfo {
@@ -219,7 +219,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Модель',
     type: 'text',
     icon: '🤖',
-    placeholder: 'пусто - первая доступная',
+    defaultAsPlaceholder: true,
     description: 'Id модели из GET /v1/models. Пусто - первая доступная модель сервера'
   },
   'messenger.tab-autocomplete.variants': {
@@ -326,9 +326,26 @@ export function normalizeFieldValue(field: ConfigFieldInfo, value: boolean | str
  * Получить значение поля из GM_config
  */
 export function getConfigValue(key: string): boolean | string {
-  const value = GlobalConfig.Config.get(key)
   const meta = configFieldsMeta[key]
+  const stored = GlobalConfig.Config.peek(key)
+  if (stored === undefined && meta?.defaultAsPlaceholder) {
+    // Дефолт показываем подсказкой, а не значением
+    return ''
+  }
+
+  const value = stored ?? GlobalConfig.Config.get(key)
   return meta ? normalizeFieldValue(meta, value) : value
+}
+
+/**
+ * Поля, которые пользователь реально изменил с момента открытия окна:
+ * незатронутые не перезаписываются при сохранении.
+ */
+export function changedConfigValues(
+  initial: Record<string, boolean | string>,
+  current: Record<string, boolean | string>,
+): Array<[string, boolean | string]> {
+  return Object.entries(current).filter(([key, value]) => initial[key] !== value)
 }
 
 /**

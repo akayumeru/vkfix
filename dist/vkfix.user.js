@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.8
+// @version      2.8.1
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -19,14 +19,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;bottom:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--64ef55a0);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--08026d5e)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-3c3a4910]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-3c3a4910]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-3c3a4910]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-3c3a4910]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-3c3a4910]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-3c3a4910]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-3c3a4910]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-3c3a4910]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-3c3a4910]{flex-shrink:0}.v-config-field__input[data-v-3c3a4910] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-3c3a4910]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-3c3a4910]{width:100%}.v-config-field--checkbox[data-v-3c3a4910]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;bottom:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--64ef55a0);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--08026d5e)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-ebfa3335]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-ebfa3335]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-ebfa3335]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-ebfa3335]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-ebfa3335]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-ebfa3335]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-ebfa3335]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-ebfa3335]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-ebfa3335]{flex-shrink:0}.v-config-field__input[data-v-ebfa3335] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-ebfa3335]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-ebfa3335]{width:100%}.v-config-field--checkbox[data-v-ebfa3335]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-a2139a55]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-a2139a55]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-a2139a55]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-a2139a55]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-a2139a55]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-a2139a55]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-a2139a55]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-a2139a55]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-a2139a55]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-DwKD7-TC.js"(exports$1, module) {
+    "index-D61fmjOP.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -95,6 +95,10 @@
             const config = GlobalConfig.loadConfig();
             config[key] = value;
             GlobalConfig.saveConfig();
+          },
+peek(key) {
+            const config = GlobalConfig.loadConfig();
+            return key in config ? config[key] : void 0;
           },
           save() {
             GlobalConfig.saveConfig();
@@ -14162,8 +14166,8 @@ settings: {
       const convoMainComposer = ref(null);
       const composerInputInput = ref(null);
       const messageText = ref("");
-      const debounceShowStickers = debounce((text, generation) => {
-        void showStickers(text, generation);
+      const debounceShowStickers = debounce((generation) => {
+        void showStickers(generation);
       }, 200);
       const photoCache = PhotoCache.getInstance();
       let albumIds;
@@ -14194,7 +14198,7 @@ settings: {
           isReloadingFailedPhotos = true;
           Logger.error("messenger: фото не загрузилось после всех попыток, перезапрашиваем альбомы", sticker.photo);
           await loadPhotos(albumIds);
-          await showStickers(messageText.value);
+          await showStickers();
         },
         onSendSticker: async (sticker) => {
           stickersStore.stickers = [];
@@ -14229,6 +14233,7 @@ settings: {
           if (composerInputInput.value) {
             composerInputInput.value.textContent = "";
             stickersStore.draftEmpty = true;
+            debounceShowStickers.cancel();
           }
           if (cmid !== void 0) {
             const resetEl = popupStickerEl.value.querySelector(".Composer__button.ComposerOverMessage__close");
@@ -14258,7 +14263,7 @@ settings: {
         }
       });
       useMutationObserver(composerInputInput, () => {
-        if (stickersStore.draftEmpty || !composerInputInput.value || getComposerText(composerInputInput.value).trim() !== "") {
+        if (stickersStore.draftEmpty || !composerInputInput.value || (composerInputInput.value.textContent ?? "").trim() !== "" || getComposerText(composerInputInput.value).trim() !== "") {
           return;
         }
         Logger.info("messenger: поле очищено без ввода - скрываем фото-стикеры");
@@ -14270,6 +14275,7 @@ settings: {
           return;
         }
         if (e.key === "Escape" || e.key === "Enter" || !composerInputInput.value) {
+          debounceShowStickers.cancel();
           if (e.key === "Escape") {
             if (stickerPopupVisible()) {
               e.stopPropagation();
@@ -14292,7 +14298,6 @@ settings: {
           dispatchStickerPopup({ type: "input" });
           stickersStore.stickers = [];
           messageText.value = newText;
-          debounceShowStickers(newText, stickersStore.stickersGeneration);
           Logger.info(`messenger: keydown ${e.key}, text: ${newText}`);
         });
       }, { capture: true });
@@ -14347,7 +14352,7 @@ settings: {
         }
       });
       useEventListener(composerInputInput, "focus", () => {
-        showStickers(getComposerText(composerInputInput.value)).then();
+        showStickers().then();
       });
       useEventListener("focusout", () => {
         if (!stickersStore.stickers.length) {
@@ -14384,7 +14389,7 @@ settings: {
         messageText.value = composerInputInput2.textContent;
       }, { flush: "sync" });
       watch([composerInputInput, messageText], () => {
-        showStickers(messageText.value).then();
+        debounceShowStickers(stickersStore.stickersGeneration);
       });
       async function getComposerDrafts() {
         const peerId = VKLocation.getPeerId();
@@ -14622,7 +14627,7 @@ settings: {
         setPhotos(photos);
         Logger.info("messenger: update cache photos", photos);
       }
-      async function showStickers(text, generation = stickersStore.stickersGeneration) {
+      async function showStickers(generation = stickersStore.stickersGeneration) {
         await initPhotoStickers();
         if (photoStickersInitState.value === false) {
           return;
@@ -14631,6 +14636,7 @@ settings: {
           dispatchStickerPopup({ type: "show", generation, stickers: [] });
           return;
         }
+        const text = composerInputInput.value ? getComposerText(composerInputInput.value) : "";
         const empty = text.trim() === "";
         stickersStore.draftEmpty = empty;
         if (empty || !composerInputInput.value) {
@@ -14641,9 +14647,6 @@ settings: {
         Logger.info(`messenger words`, getWords(textLower));
         const found = smartStickerSearch(stickersStore.photos, textLower, STICKERS_POPUP_LIMIT);
         dispatchStickerPopup({ type: "show", generation, stickers: found });
-        if (getComposerText(composerInputInput.value) !== text) {
-          dispatchStickerPopup({ type: "show", generation, stickers: [] });
-        }
         Logger.info(`messenger find stickers`, stickersStore.stickers);
       }
       async function initGroupInfoTeleport() {
@@ -37560,7 +37563,7 @@ as: {
                     type: _ctx.field.secret ? "password" : "text",
                     "show-password-on": _ctx.field.secret ? "click" : void 0,
                     class: "v-config-field__input",
-                    placeholder: _ctx.field.placeholder ?? String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
+                    placeholder: String(unref(getDefaultValue)(_ctx.field.key, _ctx.field.type) || ""),
                     "onUpdate:value": updateValue
                   }, null, 8, ["id", "value", "type", "show-password-on", "placeholder"])) : createCommentVNode("", true)
                 ])
@@ -37576,7 +37579,7 @@ as: {
         }
         return target;
       };
-      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-3c3a4910"]]);
+      const VConfigField = _export_sfc(_sfc_main$2, [["__scopeId", "data-v-ebfa3335"]]);
       const configSections = [
         {
           id: "general",
@@ -37763,7 +37766,7 @@ as: {
           label: "Модель",
           type: "text",
           icon: "🤖",
-          placeholder: "пусто - первая доступная",
+          defaultAsPlaceholder: true,
           description: "Id модели из GET /v1/models. Пусто - первая доступная модель сервера"
         },
         "messenger.tab-autocomplete.variants": {
@@ -37859,9 +37862,16 @@ as: {
         return typeof value === "string" ? value : String(getDefaultValue(field.key, "text") ?? "");
       }
       function getConfigValue(key) {
-        const value = GlobalConfig.Config.get(key);
         const meta = configFieldsMeta[key];
+        const stored = GlobalConfig.Config.peek(key);
+        if (stored === void 0 && meta?.defaultAsPlaceholder) {
+          return "";
+        }
+        const value = stored ?? GlobalConfig.Config.get(key);
         return meta ? normalizeFieldValue(meta, value) : value;
+      }
+      function changedConfigValues(initial, current) {
+        return Object.entries(current).filter(([key, value]) => initial[key] !== value);
       }
       function setConfigValue(key, value) {
         const meta = configFieldsMeta[key];
@@ -37929,6 +37939,7 @@ as: {
           const { Escape } = useMagicKeys();
           const isOpen = ref(false);
           const fieldValues = ref({});
+          const initialValues = ref({});
           const menuOptions = computed(() => {
             return sections.map((section) => {
               return {
@@ -37959,6 +37970,7 @@ as: {
                     fieldValues.value[key] = getConfigValue(key);
                   }
                 }
+                initialValues.value = { ...fieldValues.value };
               }
             },
             { immediate: true }
@@ -37995,7 +38007,7 @@ as: {
             }
           }
           function saveAndClose() {
-            for (const [key, value] of Object.entries(fieldValues.value)) {
+            for (const [key, value] of changedConfigValues(initialValues.value, fieldValues.value)) {
               setConfigValue(key, value);
             }
             GlobalConfig.Config.save();

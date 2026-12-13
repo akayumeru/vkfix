@@ -83,6 +83,12 @@ export class GlobalConfig {
       GlobalConfig.saveConfig()
     },
 
+    /** Сохранённое значение без подстановки дефолта: undefined - ключа нет */
+    peek(key: string): boolean | string | undefined {
+      const config = GlobalConfig.loadConfig()
+      return key in config ? config[key] : undefined
+    },
+
     save(): void {
       GlobalConfig.saveConfig()
       

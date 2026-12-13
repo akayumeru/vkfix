@@ -123,7 +123,7 @@ import {
   Icon24DoneOutline,
 } from 'vue-vkontakte-icons'
 import VConfigField from './VConfigField.vue'
-import { configSections, configFieldsMeta, getConfigValue, getSectionFields, setConfigValue } from './configData'
+import { changedConfigValues, configSections, configFieldsMeta, getConfigValue, getSectionFields, setConfigValue } from './configData'
 import type { ConfigFieldInfo } from './configData'
 import { GlobalConfig, getDefaultValue } from '../../GlobalConfig'
 
@@ -185,6 +185,8 @@ const activeSection = ref<string>('general')
 const { Escape } = useMagicKeys()
 const isOpen = ref(false)
 const fieldValues = ref<Record<string, boolean | string>>({})
+/** Значения на момент открытия: сохраняем только изменённое */
+const initialValues = ref<Record<string, boolean | string>>({})
 
 const menuOptions = computed(() => {
   return sections.map((section) => {
@@ -219,6 +221,8 @@ watch(
           fieldValues.value[key] = getConfigValue(key)
         }
       }
+      // Снимок для сохранения только изменённого: Esc без сохранения ничего не оставит
+      initialValues.value = {...fieldValues.value}
     }
   },
   { immediate: true },
@@ -264,7 +268,7 @@ function resetDefaults() {
 }
 
 function saveAndClose() {
-  for (const [key, value] of Object.entries(fieldValues.value)) {
+  for (const [key, value] of changedConfigValues(initialValues.value, fieldValues.value)) {
     setConfigValue(key, value)
   }
 
