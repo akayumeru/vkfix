@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.8.1
+// @version      2.8.2
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -26,7 +26,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-D61fmjOP.js"(exports$1, module) {
+    "index-vDJYrjL1.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8747,13 +8747,28 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         }
         return void 0;
       }
+      function isWheelScrollablePanel(geometry) {
+        if (!/auto|scroll/.test(geometry.overflowY)) {
+          return false;
+        }
+        if (geometry.width <= 0 || geometry.height <= 0) {
+          return false;
+        }
+        return geometry.width < geometry.boundaryWidth * 0.9 || geometry.height < geometry.boundaryHeight * 0.9;
+      }
       function isInsideScrollableArea(target, boundary) {
         let element = target instanceof Element ? target : null;
-        const boundaryHeight = boundary.getBoundingClientRect().height;
+        const boundaryRect = boundary.getBoundingClientRect();
         while (element && element !== boundary) {
           const { overflowY } = getComputedStyle(element);
-          const isPanel = element.getBoundingClientRect().height < boundaryHeight * 0.9;
-          if (isPanel && /auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight + 4) {
+          const rect = element.getBoundingClientRect();
+          if (isWheelScrollablePanel({
+            overflowY,
+            width: rect.width,
+            height: rect.height,
+            boundaryWidth: boundaryRect.width,
+            boundaryHeight: boundaryRect.height
+          })) {
             return true;
           }
           element = element.parentElement;
@@ -8783,15 +8798,26 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           }
           lastSwitchTime = now;
           try {
+            const currentServices = viewerAlbumStates.get(backdrop)?.services ?? findServices(backdrop) ?? services;
             if (event.deltaY > 0) {
-              services.showNext();
+              currentServices.showNext();
             } else {
-              services.showPrevious();
+              currentServices.showPrevious();
             }
           } catch (e) {
             Logger.warn("newPhotoViewer: сервисы вьюера отказались переключать фото", { e });
           }
         }, { capture: true, passive: false });
+      }
+      function ensureWheelAttached(backdrop, services, state2) {
+        if (state2) {
+          if (state2.wheelAttached) {
+            return;
+          }
+          state2.wheelAttached = true;
+        }
+        const modalRoot = backdrop.parentElement ?? backdrop;
+        attachPhotoSwitchWheel(modalRoot, backdrop, services);
       }
       async function waitWhile(condition, isViewerAlive, attempts = 50) {
         for (let attempt = 0; condition() && attempt < attempts; attempt++) {
@@ -8813,7 +8839,56 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           return false;
         }
       }
-      async function switchSinglePostToAlbum(services, viewerElement) {
+      function photoKey(photo) {
+        return `${photo.owner_id}_${photo.id}`;
+      }
+      function photoAlbumKey(photo) {
+        return `${photo.owner_id}:${photo.album_id}`;
+      }
+      function isStrictSingleLike(contextType, total) {
+        return contextType === "single" || contextType === "wall" && total === 1;
+      }
+      function updateAlbumObservation(obs, snapshot) {
+        const photo = snapshot.photo;
+        if (!photo) {
+          return obs;
+        }
+        const currentPhotoKey = photoKey(photo);
+        const currentAlbumKey = photoAlbumKey(photo);
+        if (snapshot.contextType === "album" && (!obs.attachedAlbumKey || currentAlbumKey === obs.attachedAlbumKey)) {
+          return {
+            attachedAlbumKey: obs.attachedAlbumKey ?? currentAlbumKey,
+            lastAlbumPhotoKey: currentPhotoKey,
+            foreignPhotoKey: void 0,
+            foreignAlbumKey: void 0
+          };
+        }
+        if (currentPhotoKey !== obs.lastAlbumPhotoKey) {
+          return {
+            ...obs,
+            foreignPhotoKey: currentPhotoKey,
+            foreignAlbumKey: currentAlbumKey
+          };
+        }
+        return obs;
+      }
+      function shouldRestorePhotoAlbum(input) {
+        if (!input.featureEnabled || input.isMessenger || !input.attachedAlbumKey || !input.photo || input.isLoading) {
+          return false;
+        }
+        if (!isStrictSingleLike(input.contextType, input.total)) {
+          return false;
+        }
+        if (photoAlbumKey(input.photo) !== input.attachedAlbumKey) {
+          return false;
+        }
+        const currentPhotoKey = photoKey(input.photo);
+        if (currentPhotoKey === input.lastAlbumPhotoKey) {
+          return true;
+        }
+        return !!input.foreignPhotoKey && currentPhotoKey !== input.foreignPhotoKey && input.foreignAlbumKey !== input.attachedAlbumKey;
+      }
+      async function switchSinglePostToAlbum(services, viewerElement, targetPhotoKey) {
         const listService = services.listService;
         const isViewerAlive = () => viewerElement.isConnected;
         if (!await waitWhile(() => !services.photoService.photo, isViewerAlive)) {
@@ -8833,7 +8908,21 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         if (!isSinglePhotoPost(listService)) {
           return false;
         }
-        return switchToPhotoAlbumAndLoad(services, viewerElement);
+        const currentPhoto = services.photoService.photo;
+        if (!currentPhoto) {
+          return false;
+        }
+        if (targetPhotoKey && photoKey(currentPhoto) !== targetPhotoKey) {
+          Logger.info("newPhotoViewer: фото сменилось за время ожидания, альбом не подключаем", {
+            targetPhotoKey,
+            currentPhotoKey: photoKey(currentPhoto)
+          });
+          return false;
+        }
+        return switchToPhotoAlbumAndLoad(services, viewerElement, {
+          photoKey: photoKey(currentPhoto),
+          albumKey: photoAlbumKey(currentPhoto)
+        });
       }
       function enableAlbumAtPostEnd(services, viewerElement) {
         const { listService, navigationService } = services;
@@ -8913,7 +9002,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         await navigationService.goTo(blockEnd + 1);
         Logger.info("newPhotoViewer: перескочили блок просмотренной записи", { blockEnd, total: listService.total });
       }
-      async function switchToPhotoAlbumAndLoad(services, viewerElement) {
+      async function switchToPhotoAlbumAndLoadOnce(services, viewerElement) {
         const listService = services.listService;
         const isViewerAlive = () => viewerElement.isConnected;
         let switched = false;
@@ -8936,6 +9025,334 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         await listService.load();
         Logger.info("newPhotoViewer: переключились на альбом фотографии", listService.context);
         return true;
+      }
+      const viewerAlbumStates = new Map();
+      const DISCONNECTED_GRACE_MS = 3e3;
+      const INITIAL_ATTACH_COOLDOWN_MS = 3e3;
+      const RESTORE_COOLDOWN_MS = 1e3;
+      const RESTORE_WATCHER_THROTTLE_MS = 150;
+      function getViewerAlbumState(backdrop) {
+        let state2 = viewerAlbumStates.get(backdrop);
+        if (!state2) {
+          state2 = {};
+          viewerAlbumStates.set(backdrop, state2);
+        }
+        return state2;
+      }
+      async function switchToPhotoAlbumAndLoad(services, viewerElement, targetKeys) {
+        const state2 = getViewerAlbumState(viewerElement);
+        watchAlbumRestore();
+        if (state2.switchPromise) {
+          return state2.switchPromise;
+        }
+        const currentPhoto = services.photoService.photo;
+        const target = targetKeys ?? (currentPhoto ? { photoKey: photoKey(currentPhoto), albumKey: photoAlbumKey(currentPhoto) } : void 0);
+        const promise = switchToPhotoAlbumAndLoadOnce(services, viewerElement).then((switched) => {
+          if (switched) {
+            const recordPhoto = services.photoService.photo;
+            const keysForRecord = target ?? (recordPhoto ? { photoKey: photoKey(recordPhoto), albumKey: photoAlbumKey(recordPhoto) } : void 0);
+            if (keysForRecord) {
+              state2.attachedAlbumKey = keysForRecord.albumKey;
+              state2.lastAlbumPhotoKey = keysForRecord.photoKey;
+              state2.foreignPhotoKey = void 0;
+              state2.foreignAlbumKey = void 0;
+            }
+            state2.services = services;
+          }
+          return switched;
+        });
+        state2.switchPromise = promise;
+        try {
+          return await promise;
+        } finally {
+          if (state2.switchPromise === promise) {
+            state2.switchPromise = void 0;
+          }
+        }
+      }
+      function attachAlbumOnOpenOnce(services, backdrop, targetPhotoKey) {
+        const state2 = getViewerAlbumState(backdrop);
+        if (state2.attachPromise) {
+          return state2.attachPromise;
+        }
+        let promise;
+        promise = switchSinglePostToAlbum(services, backdrop, targetPhotoKey).finally(() => {
+          state2.lastInitialAttachAt = Date.now();
+        }).finally(() => {
+          if (state2.attachPromise === promise) {
+            state2.attachPromise = void 0;
+          }
+        });
+        state2.attachPromise = promise;
+        return promise;
+      }
+      function applyObservation(state2, snapshot) {
+        const next = updateAlbumObservation(state2, snapshot);
+        state2.attachedAlbumKey = next.attachedAlbumKey;
+        state2.lastAlbumPhotoKey = next.lastAlbumPhotoKey;
+        state2.foreignPhotoKey = next.foreignPhotoKey;
+        state2.foreignAlbumKey = next.foreignAlbumKey;
+      }
+      function scheduleAlbumRetry(backdrop, state2, delayMs) {
+        if (state2.retryTimer !== void 0) {
+          return;
+        }
+        state2.retryTimer = setTimeout(() => {
+          state2.retryTimer = void 0;
+          if (backdrop.isConnected) {
+            void ensureAlbumRestored(backdrop, state2);
+          }
+        }, delayMs);
+      }
+      function logAlbumRestoreDecision(state2, services, photo) {
+        const { listService } = services;
+        const signature = [
+          listService.context.type,
+          listService.total,
+          listService.index,
+          photoKey(photo),
+          state2.attachedAlbumKey ?? "",
+          state2.lastAlbumPhotoKey ?? "",
+          state2.foreignPhotoKey ?? ""
+        ].join("|");
+        if (state2.lastLogSignature === signature) {
+          return;
+        }
+        state2.lastLogSignature = signature;
+        Logger.info("newPhotoViewer: контекст снова одиночный, восстанавливаем альбом", {
+          contextType: listService.context.type,
+          params: listService.context.params?.join(","),
+          total: listService.total,
+          index: listService.index,
+          photoKey: photoKey(photo),
+          albumKey: photoAlbumKey(photo),
+          attachedAlbumKey: state2.attachedAlbumKey,
+          lastAlbumPhotoKey: state2.lastAlbumPhotoKey,
+          foreignPhotoKey: state2.foreignPhotoKey
+        });
+      }
+      async function correctAlbumIndex(services, photo) {
+        const { listService, navigationService } = services;
+        const photos = listService.photos;
+        if (!photos?.length) {
+          return;
+        }
+        const position = photos.findIndex((candidate) => candidate.id === photo.id);
+        if (position < 0) {
+          Logger.info("newPhotoViewer: восстановленное фото вне загруженной части списка, индекс не трогаем", {
+            photoKey: photoKey(photo),
+            index: listService.index
+          });
+          return;
+        }
+        if (position === listService.index) {
+          return;
+        }
+        try {
+          await navigationService.goTo(position);
+          Logger.info("newPhotoViewer: вернули индекс на восстановленное фото", {
+            photoKey: photoKey(photo),
+            index: position
+          });
+        } catch (e) {
+          Logger.warn("newPhotoViewer: не удалось вернуть индекс на восстановленное фото", { e });
+        }
+      }
+      async function ensureAlbumRestored(backdrop, state2) {
+        if (state2.restoring) {
+          return;
+        }
+        state2.restoring = true;
+        try {
+          for (let iteration = 0; iteration < 3; iteration++) {
+            const isAlive = () => backdrop.isConnected;
+            const services = findServices(backdrop);
+            if (!services) {
+              break;
+            }
+            const syncPhoto = services.photoService.photo;
+            if (syncPhoto && !state2.firstPhotoKey) {
+              state2.firstPhotoKey = photoKey(syncPhoto);
+            }
+            const previousServices = state2.services;
+            state2.services = services;
+            if (backdrop === lastViewerBackdrop || !lastViewerBackdrop?.isConnected) {
+              lastViewerBackdrop = backdrop;
+              lastViewerServices = services;
+            }
+            if (previousServices && previousServices !== services) {
+              Logger.info("newPhotoViewer: объект сервисов вьюера заменился", {
+                photoKey: syncPhoto ? photoKey(syncPhoto) : void 0
+              });
+            }
+            if (state2.switchPromise || state2.attachPromise) {
+              break;
+            }
+            if (GlobalConfig.Config.get("pvPhotoSwitchWheel")) {
+              ensureWheelAttached(backdrop, services, state2);
+            }
+            if (!await waitWhile(() => !services.photoService.photo || services.listService.isLoading, isAlive)) {
+              break;
+            }
+            if (!isAlive()) {
+              break;
+            }
+            const freshServices = findServices(backdrop);
+            if (freshServices && freshServices !== services) {
+              continue;
+            }
+            const photo = services.photoService.photo;
+            const { listService } = services;
+            if (!photo || listService.isLoading) {
+              break;
+            }
+            const featureEnabled = GlobalConfig.Config.get("pvPhotoAlbumForSinglePost");
+            const isMessenger = window.location.pathname.startsWith("/im");
+            const snapshot = { contextType: listService.context.type, photo };
+            if (!state2.attachedAlbumKey) {
+              const isFirstPhoto = state2.firstPhotoKey !== void 0 && photoKey(photo) === state2.firstPhotoKey;
+              if (featureEnabled && !isMessenger && isFirstPhoto && isStrictSingleLike(listService.context.type, listService.total)) {
+                const cooldownLeft2 = state2.lastInitialAttachAt ? INITIAL_ATTACH_COOLDOWN_MS - (Date.now() - state2.lastInitialAttachAt) : 0;
+                if (cooldownLeft2 > 0) {
+                  scheduleAlbumRetry(backdrop, state2, cooldownLeft2);
+                } else {
+                  const attached = await attachAlbumOnOpenOnce(services, backdrop, photoKey(photo)).catch((e) => {
+                    Logger.warn("newPhotoViewer: повторное подключение альбома не удалось", { e });
+                    return false;
+                  });
+                  if (!attached) {
+                    scheduleAlbumRetry(backdrop, state2, INITIAL_ATTACH_COOLDOWN_MS);
+                  }
+                }
+              }
+              applyObservation(state2, snapshot);
+              break;
+            }
+            const needed = shouldRestorePhotoAlbum({
+              featureEnabled,
+              isMessenger,
+              contextType: listService.context.type,
+              total: listService.total,
+              isLoading: listService.isLoading,
+              photo,
+              attachedAlbumKey: state2.attachedAlbumKey,
+              lastAlbumPhotoKey: state2.lastAlbumPhotoKey,
+              foreignPhotoKey: state2.foreignPhotoKey,
+              foreignAlbumKey: state2.foreignAlbumKey
+            });
+            if (!needed) {
+              applyObservation(state2, snapshot);
+              break;
+            }
+            const cooldownLeft = state2.lastRestoreAt ? RESTORE_COOLDOWN_MS - (Date.now() - state2.lastRestoreAt) : 0;
+            if (cooldownLeft > 0) {
+              scheduleAlbumRetry(backdrop, state2, cooldownLeft);
+              break;
+            }
+            logAlbumRestoreDecision(state2, services, photo);
+            let switched = false;
+            let switchRejected = false;
+            try {
+              switched = await switchToPhotoAlbumAndLoad(services, backdrop, {
+                photoKey: photoKey(photo),
+                albumKey: photoAlbumKey(photo)
+              });
+            } catch (e) {
+              switchRejected = true;
+              Logger.warn("newPhotoViewer: восстановление альбома упало", { e });
+            } finally {
+              state2.lastRestoreAt = Date.now();
+            }
+            if (!switched) {
+              if (!switchRejected) {
+                Logger.warn("newPhotoViewer: не удалось восстановить альбом после вложенного фото", {
+                  photoKey: photoKey(photo)
+                });
+              }
+              scheduleAlbumRetry(backdrop, state2, RESTORE_COOLDOWN_MS);
+              break;
+            }
+            if (!isAlive()) {
+              break;
+            }
+            const nowPhoto = services.photoService.photo;
+            if (!nowPhoto || photoKey(nowPhoto) !== photoKey(photo)) {
+              Logger.warn("newPhotoViewer: фото сменилось за время переключения, перевалидируем", {
+                targetPhotoKey: photoKey(photo),
+                currentPhotoKey: nowPhoto ? photoKey(nowPhoto) : void 0
+              });
+              continue;
+            }
+            await correctAlbumIndex(services, nowPhoto);
+            break;
+          }
+        } catch (e) {
+          Logger.warn("newPhotoViewer: проверка восстановления альбома упала", { e });
+        } finally {
+          state2.restoring = false;
+        }
+      }
+      function discoverAlbumViewer() {
+        if (!GlobalConfig.Config.get("pvPhotoAlbumForSinglePost")) {
+          return;
+        }
+        if (window.location.pathname.startsWith("/im")) {
+          return;
+        }
+        for (const backdrop of viewerAlbumStates.keys()) {
+          if (backdrop.isConnected) {
+            return;
+          }
+        }
+        const firstBackdrop = document.querySelector(BACKDROP_SELECTOR);
+        if (!firstBackdrop || viewerAlbumStates.has(firstBackdrop)) {
+          return;
+        }
+        const now = Date.now();
+        for (const [backdrop, state22] of viewerAlbumStates) {
+          if (backdrop.isConnected || state22.disconnectedSince === void 0) {
+            return;
+          }
+          if (now - state22.disconnectedSince < DISCONNECTED_GRACE_MS) {
+            return;
+          }
+        }
+        const state2 = getViewerAlbumState(firstBackdrop);
+        if (!lastViewerBackdrop || !lastViewerBackdrop.isConnected) {
+          lastViewerBackdrop = firstBackdrop;
+          const services = findServices(firstBackdrop);
+          if (services) {
+            state2.services = services;
+            lastViewerServices = services;
+          }
+        }
+      }
+      let albumRestoreWatcherStarted = false;
+      function watchAlbumRestore() {
+        if (albumRestoreWatcherStarted) {
+          return;
+        }
+        albumRestoreWatcherStarted = true;
+        const runPass = throttle(() => {
+          discoverAlbumViewer();
+          const now = Date.now();
+          for (const [backdrop, state2] of [...viewerAlbumStates]) {
+            if (!backdrop.isConnected) {
+              state2.disconnectedSince ??= now;
+              if (now - state2.disconnectedSince >= DISCONNECTED_GRACE_MS) {
+                if (state2.retryTimer !== void 0) {
+                  clearTimeout(state2.retryTimer);
+                }
+                viewerAlbumStates.delete(backdrop);
+              }
+              continue;
+            }
+            state2.disconnectedSince = void 0;
+            void ensureAlbumRestored(backdrop, state2);
+          }
+        }, RESTORE_WATCHER_THROTTLE_MS);
+        useMutationObserver(document.body, runPass, { childList: true, subtree: true, attributes: true, characterData: true });
+        runPass();
       }
       let lastViewerServices;
       let lastViewerBackdrop;
@@ -9009,7 +9426,15 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           Logger.info("newPhotoViewer: вьюер не найден");
           return;
         }
+        const isMessenger = window.location.pathname.startsWith("/im");
+        const albumState = albumForSinglePost && !isMessenger ? getViewerAlbumState(backdrop) : void 0;
+        if (albumState) {
+          watchAlbumRestore();
+        }
         if (backdrop.hasAttribute(PROCESSED_ATTR$2)) {
+          if (albumState) {
+            void ensureAlbumRestored(backdrop, albumState);
+          }
           return;
         }
         const services = findServices(backdrop);
@@ -9020,19 +9445,21 @@ toValue(firstParamTargets.value ? args[3] : args[2])
         backdrop.setAttribute(PROCESSED_ATTR$2, "true");
         lastViewerServices = services;
         lastViewerBackdrop = backdrop;
+        if (albumState) {
+          albumState.services = services;
+        }
         if (keeperActEnabled) {
           watchCommunityKeeperMenu();
         }
-        const modalRoot = backdrop.parentElement ?? backdrop;
-        const isMessenger = window.location.pathname.startsWith("/im");
         if (wheelEnabled) {
-          attachPhotoSwitchWheel(modalRoot, backdrop, services);
+          ensureWheelAttached(backdrop, services, albumState);
         }
         const postEndHook = albumAtPostEnd && !isMessenger ? enableAlbumAtPostEnd(services, backdrop) : void 0;
         if (albumForSinglePost && !isMessenger) {
           if (isSinglePhotoPost(services.listService)) {
             postEndHook?.expectAlbumAttachedOnOpen();
-            switchSinglePostToAlbum(services, backdrop).then((switched) => {
+            const initTargetPhoto = services.photoService.photo;
+            attachAlbumOnOpenOnce(services, backdrop, initTargetPhoto ? photoKey(initTargetPhoto) : void 0).then((switched) => {
               if (!switched) {
                 postEndHook?.cancelAlbumAttachedOnOpen();
               }

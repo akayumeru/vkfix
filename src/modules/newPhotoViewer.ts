@@ -100,18 +100,50 @@ function findServices(backdrop: HTMLElement): PhotoViewerServices | undefined {
     return undefined;
 }
 
+export interface WheelScrollablePanelGeometry {
+    overflowY: string;
+    width: number;
+    height: number;
+    boundaryWidth: number;
+    boundaryHeight: number;
+}
+
 /**
- * Не листаем фото, если пользователь крутит небольшую прокручиваемую панель
- * (комментарии, описание, меню). Контейнер на всю высоту модалки не считаем
- * панелью: у вьюера он всегда чуть переполнен и крутится сам VK вместо нас.
+ * Панель для колеса - прокручиваемый предок, который уже модалки хотя бы по
+ * одной стороне (колонка комментариев). Полноразмерный скроллер модалки/
+ * стейджа (обе стороны >= 90% границы) панелью не считаем: у вьюера он всегда
+ * чуть переполнен и крутится сам VK вместо нас. Текущее переполнение не
+ * требуем: иначе колонка без переполнения переставала считаться панелью,
+ * и колесо над комментариями переключало фото вместо прокрутки. Чистая функция.
+ */
+export function isWheelScrollablePanel(geometry: WheelScrollablePanelGeometry): boolean {
+    if (!/auto|scroll/.test(geometry.overflowY)) {
+        return false;
+    }
+    if (geometry.width <= 0 || geometry.height <= 0) {
+        return false;
+    }
+    return geometry.width < geometry.boundaryWidth * 0.9
+        || geometry.height < geometry.boundaryHeight * 0.9;
+}
+
+/**
+ * Не листаем фото, если пользователь крутит прокручиваемую панель
+ * (комментарии, описание, меню) - там работает нативная прокрутка VK.
  */
 function isInsideScrollableArea(target: EventTarget | null, boundary: Element): boolean {
     let element = target instanceof Element ? target : null;
-    const boundaryHeight = boundary.getBoundingClientRect().height;
+    const boundaryRect = boundary.getBoundingClientRect();
     while (element && element !== boundary) {
         const { overflowY } = getComputedStyle(element);
-        const isPanel = element.getBoundingClientRect().height < boundaryHeight * 0.9;
-        if (isPanel && /auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight + 4) {
+        const rect = element.getBoundingClientRect();
+        if (isWheelScrollablePanel({
+            overflowY,
+            width: rect.width,
+            height: rect.height,
+            boundaryWidth: boundaryRect.width,
+            boundaryHeight: boundaryRect.height,
+        })) {
             return true;
         }
         element = element.parentElement;
@@ -155,15 +187,38 @@ function attachPhotoSwitchWheel(listenerTarget: Element, backdrop: Element, serv
         lastSwitchTime = now;
 
         try {
+            // сервисы берём свежие: состояние своей подложки обновляет ensure,
+            // иначе достаём из фибера этой же подложки; захваченные - последний откат
+            const currentServices = viewerAlbumStates.get(backdrop)?.services
+                ?? findServices(backdrop as HTMLElement)
+                ?? services;
             if (event.deltaY > 0) {
-                services.showNext();
+                currentServices.showNext();
             } else {
-                services.showPrevious();
+                currentServices.showPrevious();
             }
         } catch (e) {
             Logger.warn('newPhotoViewer: сервисы вьюера отказались переключать фото', { e });
         }
     }, { capture: true, passive: false });
+}
+
+/**
+ * Единственная точка навешивания колеса на вьюер: init и догрузка в ensure
+ * идут через неё, флаг в состоянии не даёт повесить обработчик дважды.
+ */
+function ensureWheelAttached(backdrop: Element, services: PhotoViewerServices, state?: ViewerAlbumState): void {
+    // без состояния (мессенджер, альбомная функция выключена) запись в Map не создаём -
+    // иначе она утечёт до перезагрузки: дубли держит маркер обработанности в init
+    if (state) {
+        if (state.wheelAttached) {
+            return;
+        }
+        state.wheelAttached = true;
+    }
+    // сама подложка - фон с pointer-events: none, колесо ловим на корне модалки (её родителе)
+    const modalRoot = backdrop.parentElement ?? backdrop;
+    attachPhotoSwitchWheel(modalRoot, backdrop, services);
 }
 
 /**
@@ -194,13 +249,122 @@ function isSinglePhotoPost(listService: PhotoViewerServices['listService']): boo
     }
 }
 
+export type ViewerPhotoRef = { id: number; owner_id: number; album_id: number };
+
+/** Ключ фото в формате VK: `owner_id_id`. */
+export function photoKey(photo: ViewerPhotoRef): string {
+    return `${photo.owner_id}_${photo.id}`;
+}
+
+/** Ключ альбома фото: `owner_id:album_id`. */
+export function photoAlbumKey(photo: ViewerPhotoRef): string {
+    return `${photo.owner_id}:${photo.album_id}`;
+}
+
+/**
+ * Строгий вариант одиночности для restore и повторной первичной попытки:
+ * `wall` с `total === 0` (список ещё не загрузился или пуст) одиночным не считаем -
+ * иначе многофото-запись до загрузки выглядела бы одиночной.
+ */
+function isStrictSingleLike(contextType: string, total: number): boolean {
+    return contextType === 'single' || (contextType === 'wall' && total === 1);
+}
+
+export interface AlbumObservationState {
+    attachedAlbumKey?: string;
+    lastAlbumPhotoKey?: string;
+    foreignPhotoKey?: string;
+    foreignAlbumKey?: string;
+}
+
+export interface AlbumObservationSnapshot {
+    contextType: string;
+    photo?: ViewerPhotoRef | null;
+}
+
+/**
+ * Обновление наблюдения за вьюером по одному снимку. Чистая функция.
+ * Фото в альбомном контексте двигает `lastAlbumPhotoKey` только если оно из
+ * подключённого альбома (переходное чужое фото при ещё альбомном контексте
+ * уходит в foreign, а не отравляет last). Вызывающий код не зовёт обновление
+ * при найденной нужде в restore и во время активного переключения.
+ */
+export function updateAlbumObservation(obs: AlbumObservationState, snapshot: AlbumObservationSnapshot): AlbumObservationState {
+    const photo = snapshot.photo;
+    if (!photo) {
+        return obs;
+    }
+
+    const currentPhotoKey = photoKey(photo);
+    const currentAlbumKey = photoAlbumKey(photo);
+
+    if (snapshot.contextType === 'album' && (!obs.attachedAlbumKey || currentAlbumKey === obs.attachedAlbumKey)) {
+        return {
+            attachedAlbumKey: obs.attachedAlbumKey ?? currentAlbumKey,
+            lastAlbumPhotoKey: currentPhotoKey,
+            foreignPhotoKey: undefined,
+            foreignAlbumKey: undefined,
+        };
+    }
+
+    if (currentPhotoKey !== obs.lastAlbumPhotoKey) {
+        return {
+            ...obs,
+            foreignPhotoKey: currentPhotoKey,
+            foreignAlbumKey: currentAlbumKey,
+        };
+    }
+
+    return obs;
+}
+
+export interface AlbumRestoreInput {
+    featureEnabled: boolean;
+    isMessenger: boolean;
+    contextType: string;
+    total: number;
+    isLoading: boolean;
+    photo?: ViewerPhotoRef | null;
+    attachedAlbumKey?: string;
+    lastAlbumPhotoKey?: string;
+    foreignPhotoKey?: string;
+    foreignAlbumKey?: string;
+}
+
+/**
+ * Нужно ли заново подключать альбом: контекст снова одиночный, текущее фото
+ * из ранее подключённого альбома, и возврат подтверждён наблюдением (фото
+ * равно последнему виденному в альбоме, либо наблюдавшееся чужое фото уже
+ * сменилось законным, а чужое было не из этого альбома). Чистая функция.
+ */
+export function shouldRestorePhotoAlbum(input: AlbumRestoreInput): boolean {
+    if (!input.featureEnabled || input.isMessenger || !input.attachedAlbumKey || !input.photo || input.isLoading) {
+        return false;
+    }
+    if (!isStrictSingleLike(input.contextType, input.total)) {
+        return false;
+    }
+    if (photoAlbumKey(input.photo) !== input.attachedAlbumKey) {
+        return false;
+    }
+
+    const currentPhotoKey = photoKey(input.photo);
+    if (currentPhotoKey === input.lastAlbumPhotoKey) {
+        return true;
+    }
+
+    return !!input.foreignPhotoKey
+        && currentPhotoKey !== input.foreignPhotoKey
+        && input.foreignAlbumKey !== input.attachedAlbumKey;
+}
+
 /**
  * ВК открывает пост с одной фотографией в контексте `single` - пролистывать нечего.
  * Встроенный откат на альбом (switchToPhotoAlbum внутри load) срабатывает только
  * когда фото не нашлось в списке, поэтому включаем его сами сразу при открытии.
  * Возвращает true, только когда альбом действительно подключился.
  */
-async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElement: Element): Promise<boolean> {
+async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElement: Element, targetPhotoKey?: string): Promise<boolean> {
     const listService = services.listService;
 
     const isViewerAlive = () => viewerElement.isConnected;
@@ -230,7 +394,25 @@ async function switchSinglePostToAlbum(services: PhotoViewerServices, viewerElem
         return false;
     }
 
-    return switchToPhotoAlbumAndLoad(services, viewerElement);
+    // цель могла смениться за время ожиданий (повторная попытка из ensure) -
+    // альбом подключаем только тому фото, чей ключ зафиксировал вызывающий;
+    // ключ строкой, а не объектом: мутацию фото на месте она не пропустит
+    const currentPhoto = services.photoService.photo;
+    if (!currentPhoto) {
+        return false;
+    }
+    if (targetPhotoKey && photoKey(currentPhoto) !== targetPhotoKey) {
+        Logger.info('newPhotoViewer: фото сменилось за время ожидания, альбом не подключаем', {
+            targetPhotoKey,
+            currentPhotoKey: photoKey(currentPhoto),
+        });
+        return false;
+    }
+
+    return switchToPhotoAlbumAndLoad(services, viewerElement, {
+        photoKey: photoKey(currentPhoto),
+        albumKey: photoAlbumKey(currentPhoto),
+    });
 }
 
 /**
@@ -367,7 +549,7 @@ async function skipSeenPostPhotos(services: PhotoViewerServices, seenPhotoIds: S
  * На свежем открытии switchToPhotoAlbum может вернуть false, пока данные фото
  * не закешированы - повторяем попытки.
  */
-async function switchToPhotoAlbumAndLoad(services: PhotoViewerServices, viewerElement: Element): Promise<boolean> {
+async function switchToPhotoAlbumAndLoadOnce(services: PhotoViewerServices, viewerElement: Element): Promise<boolean> {
     const listService = services.listService;
     const isViewerAlive = () => viewerElement.isConnected;
 
@@ -394,6 +576,452 @@ async function switchToPhotoAlbumAndLoad(services: PhotoViewerServices, viewerEl
 
     Logger.info('newPhotoViewer: переключились на альбом фотографии', listService.context);
     return true;
+}
+
+/**
+ * Состояние одного вьюера для восстановления альбома одиночного фото:
+ * ключи наблюдения (наследуются из AlbumObservationState), синхронизация
+ * переключений и служебные поля проходов ensure.
+ * `firstPhotoKey` фиксируется только по синхронному снимку до ожиданий.
+ */
+interface ViewerAlbumState extends AlbumObservationState {
+    services?: PhotoViewerServices;
+    firstPhotoKey?: string;
+    disconnectedSince?: number;
+    switchPromise?: Promise<boolean>;
+    attachPromise?: Promise<boolean>;
+    restoring?: boolean;
+    wheelAttached?: boolean;
+    lastInitialAttachAt?: number;
+    lastRestoreAt?: number;
+    retryTimer?: ReturnType<typeof setTimeout>;
+    lastLogSignature?: string;
+}
+
+const viewerAlbumStates = new Map<Element, ViewerAlbumState>();
+
+/** Сколько времени отключённая подложка ещё считается живой (переход под вложенной модалкой). */
+const DISCONNECTED_GRACE_MS = 3000;
+/** Кулдаун повторной первичной попытки, отсчитывается от её завершения. */
+const INITIAL_ATTACH_COOLDOWN_MS = 3000;
+/** Кулдаун restore-попытки, отсчитывается от её завершения. */
+const RESTORE_COOLDOWN_MS = 1000;
+const RESTORE_WATCHER_THROTTLE_MS = 150;
+
+function getViewerAlbumState(backdrop: Element): ViewerAlbumState {
+    let state = viewerAlbumStates.get(backdrop);
+    if (!state) {
+        state = {};
+        viewerAlbumStates.set(backdrop, state);
+    }
+    return state;
+}
+
+/**
+ * Общий враппер переключения на альбом: один single-flight на вьюер для
+ * первичного, postEnd и restore путей. Идущее переключение присоединяется
+ * (цель у присоединения одна - альбом фото на старте originator'а; postEnd
+ * после присоединения продолжает skipSeenPostPhotos по своим снимкам, что
+ * для того же альбома сохраняет его замысел). Ключи альбома записываем от
+ * явной цели, а не от фото в момент успеха.
+ */
+/** Зафиксированные строки ключей цели переключения: запись не зависит от живой ссылки на фото. */
+interface AlbumTargetKeys {
+    photoKey: string;
+    albumKey: string;
+}
+
+async function switchToPhotoAlbumAndLoad(
+    services: PhotoViewerServices,
+    viewerElement: Element,
+    targetKeys?: AlbumTargetKeys,
+): Promise<boolean> {
+    const state = getViewerAlbumState(viewerElement);
+    // наблюдатель стартует сразу с созданием состояния: без него запись в Map некому убрать
+    watchAlbumRestore();
+    if (state.switchPromise) {
+        return state.switchPromise;
+    }
+
+    const currentPhoto = services.photoService.photo;
+    const target: AlbumTargetKeys | undefined = targetKeys
+        ?? (currentPhoto ? {photoKey: photoKey(currentPhoto), albumKey: photoAlbumKey(currentPhoto)} : undefined);
+    const promise = switchToPhotoAlbumAndLoadOnce(services, viewerElement).then((switched) => {
+        if (switched) {
+            const recordPhoto = services.photoService.photo;
+            const keysForRecord = target
+                ?? (recordPhoto ? {photoKey: photoKey(recordPhoto), albumKey: photoAlbumKey(recordPhoto)} : undefined);
+            if (keysForRecord) {
+                state.attachedAlbumKey = keysForRecord.albumKey;
+                state.lastAlbumPhotoKey = keysForRecord.photoKey;
+                state.foreignPhotoKey = undefined;
+                state.foreignAlbumKey = undefined;
+            }
+            state.services = services;
+        }
+        return switched;
+    });
+    state.switchPromise = promise;
+    try {
+        return await promise;
+    } finally {
+        if (state.switchPromise === promise) {
+            state.switchPromise = undefined;
+        }
+    }
+}
+
+/**
+ * Single-flight вокруг всей цепочки первичного подключения одиночного фото:
+ * init и повторная попытка в ensure не ведут две параллельные цепочки.
+ * Момент завершения пишется в `finally` цепочки - от него кулдаун.
+ */
+function attachAlbumOnOpenOnce(
+    services: PhotoViewerServices,
+    backdrop: Element,
+    targetPhotoKey?: string,
+): Promise<boolean> {
+    const state = getViewerAlbumState(backdrop);
+    if (state.attachPromise) {
+        return state.attachPromise;
+    }
+
+    let promise: Promise<boolean>;
+    promise = switchSinglePostToAlbum(services, backdrop, targetPhotoKey)
+        .finally(() => {
+            state.lastInitialAttachAt = Date.now();
+        })
+        .finally(() => {
+            if (state.attachPromise === promise) {
+                state.attachPromise = undefined;
+            }
+        });
+    state.attachPromise = promise;
+    return promise;
+}
+
+/** `applyObservation` применяет чистую функцию наблюдения к полям состояния. */
+function applyObservation(state: ViewerAlbumState, snapshot: AlbumObservationSnapshot): void {
+    const next = updateAlbumObservation(state, snapshot);
+    state.attachedAlbumKey = next.attachedAlbumKey;
+    state.lastAlbumPhotoKey = next.lastAlbumPhotoKey;
+    state.foreignPhotoKey = next.foreignPhotoKey;
+    state.foreignAlbumKey = next.foreignAlbumKey;
+}
+
+/** Trailing-повтор ensure после кулдауна: один таймер на состояние, без надежды на будущую мутацию. */
+function scheduleAlbumRetry(backdrop: Element, state: ViewerAlbumState, delayMs: number): void {
+    if (state.retryTimer !== undefined) {
+        return;
+    }
+    state.retryTimer = setTimeout(() => {
+        state.retryTimer = undefined;
+        if (backdrop.isConnected) {
+            void ensureAlbumRestored(backdrop, state);
+        }
+    }, delayMs);
+}
+
+/** Диагностический лог решения с дедупом по снимку состояния: поток на каждый проход не нужен. */
+function logAlbumRestoreDecision(state: ViewerAlbumState, services: PhotoViewerServices, photo: ViewerPhotoRef): void {
+    const {listService} = services;
+    const signature = [
+        listService.context.type,
+        listService.total,
+        listService.index,
+        photoKey(photo),
+        state.attachedAlbumKey ?? '',
+        state.lastAlbumPhotoKey ?? '',
+        state.foreignPhotoKey ?? '',
+    ].join('|');
+    if (state.lastLogSignature === signature) {
+        return;
+    }
+    state.lastLogSignature = signature;
+    Logger.info('newPhotoViewer: контекст снова одиночный, восстанавливаем альбом', {
+        contextType: listService.context.type,
+        params: listService.context.params?.join(','),
+        total: listService.total,
+        index: listService.index,
+        photoKey: photoKey(photo),
+        albumKey: photoAlbumKey(photo),
+        attachedAlbumKey: state.attachedAlbumKey,
+        lastAlbumPhotoKey: state.lastAlbumPhotoKey,
+        foreignPhotoKey: state.foreignPhotoKey,
+    });
+}
+
+/** После restore индекс обязан указывать на то же фото - если оно в загруженной части, поправляем через goTo. */
+async function correctAlbumIndex(services: PhotoViewerServices, photo: ViewerPhotoRef): Promise<void> {
+    const {listService, navigationService} = services;
+    const photos = listService.photos;
+    if (!photos?.length) {
+        return;
+    }
+
+    const position = photos.findIndex((candidate) => candidate.id === photo.id);
+    if (position < 0) {
+        Logger.info('newPhotoViewer: восстановленное фото вне загруженной части списка, индекс не трогаем', {
+            photoKey: photoKey(photo),
+            index: listService.index,
+        });
+        return;
+    }
+    if (position === listService.index) {
+        return;
+    }
+
+    try {
+        await navigationService.goTo(position);
+        Logger.info('newPhotoViewer: вернули индекс на восстановленное фото', {
+            photoKey: photoKey(photo),
+            index: position,
+        });
+    } catch (e) {
+        Logger.warn('newPhotoViewer: не удалось вернуть индекс на восстановленное фото', {e});
+    }
+}
+
+/**
+ * Проход восстановления альбома для одного вьюера. Цикл перевалидации:
+ * итерации повторяются только когда фото сменилось за время переключения.
+ */
+async function ensureAlbumRestored(backdrop: Element, state: ViewerAlbumState): Promise<void> {
+    if (state.restoring) {
+        return;
+    }
+    state.restoring = true;
+    try {
+        for (let iteration = 0; iteration < 3; iteration++) {
+            const isAlive = () => backdrop.isConnected;
+
+            // синхронный снимок до любого await: первое фото подложки фиксируем только по нему
+            const services = findServices(backdrop as HTMLElement);
+            if (!services) {
+                break;
+            }
+            const syncPhoto = services.photoService.photo;
+            if (syncPhoto && !state.firstPhotoKey) {
+                state.firstPhotoKey = photoKey(syncPhoto);
+            }
+            const previousServices = state.services;
+            state.services = services;
+            if (backdrop === lastViewerBackdrop || !lastViewerBackdrop?.isConnected) {
+                lastViewerBackdrop = backdrop;
+                lastViewerServices = services;
+            }
+            if (previousServices && previousServices !== services) {
+                Logger.info('newPhotoViewer: объект сервисов вьюера заменился', {
+                    photoKey: syncPhoto ? photoKey(syncPhoto) : undefined,
+                });
+            }
+
+            // идёт переключение - наблюдение и решения не ведём, иначе отравим ключи;
+            // следующий проход после завершения перепроверит состояние
+            if (state.switchPromise || state.attachPromise) {
+                break;
+            }
+
+            if (GlobalConfig.Config.get('pvPhotoSwitchWheel') as boolean) {
+                ensureWheelAttached(backdrop, services, state);
+            }
+
+            if (!await waitWhile(() => !services.photoService.photo || services.listService.isLoading, isAlive)) {
+                break;
+            }
+            if (!isAlive()) {
+                break;
+            }
+            // объект сервисов мог замениться во время ожидания - снимок решения по старому не принимаем
+            const freshServices = findServices(backdrop as HTMLElement);
+            if (freshServices && freshServices !== services) {
+                continue;
+            }
+            const photo = services.photoService.photo;
+            const {listService} = services;
+            if (!photo || listService.isLoading) {
+                break;
+            }
+
+            const featureEnabled = GlobalConfig.Config.get('pvPhotoAlbumForSinglePost') as boolean;
+            const isMessenger = window.location.pathname.startsWith('/im');
+            const snapshot: AlbumObservationSnapshot = {contextType: listService.context.type, photo};
+
+            if (!state.attachedAlbumKey) {
+                // альбом так и не подключился (разовый сбой init): повторяем первичную
+                // попытку только для первого наблюдавшегося фото этой подложки
+                const isFirstPhoto = state.firstPhotoKey !== undefined && photoKey(photo) === state.firstPhotoKey;
+                if (featureEnabled && !isMessenger && isFirstPhoto
+                    && isStrictSingleLike(listService.context.type, listService.total)) {
+                    const cooldownLeft = state.lastInitialAttachAt
+                        ? INITIAL_ATTACH_COOLDOWN_MS - (Date.now() - state.lastInitialAttachAt)
+                        : 0;
+                    if (cooldownLeft > 0) {
+                        scheduleAlbumRetry(backdrop, state, cooldownLeft);
+                    } else {
+                        const attached = await attachAlbumOnOpenOnce(services, backdrop, photoKey(photo))
+                            .catch((e) => {
+                                Logger.warn('newPhotoViewer: повторное подключение альбома не удалось', {e});
+                                return false;
+                            });
+                        if (!attached) {
+                            scheduleAlbumRetry(backdrop, state, INITIAL_ATTACH_COOLDOWN_MS);
+                        }
+                    }
+                }
+                applyObservation(state, snapshot);
+                break;
+            }
+
+            const needed = shouldRestorePhotoAlbum({
+                featureEnabled,
+                isMessenger,
+                contextType: listService.context.type,
+                total: listService.total,
+                isLoading: listService.isLoading,
+                photo,
+                attachedAlbumKey: state.attachedAlbumKey,
+                lastAlbumPhotoKey: state.lastAlbumPhotoKey,
+                foreignPhotoKey: state.foreignPhotoKey,
+                foreignAlbumKey: state.foreignAlbumKey,
+            });
+            if (!needed) {
+                applyObservation(state, snapshot);
+                break;
+            }
+
+            const cooldownLeft = state.lastRestoreAt
+                ? RESTORE_COOLDOWN_MS - (Date.now() - state.lastRestoreAt)
+                : 0;
+            if (cooldownLeft > 0) {
+                scheduleAlbumRetry(backdrop, state, cooldownLeft);
+                break;
+            }
+
+            logAlbumRestoreDecision(state, services, photo);
+            let switched = false;
+            let switchRejected = false;
+            try {
+                switched = await switchToPhotoAlbumAndLoad(services, backdrop, {
+                    photoKey: photoKey(photo),
+                    albumKey: photoAlbumKey(photo),
+                });
+            } catch (e) {
+                switchRejected = true;
+                Logger.warn('newPhotoViewer: восстановление альбома упало', {e});
+            } finally {
+                state.lastRestoreAt = Date.now();
+            }
+            if (!switched) {
+                if (!switchRejected) {
+                    Logger.warn('newPhotoViewer: не удалось восстановить альбом после вложенного фото', {
+                        photoKey: photoKey(photo),
+                    });
+                }
+                scheduleAlbumRetry(backdrop, state, RESTORE_COOLDOWN_MS);
+                break;
+            }
+            if (!isAlive()) {
+                break;
+            }
+
+            const nowPhoto = services.photoService.photo;
+            if (!nowPhoto || photoKey(nowPhoto) !== photoKey(photo)) {
+                Logger.warn('newPhotoViewer: фото сменилось за время переключения, перевалидируем', {
+                    targetPhotoKey: photoKey(photo),
+                    currentPhotoKey: nowPhoto ? photoKey(nowPhoto) : undefined,
+                });
+                continue;
+            }
+
+            await correctAlbumIndex(services, nowPhoto);
+            break;
+        }
+    } catch (e) {
+        Logger.warn('newPhotoViewer: проверка восстановления альбома упала', {e});
+    } finally {
+        state.restoring = false;
+    }
+}
+
+/**
+ * Обнаруживает пересозданную подложку внешнего вьюера: состоянием обзаводится
+ * только первая подключённая в DOM (как querySelectorWithTimeout во всём
+ * файле), и только когда нет другого живого или недавно отключённого
+ * состояния - переходное замещение не должно создать состояние вложенной.
+ */
+function discoverAlbumViewer(): void {
+    if (!GlobalConfig.Config.get('pvPhotoAlbumForSinglePost')) {
+        return;
+    }
+    if (window.location.pathname.startsWith('/im')) {
+        return;
+    }
+
+    // живое состояние уже есть - сканировать документ некого: новая подложка будет вложенной
+    for (const backdrop of viewerAlbumStates.keys()) {
+        if (backdrop.isConnected) {
+            return;
+        }
+    }
+
+    const firstBackdrop = document.querySelector<HTMLElement>(BACKDROP_SELECTOR);
+    if (!firstBackdrop || viewerAlbumStates.has(firstBackdrop)) {
+        return;
+    }
+
+    const now = Date.now();
+    for (const [backdrop, state] of viewerAlbumStates) {
+        if (backdrop.isConnected || state.disconnectedSince === undefined) {
+            return;
+        }
+        if (now - state.disconnectedSince < DISCONNECTED_GRACE_MS) {
+            return;
+        }
+    }
+
+    const state = getViewerAlbumState(firstBackdrop);
+    if (!lastViewerBackdrop || !lastViewerBackdrop.isConnected) {
+        lastViewerBackdrop = firstBackdrop;
+        const services = findServices(firstBackdrop);
+        if (services) {
+            state.services = services;
+            lastViewerServices = services;
+        }
+    }
+}
+
+let albumRestoreWatcherStarted = false;
+
+/** Проходы восстановления по DOM-мутациям: листание/возврат могут не менять `z`. */
+function watchAlbumRestore(): void {
+    if (albumRestoreWatcherStarted) {
+        return;
+    }
+    albumRestoreWatcherStarted = true;
+
+    const runPass = throttle(() => {
+        discoverAlbumViewer();
+
+        const now = Date.now();
+        for (const [backdrop, state] of [...viewerAlbumStates]) {
+            if (!backdrop.isConnected) {
+                state.disconnectedSince ??= now;
+                if (now - state.disconnectedSince >= DISCONNECTED_GRACE_MS) {
+                    if (state.retryTimer !== undefined) {
+                        clearTimeout(state.retryTimer);
+                    }
+                    viewerAlbumStates.delete(backdrop);
+                }
+                continue;
+            }
+            state.disconnectedSince = undefined;
+            void ensureAlbumRestored(backdrop, state);
+        }
+    }, RESTORE_WATCHER_THROTTLE_MS);
+
+    useMutationObserver(document.body, runPass, {childList: true, subtree: true, attributes: true, characterData: true});
+    runPass();
 }
 
 /** Сервисы последнего открытого вьюера - нужны инжектору меню, который живёт отдельно. */
@@ -501,8 +1129,21 @@ export async function initNewPhotoViewer() {
         return;
     }
 
+    // В мессенджере список фото - история переписки, альбом там не нужен;
+    // гейт нужен уже здесь: состояние создаём до маркера и до findServices,
+    // чтобы повторные попытки не зависели от одного удачного входа
+    const isMessenger = window.location.pathname.startsWith('/im');
+    const albumState = (albumForSinglePost && !isMessenger) ? getViewerAlbumState(backdrop) : undefined;
+    if (albumState) {
+        watchAlbumRestore();
+    }
+
     if (backdrop.hasAttribute(PROCESSED_ATTR)) {
-        // обработчики уже зарегистрированы на этот экземпляр вьюера
+        // обработчики уже зарегистрированы на этот экземпляр вьюера;
+        // но контекст списка мог сброситься после вложенного фото - перепроверяем
+        if (albumState) {
+            void ensureAlbumRestored(backdrop, albumState);
+        }
         return;
     }
 
@@ -516,19 +1157,16 @@ export async function initNewPhotoViewer() {
     backdrop.setAttribute(PROCESSED_ATTR, 'true');
     lastViewerServices = services;
     lastViewerBackdrop = backdrop;
+    if (albumState) {
+        albumState.services = services;
+    }
 
     if (keeperActEnabled) {
         watchCommunityKeeperMenu();
     }
 
-    // сама подложка - фон с pointer-events: none, колесо ловим на корне модалки (её родителе)
-    const modalRoot = backdrop.parentElement ?? backdrop;
-
-    // В мессенджере список фото - история переписки, альбом там не нужен
-    const isMessenger = window.location.pathname.startsWith('/im');
-
     if (wheelEnabled) {
-        attachPhotoSwitchWheel(modalRoot, backdrop, services);
+        ensureWheelAttached(backdrop, services, albumState);
     }
 
     // Перехват попытки листнуть за последнее фото - общий для колеса, стрелок и кликов
@@ -540,7 +1178,8 @@ export async function initNewPhotoViewer() {
         if (isSinglePhotoPost(services.listService)) {
             // альбом подключится сразу при открытии - первый лист должен пропустить фото записи
             postEndHook?.expectAlbumAttachedOnOpen();
-            switchSinglePostToAlbum(services, backdrop)
+            const initTargetPhoto = services.photoService.photo;
+            attachAlbumOnOpenOnce(services, backdrop, initTargetPhoto ? photoKey(initTargetPhoto) : undefined)
                 // если альбом так и не подключился - снимаем пометки, дальше листаем как обычно
                 .then((switched) => {
                     if (!switched) {
