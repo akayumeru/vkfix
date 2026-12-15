@@ -12,13 +12,21 @@ import { GlobalConfig, getDefaultValue } from '../../GlobalConfig'
 export interface ConfigFieldInfo {
   key: string
   label: string
-  type: 'checkbox' | 'text'
+  type: 'checkbox' | 'text' | 'select'
   icon: string
   description?: string
+  /** Варианты для type 'select' (value '' допустим как «авто») */
+  options?: {value: string; label: string}[]
   /** Прятать значение под паролем (ключи, токены) */
   secret?: boolean
   /** Дефолт показывать подсказкой, а не значением (поле «Модель»: пусто = первая доступная) */
   defaultAsPlaceholder?: boolean
+}
+
+export interface ConfigGroupInfo {
+  id: string
+  title: string
+  fieldKeys: string[]
 }
 
 export interface ConfigSectionInfo {
@@ -26,6 +34,8 @@ export interface ConfigSectionInfo {
   title: string
   icon: Component
   fieldKeys: string[]
+  /** Подразделы для отображения; объединение их ключей в точности равно fieldKeys секции */
+  groups?: ConfigGroupInfo[]
 }
 
 // Группировка полей по секциям
@@ -50,6 +60,32 @@ export const configSections: ConfigSectionInfo[] = [
       'pvPhotoAlbumAtPostEnd',
       'pvPhotoMoreActCommunityKeeper',
       'pvPhotoMoreActAlbum',
+      'localUpscaleEnabled',
+      'localUpscaleMode',
+      'localUpscaleResolution',
+      'localUpscaleAddress',
+    ],
+    groups: [
+      {
+        id: 'display',
+        title: 'Отображение',
+        fieldKeys: ['fixImagesZooming', 'pvExpand', 'pvExpandRightMonitorDefault', 'pvExpandLeftMonitorDefault'],
+      },
+      {
+        id: 'browsing',
+        title: 'Листание',
+        fieldKeys: ['pvPhotoSwitchWheel', 'pvPhotoAlbumForSinglePost', 'pvPhotoAlbumAtPostEnd'],
+      },
+      {
+        id: 'more-menu',
+        title: 'Меню фото',
+        fieldKeys: ['pvPhotoMoreActCommunityKeeper', 'pvPhotoMoreActAlbum'],
+      },
+      {
+        id: 'local-upscale',
+        title: 'Локальный апскейл (GMagpie)',
+        fieldKeys: ['localUpscaleEnabled', 'localUpscaleMode', 'localUpscaleResolution', 'localUpscaleAddress'],
+      },
     ],
   },
   {
@@ -81,6 +117,47 @@ export const configSections: ConfigSectionInfo[] = [
       'messenger.tab-autocomplete.max-images',
       'messenger.tab-autocomplete.auto-panel',
       'messenger.tab-autocomplete.request-extra',
+    ],
+    groups: [
+      {
+        id: 'suggestions',
+        title: 'Подсказки',
+        fieldKeys: [
+          'messenger.tab-autocomplete',
+          'messenger.tab-autocomplete.text-variants',
+          'messenger.tab-autocomplete.auto-panel',
+        ],
+      },
+      {
+        id: 'photo-stickers',
+        title: 'Фото-стикеры',
+        fieldKeys: [
+          'messenger.tab-autocomplete.image-suggestions',
+          'messenger.tab-autocomplete.max-image-suggestions',
+        ],
+      },
+      {
+        id: 'model-api',
+        title: 'Модель и API',
+        fieldKeys: [
+          'messenger.tab-autocomplete.api-url',
+          'messenger.tab-autocomplete.api-key',
+          'messenger.tab-autocomplete.model',
+          'messenger.tab-autocomplete.variants',
+          'messenger.tab-autocomplete.history-messages',
+          'messenger.tab-autocomplete.max-context-chars',
+          'messenger.tab-autocomplete.max-suggestion-tokens',
+          'messenger.tab-autocomplete.request-extra',
+        ],
+      },
+      {
+        id: 'chat-images',
+        title: 'Картинки для нейросети',
+        fieldKeys: [
+          'messenger.tab-autocomplete.send-images',
+          'messenger.tab-autocomplete.max-images',
+        ],
+      },
     ],
   },
   {
@@ -162,6 +239,46 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
     label: 'Кнопка "Открыть в альбоме"',
     type: 'checkbox',
     icon: '📁'
+  },
+  localUpscaleEnabled: {
+    key: 'localUpscaleEnabled',
+    label: 'Включить локальный апскейл (GMagpie)',
+    type: 'checkbox',
+    icon: '🔍',
+    description: 'Применяется во вьюере фото и к картинкам для нейросети. Для чата также нужны включённые подсказки нейросети и «Отправлять картинки из чата модели». Уже большие для экрана фото не апскейлятся, при недоступном GMagpie остаётся обычная картинка. По умолчанию выключено'
+  },
+  localUpscaleMode: {
+    key: 'localUpscaleMode',
+    label: 'Режим апскейла (GMagpie)',
+    type: 'select',
+    icon: '🎨',
+    options: [
+      {value: '', label: 'Авто (настройка GMagpie)'},
+      {value: 'vsr', label: 'RTX VSR'},
+      {value: 'vsr-deblur', label: 'RTX VSR + Deblur'},
+      {value: 'acnet', label: 'ACNet (аниме)'},
+      {value: 'pixelated', label: 'Пиксельный (Nearest)'},
+    ],
+    description: 'Применяется во вьюере фото и к картинкам для нейросети. Недоступный на вашем железе режим GMagpie отклонит - картинка останется обычной.'
+  },
+  localUpscaleResolution: {
+    key: 'localUpscaleResolution',
+    label: 'Разрешение апскейла (фотопросмотрщик)',
+    type: 'select',
+    icon: '🖼️',
+    options: [
+      {value: '', label: 'Авто (текущий масштаб)'},
+      {value: '2k', label: '2K (2560×1440)'},
+      {value: '4k', label: '4K (3840×2160)'},
+    ],
+    description: 'Только фотопросмотрщик; в чате лимит 768px как раньше. Пресет — разрешение, до которого апскейлим (ширина или высота, что раньше); на большом экране пресет может быть ниже «Авто».'
+  },
+  localUpscaleAddress: {
+    key: 'localUpscaleAddress',
+    label: 'Адрес локального API GMagpie',
+    type: 'text',
+    icon: '🌐',
+    description: 'Только loopback 127.0.0.1:<порт>, например http://127.0.0.1:48123. Прочие адреса заменяются значением по умолчанию.'
   },
 
   exportCommunityKeeperBtn: {
@@ -317,6 +434,10 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
 export function normalizeFieldValue(field: ConfigFieldInfo, value: boolean | string): boolean | string {
   if (field.type === 'checkbox') {
     return value === true || value === 'true'
+  }
+  if (field.type === 'select') {
+    const fallback = String(getDefaultValue(field.key, 'select') ?? '')
+    return typeof value === 'string' && field.options?.some((option) => option.value === value) ? value : fallback
   }
 
   return typeof value === 'string' ? value : String(getDefaultValue(field.key, 'text') ?? '')

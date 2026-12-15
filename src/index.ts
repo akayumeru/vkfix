@@ -4,14 +4,16 @@
 // @author Ivan Petrov (LazyTechwork)
 // @contributors Ivan Mel (ivanmem)
 // @license MIT
-// @version 2.8.2
+// @version 2.9.0
 // @include https://vk.com/*
 // @include https://vk.ru/*
 // @include https://cargo.tau.vk.ru/*
 // @grant GM_getValue
 // @grant GM_setValue
 // @grant GM_addStyle
+// @grant GM_xmlhttpRequest
 // @grant unsafeWindow
+// @connect 127.0.0.1
 // ==/UserScript==
 
 import {injectStyles} from './modules/styles';

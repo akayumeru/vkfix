@@ -44,6 +44,23 @@ describe('configData', () => {
     ])
   })
 
+  it('группы секций точно разбивают fieldKeys без дублей, апскейл - группа внутри просмотрщика фото', () => {
+    for (const section of configSections) {
+      if (!section.groups) {
+        continue
+      }
+      const grouped = section.groups.flatMap(group => group.fieldKeys)
+      expect(new Set(grouped).size, section.id).toBe(grouped.length)
+      expect(new Set(grouped), section.id).toEqual(new Set(section.fieldKeys))
+    }
+
+    expect(configSections.find(section => section.id === 'local-upscale')).toBeUndefined()
+    const photoViewer = configSections.find(section => section.id === 'photo-viewer')
+    const upscaleGroup = photoViewer?.groups?.find(group => group.id === 'local-upscale')
+    expect(upscaleGroup?.title).toBe('Локальный апскейл (GMagpie)')
+    expect(upscaleGroup?.fieldKeys).toEqual(['localUpscaleEnabled', 'localUpscaleMode', 'localUpscaleResolution', 'localUpscaleAddress'])
+  })
+
   it('у каждого поля есть метаданные, лишних метаданных нет', () => {
     const sectionKeys = new Set(configSections.flatMap(section => section.fieldKeys))
 
@@ -64,6 +81,18 @@ describe('configData', () => {
     const toggle = configFieldsMeta['messenger.tab-autocomplete']
     expect(normalizeFieldValue(toggle, false)).toBe(false)
     expect(normalizeFieldValue(toggle, 'true')).toBe(true)
+
+    const mode = configFieldsMeta['localUpscaleMode']
+    expect(normalizeFieldValue(mode, 'acnet')).toBe('acnet')
+    expect(normalizeFieldValue(mode, '')).toBe('')
+    expect(normalizeFieldValue(mode, 'original')).toBe('')
+    expect(normalizeFieldValue(mode, true)).toBe('')
+
+    const resolution = configFieldsMeta['localUpscaleResolution']
+    expect(normalizeFieldValue(resolution, '4k')).toBe('4k')
+    expect(normalizeFieldValue(resolution, '')).toBe('')
+    expect(normalizeFieldValue(resolution, '1080p')).toBe('')
+    expect(normalizeFieldValue(resolution, true)).toBe('')
   })
 
   it('нормализует значение и при записи в хранилище', () => {

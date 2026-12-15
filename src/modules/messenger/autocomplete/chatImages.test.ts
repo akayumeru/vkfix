@@ -1,6 +1,7 @@
 import {describe, it, expect, vi} from 'vitest'
 import {BoundedCache, buildImagePart, loadImageDataUrl, MAX_IMAGE_SIDE, selectRecentImageUrls} from './chatImages'
 import {ChatMessage} from './chatHistory'
+import {UpscaleTimeoutError} from '../../upscaleApi'
 
 function message(id: string, urls: Array<string | undefined>): ChatMessage {
   return {
@@ -92,6 +93,86 @@ describe('chatImages: loadImageDataUrl', () => {
     const loader = deps({fetch: vi.fn(async () => { throw new DOMException('Aborted', 'AbortError') })})
     await expect(loadImageDataUrl('https://img/1', signal(), loader, new BoundedCache(2)))
       .rejects.toMatchObject({name: 'AbortError'})
+  })
+
+  describe('апскейл (GMagpie)', () => {
+    function smallDeps(overrides: Partial<Parameters<typeof loadImageDataUrl>[2]> = {}) {
+      return deps({
+        decode: vi.fn(async () => ({width: 320, height: 240}) as ImageBitmap),
+        upscaleEnabled: vi.fn(() => true),
+        blobToDataUrl: vi.fn(async () => 'data:image/png;base64,ORIG'),
+        upscale: vi.fn(async () => ({image: 'data:image/jpeg;base64,UP', width: 640, height: 480})),
+        ...overrides,
+      })
+    }
+
+    it('маленькую картинку апскейлит, возвращает и кэширует без draw', async () => {
+      const loader = smallDeps()
+      const cache = new BoundedCache<string>(2)
+
+      await expect(loadImageDataUrl('https://img/1', signal(), loader, cache))
+        .resolves.toBe('data:image/jpeg;base64,UP')
+      expect(loader.upscale).toHaveBeenCalledWith('data:image/png;base64,ORIG', expect.anything(), '')
+      expect(loader.draw).not.toHaveBeenCalled()
+
+      await loadImageDataUrl('https://img/1', signal(), loader, cache)
+      expect(loader.fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('большую сторону >= 768 не апскейлит, draw как раньше', async () => {
+      const loader = smallDeps({
+        decode: vi.fn(async () => ({width: 1600, height: 240}) as ImageBitmap),
+      })
+
+      await expect(loadImageDataUrl('https://img/1', signal(), loader, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,AAA')
+      expect(loader.upscale).not.toHaveBeenCalled()
+      expect(loader.draw).toHaveBeenCalled()
+    })
+
+    it('ошибка и таймаут апскейла откатываются в draw, abort пробрасывается', async () => {
+      const failing = smallDeps({upscale: vi.fn(async () => { throw new Error('backend down') })})
+      await expect(loadImageDataUrl('https://img/1', signal(), failing, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,AAA')
+      expect(failing.draw).toHaveBeenCalled()
+
+      const slow = smallDeps({upscale: vi.fn(async () => { throw new UpscaleTimeoutError() })})
+      await expect(loadImageDataUrl('https://img/1', signal(), slow, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,AAA')
+
+      const aborted = smallDeps({upscale: vi.fn(async () => { throw new DOMException('Aborted', 'AbortError') })})
+      await expect(loadImageDataUrl('https://img/1', signal(), aborted, new BoundedCache(2)))
+        .rejects.toMatchObject({name: 'AbortError'})
+      expect(aborted.draw).not.toHaveBeenCalled()
+    })
+
+    it('результат больше 768 откатывается в draw', async () => {
+      const loader = smallDeps({
+        upscale: vi.fn(async () => ({image: 'data:image/jpeg;base64,BIG', width: 2000, height: 1000})),
+      })
+
+      await expect(loadImageDataUrl('https://img/1', signal(), loader, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,AAA')
+      expect(loader.draw).toHaveBeenCalled()
+    })
+
+    it('режим из dep upscaleMode пробрасывается третьим аргументом в upscale', async () => {
+      const loader = smallDeps({upscaleMode: vi.fn(() => 'acnet')})
+
+      await expect(loadImageDataUrl('https://img/1', signal(), loader, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,UP')
+      expect(loader.upscale).toHaveBeenCalledWith('data:image/png;base64,ORIG', expect.anything(), 'acnet')
+    })
+
+    it('при выключенном гейте upscale не вызван: ни конвертации, ни upscale, draw как раньше', async () => {
+      const loader = smallDeps({upscaleEnabled: vi.fn(() => false)})
+
+      await expect(loadImageDataUrl('https://img/1', signal(), loader, new BoundedCache(2)))
+        .resolves.toBe('data:image/jpeg;base64,AAA')
+      expect(loader.upscale).not.toHaveBeenCalled()
+      expect(loader.blobToDataUrl).not.toHaveBeenCalled()
+      expect(loader.draw).toHaveBeenCalled()
+    })
   })
 })
 

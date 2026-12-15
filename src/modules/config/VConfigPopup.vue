@@ -26,7 +26,7 @@
         </NSpace>
       </template>
 
-      <NLayout has-sider class="v-config-popup__layout">
+      <NLayout has-sider class="v-config-popup__layout" style="height:65vh;max-height:560px">
         <NLayoutSider
           bordered
           width="240"
@@ -37,6 +37,7 @@
               v-model:value="activeSection"
               :options="menuOptions"
               class="v-config-popup__menu"
+              style="padding:12px 0"
             />
           </NScrollbar>
         </NLayoutSider>
@@ -50,7 +51,34 @@
                     {{ currentSection.title }}
                   </NText>
 
-                  <NSpace vertical :size="16">
+                  <template v-if="currentSection.groups?.length">
+                    <div
+                      v-for="(group, groupIndex) in currentGroups"
+                      :key="group.id"
+                      class="v-config-popup__group"
+                      style="display:flex;flex-direction:column;gap:12px"
+                      :style="groupIndex > 0 ? {borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '18px', marginTop: '2px'} : undefined"
+                    >
+                      <NText
+                        strong
+                        depth="2"
+                        class="v-config-popup__group-title"
+                        style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.65;font-weight:600"
+                      >
+                        {{ group.title }}
+                      </NText>
+                      <NSpace vertical :size="16">
+                        <VConfigField
+                          v-for="field in group.fields"
+                          :key="field.key"
+                          :field="field"
+                          :value="getFieldValue(field.key)"
+                          @update="handleUpdate"
+                        />
+                      </NSpace>
+                    </div>
+                  </template>
+                  <NSpace v-else vertical :size="16">
                     <VConfigField
                       v-for="field in currentFields"
                       :key="field.key"
@@ -67,7 +95,10 @@
       </NLayout>
 
       <template #footer>
-        <div class="v-config-popup__footer">
+        <div
+          class="v-config-popup__footer"
+          style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px"
+        >
           <NButton
             secondary
             strong
@@ -212,6 +243,16 @@ const currentSection = computed(() => {
 
 const currentFields = computed<ConfigFieldInfo[]>(() => getSectionFields(activeSection.value))
 
+const currentGroups = computed(() => {
+  return currentSection.value?.groups?.map((group) => ({
+    id: group.id,
+    title: group.title,
+    fields: group.fieldKeys
+      .map((key) => configFieldsMeta[key])
+      .filter((field): field is ConfigFieldInfo => Boolean(field)),
+  })) ?? []
+})
+
 watch(
   () => isOpen.value,
   (visible) => {
@@ -292,6 +333,16 @@ function saveAndClose() {
         display: none !important;
       }
     }
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__group-title {
+    font-size: 15px;
   }
 
   &__footer {

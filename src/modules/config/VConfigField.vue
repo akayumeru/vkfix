@@ -2,29 +2,53 @@
   <div
     class="v-config-field"
     :class="`v-config-field--${field.type}`"
+    style="padding:16px 20px;border-radius:var(--n-border-radius,12px);background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06)"
     @click="handleContainerClick"
   >
-    <div class="v-config-field__container">
-      <div class="v-config-field__info">
-        <div class="v-config-field__header-row">
-          <span v-if="field.icon" class="v-config-field__icon">
+    <div
+      class="v-config-field__container"
+      style="display:flex;align-items:center;justify-content:space-between;gap:20px"
+      :style="(field.type === 'text' || field.type === 'select') ? {flexDirection: 'column', alignItems: 'stretch', gap: '12px'} : undefined"
+    >
+      <div
+        class="v-config-field__info"
+        style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"
+      >
+        <div
+          class="v-config-field__header-row"
+          style="display:flex;align-items:center;gap:12px"
+        >
+          <span
+            v-if="field.icon"
+            class="v-config-field__icon"
+            style="font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0"
+          >
             {{ field.icon }}
           </span>
-          <NText strong class="v-config-field__label">
+          <NText
+            strong
+            class="v-config-field__label"
+            style="font-size:15px;line-height:1.3;color:var(--n-text-color)"
+          >
             {{ field.label }}
           </NText>
         </div>
-        
+
         <NText
           v-if="field.description"
           depth="3"
           class="v-config-field__description"
+          style="padding-left:36px;font-size:13px;line-height:1.4;display:block"
         >
           {{ field.description }}
         </NText>
       </div>
 
-      <div class="v-config-field__control">
+      <div
+        class="v-config-field__control"
+        style="flex-shrink:0"
+        :style="(field.type === 'text' || field.type === 'select') ? {width: '100%'} : undefined"
+      >
         <NSwitch
           v-if="field.type === 'checkbox'"
           :id="field.key"
@@ -43,7 +67,17 @@
           :type="field.secret ? 'password' : 'text'"
           :show-password-on="field.secret ? 'click' : undefined"
           class="v-config-field__input"
+          style="background:rgba(0,0,0,0.2)"
           :placeholder="String(getDefaultValue(field.key, field.type) || '')"
+          @update:value="updateValue"
+        />
+
+        <NSelect
+          v-else-if="field.type === 'select'"
+          :id="field.key"
+          :value="String(localValue)"
+          :options="field.options || []"
+          style="width:100%"
           @update:value="updateValue"
         />
       </div>
@@ -53,7 +87,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { NSwitch, NInput, NIcon, NText } from 'naive-ui'
+import { NSwitch, NInput, NSelect, NIcon, NText } from 'naive-ui'
 import { Icon16Done } from 'vue-vkontakte-icons'
 import type { ConfigFieldInfo } from './configData'
 import { getDefaultValue } from '../../GlobalConfig'
@@ -69,10 +103,10 @@ const emit = defineEmits<{
   update: [fieldKey: string, value: boolean | string]
 }>()
 
-/** Текстовое поле не должно показывать boolean из старого хранилища */
+/** Текстовое поле и select не должны показывать boolean из старого хранилища */
 function normalize(value: boolean | string): boolean | string {
-  if (props.field.type === 'text' && typeof value !== 'string') {
-    return String(getDefaultValue(props.field.key, 'text') ?? '')
+  if ((props.field.type === 'text' || props.field.type === 'select') && typeof value !== 'string') {
+    return String(getDefaultValue(props.field.key, props.field.type) ?? '')
   }
 
   return value
@@ -176,7 +210,8 @@ function handleContainerClick(event: MouseEvent) {
     }
   }
 
-  &--text {
+  &--text,
+  &--select {
     .v-config-field__container {
       flex-direction: column;
       align-items: stretch;

@@ -4,6 +4,7 @@ import {Logger} from "../classes/Logger";
 import {GlobalConfig} from "../GlobalConfig";
 import {querySelectorWithTimeout} from "../common/helpers/querySelectorWithTimeout";
 import {sleep} from "../common/helpers/sleep";
+import {blobToDataUrl, computeContentNeed, computeEffectiveNeed, isLargeEnoughForSize, normalizeUpscaleAddress, requestUpscale, UPSCALE_TIMEOUT_MS} from "./upscaleApi";
 
 /**
  * VK переписал фотопросмотрщик на vkit - старого `#pv_box` и глобального
@@ -12,7 +13,13 @@ import {sleep} from "../common/helpers/sleep";
  */
 interface PhotoViewerServices {
     photoService: {
-        photo?: { id: number; owner_id: number; album_id: number };
+        photo?: {
+            id: number;
+            owner_id: number;
+            album_id: number;
+            orig_photo?: { url?: string; width?: number; height?: number } | null;
+            sizes?: unknown;
+        };
     };
     listService: {
         context: { type: string; params: string[] };
@@ -356,6 +363,132 @@ export function shouldRestorePhotoAlbum(input: AlbumRestoreInput): boolean {
     return !!input.foreignPhotoKey
         && currentPhotoKey !== input.foreignPhotoKey
         && input.foreignAlbumKey !== input.attachedAlbumKey;
+}
+
+export interface PhotoSizeEntry {
+    url: string;
+    width: number;
+    height: number;
+}
+
+interface PhotoLikeForUpscale {
+    orig_photo?: { url?: unknown; width?: unknown; height?: unknown } | null;
+    sizes?: unknown;
+}
+
+function toPhotoSizeEntry(value: unknown): PhotoSizeEntry | undefined {
+    if (!value || typeof value !== 'object') {
+        return undefined;
+    }
+    const record = value as Record<string, unknown>;
+    const url = typeof record.url === 'string' && record.url ? record.url : undefined;
+    if (!url) {
+        return undefined;
+    }
+    return {
+        url,
+        width: Number(record.width ?? 0) || 0,
+        height: Number(record.height ?? 0) || 0,
+    };
+}
+
+/** Нормализует sizes любой формы (массив, Map, record) к списку записей с URL. */
+export function normalizePhotoSizes(sizes: unknown): PhotoSizeEntry[] {
+    const values: unknown[] = Array.isArray(sizes)
+        ? sizes
+        : sizes instanceof Map
+            ? [...sizes.values()]
+            : (sizes && typeof sizes === 'object' ? Object.values(sizes as Record<string, unknown>) : []);
+    return values.flatMap((value) => {
+        const entry = toPhotoSizeEntry(value);
+        return entry ? [entry] : [];
+    });
+}
+
+/** Оригинал для апскейла: приоритет orig_photo, иначе крупнейший по ширине размер. */
+export function selectOriginalPhoto(photo: PhotoLikeForUpscale | null | undefined): PhotoSizeEntry | undefined {
+    if (!photo) {
+        return undefined;
+    }
+
+    const orig = toPhotoSizeEntry(photo.orig_photo);
+    if (orig) {
+        return orig;
+    }
+
+    const sizes = normalizePhotoSizes(photo.sizes);
+    if (!sizes.length) {
+        return undefined;
+    }
+
+    return sizes.reduce((best, candidate) =>
+        (candidate.width > best.width || (candidate.width === best.width && candidate.height > best.height) ? candidate : best));
+}
+
+/** Все URL, которыми VK мог показать это фото (для поиска главной картинки стейджа). */
+export function getPhotoImageUrls(photo: PhotoLikeForUpscale | null | undefined): string[] {
+    if (!photo) {
+        return [];
+    }
+
+    const urls = new Set<string>();
+    const orig = toPhotoSizeEntry(photo.orig_photo);
+    if (orig) {
+        urls.add(orig.url);
+    }
+    for (const entry of normalizePhotoSizes(photo.sizes)) {
+        urls.add(entry.url);
+    }
+    return [...urls];
+}
+
+/** URL без query/hash: один и тот же файл VK отдаёт с разными параметрами. */
+export function stripUrlQuery(url: string): string {
+    try {
+        const parsed = new URL(url);
+        return parsed.origin + parsed.pathname;
+    } catch {
+        return url.split(/[?#]/)[0] ?? url;
+    }
+}
+
+export function imageUrlMatchesAny(src: string, urls: string[]): boolean {
+    if (!src || src.startsWith('data:')) {
+        return false;
+    }
+    const normalizedSrc = stripUrlQuery(src);
+    return urls.some((url) => stripUrlQuery(url) === normalizedSrc);
+}
+
+export interface ViewerUpscaleGateInput {
+    enabled: boolean;
+    needValid: boolean;
+    sufficient: boolean;
+    cached: boolean;
+    inflightSameKey: boolean;
+    failedAgeMs?: number;
+    globalCooldownLeftMs: number;
+}
+
+const VIEWER_UPSCALE_FAILURE_COOLDOWN_MS = 30000;
+
+/**
+ * Можно ли стартовать запрос апскейла для текущего фото. Отмену сменой фото
+ * сюда не подают: она не неудача и failed/кулдаун не ставит (вызывающий различает сам).
+ */
+export function shouldStartViewerUpscale(input: ViewerUpscaleGateInput): boolean {
+    if (!input.enabled || !input.needValid || input.sufficient || input.cached || input.inflightSameKey) {
+        return false;
+    }
+    if (input.failedAgeMs !== undefined && input.failedAgeMs < VIEWER_UPSCALE_FAILURE_COOLDOWN_MS) {
+        return false;
+    }
+    return input.globalCooldownLeftMs <= 0;
+}
+
+/** Кэшируем только результат, прошедший предзагрузку в память: битый ответ кэш не отравляет. */
+export function shouldCacheViewerUpscale(preloadOk: boolean): boolean {
+    return preloadOk === true;
 }
 
 /**
@@ -1024,6 +1157,696 @@ function watchAlbumRestore(): void {
     runPass();
 }
 
+// ==================== локальный апскейл фото во вьюере (GMagpie) ====================
+
+/** Запись кэша апскейла: картинка и need, под который она запрашивалась. */
+export interface ViewerUpscaleCacheEntry {
+    image: string;
+    needW: number;
+    needH: number;
+}
+
+/**
+ * Достаточен ли кэшированный результат для текущего need. Стадия может вырасти после
+ * запроса (расширение вьюера, ресайз окна, открытие DevTools): тогда кэш отдавать нельзя -
+ * нужен повторный запрос под выросший need. Допуск 2px - на округление бэкенда.
+ */
+export function cachedUpscaleSufficient(entry: ViewerUpscaleCacheEntry | undefined, needW: number, needH: number): boolean {
+    return !!entry && entry.needW >= needW - 2 && entry.needH >= needH - 2;
+}
+
+/** Кэш апскейленных фото на сессию (ключи - фото, не URL чата): лимит штук, вытеснение самого старого. */
+const viewerUpscaleCache = new Map<string, ViewerUpscaleCacheEntry>();
+const VIEWER_UPSCALE_CACHE_LIMIT = 20;
+const viewerUpscaleFailedAt = new Map<string, number>();
+const VIEWER_UPSCALE_FAILED_LIMIT = 200;
+let viewerUpscaleInflight: {key: string; controller: AbortController; needW: number; needH: number} | undefined;
+let lastViewerUpscaleFailureAt = 0;
+
+function cacheViewerUpscale(key: string, entry: ViewerUpscaleCacheEntry): void {
+    viewerUpscaleCache.delete(key);
+    viewerUpscaleCache.set(key, entry);
+    while (viewerUpscaleCache.size > VIEWER_UPSCALE_CACHE_LIMIT) {
+        const oldest = viewerUpscaleCache.keys().next().value;
+        if (oldest === undefined) {
+            break;
+        }
+        viewerUpscaleCache.delete(oldest);
+    }
+}
+
+function markViewerUpscaleFailure(key: string): void {
+    const now = Date.now();
+    viewerUpscaleFailedAt.delete(key);
+    viewerUpscaleFailedAt.set(key, now);
+    while (viewerUpscaleFailedAt.size > VIEWER_UPSCALE_FAILED_LIMIT) {
+        const oldest = viewerUpscaleFailedAt.keys().next().value;
+        if (oldest === undefined) {
+            break;
+        }
+        viewerUpscaleFailedAt.delete(oldest);
+    }
+    lastViewerUpscaleFailureAt = now;
+}
+
+/**
+ * Главная картинка стейджа именно этой подложки: уже подменённая (маркер по
+ * ключу фото) или совпавшая по URL с фото. Неуверенности нет - подмены нет:
+ * никаких largest-fallback посреди комментариев и аватаров.
+ */
+function findMainStageImage(backdrop: HTMLElement, photo: PhotoViewerServices['photoService']['photo'], key: string): HTMLImageElement | undefined {
+    const modalRoot = backdrop.parentElement ?? backdrop;
+    const images = [...modalRoot.querySelectorAll('img')];
+
+    const marked = images.find((img) => img.dataset.vkfixUpscaledFor === key);
+    if (marked) {
+        return marked;
+    }
+    if (!photo) {
+        return undefined;
+    }
+
+    const urls = getPhotoImageUrls(photo);
+    let best: HTMLImageElement | undefined;
+    let bestArea = 0;
+    for (const img of images) {
+        const src = img.currentSrc || img.src;
+        if (!src || !imageUrlMatchesAny(src, urls)) {
+            continue;
+        }
+        const rect = img.getBoundingClientRect();
+        const area = rect.width * rect.height;
+        if (area > bestArea) {
+            bestArea = area;
+            best = img;
+        }
+    }
+    return best;
+}
+
+/** Подмена src на том же элементе; повторный проход видит маркер и data URL и пропускает. */
+function applyUpscaledImage(img: HTMLImageElement, dataUrl: string, key: string): void {
+    if (img.dataset.vkfixUpscaledFor === key && img.src.startsWith('data:image/')) {
+        return;
+    }
+    img.dataset.vkfixUpscaledFor = key;
+    img.removeAttribute('srcset');
+    img.src = dataUrl;
+}
+
+/** Предзагрузка результата в память: подмена после неё мгновенна и без промежуточных кадров. */
+function preloadImage(dataUrl: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = dataUrl;
+    });
+}
+
+async function fetchOriginalBlob(url: string, signal: AbortSignal): Promise<Blob> {
+    const response = await fetch(url, {mode: 'cors', signal});
+    if (!response.ok) {
+        throw new Error(`original fetch HTTP ${response.status}`);
+    }
+    return response.blob();
+}
+
+/**
+ * Один проход апскейла: текущее фото первой подложки -> фоновая загрузка ->
+ * предзагрузка -> кэш -> подмена, если фото за время запроса не сменилось.
+ * Смена фото отменяет предыдущий запрос и неудачей не считается.
+ */
+/** Единый тумблер локального апскейла: boolean или строка "true" из старого хранилища. */
+function isLocalUpscaleEnabled(): boolean {
+    const value = GlobalConfig.Config.get('localUpscaleEnabled');
+    return value === true || value === 'true';
+}
+
+const STAGE_INLINE_VAR = '--vkui_internal--inline-size';
+const STAGE_BLOCK_VAR = '--vkui_internal--block-size';
+const STAGE_MARGIN_INLINE_END_VAR = '--vkui_internal--margin-inline-end';
+const STAGE_MARGIN_BLOCK_END_VAR = '--vkui_internal--margin-block-end';
+
+/**
+ * Margin из инлайн-переменной VK: px-значение как есть, auto - 0 (auto поглощает
+ * свободное место и не является отступом, который надо вычитать из доступной области),
+ * переменной нет - null (вызывающий берёт computed style).
+ */
+export function marginVarPx(inlineStyle: string, varName: string): number | null {
+    const pxMatch = inlineStyle.match(new RegExp(`${varName}:\\s*([\\d.]+)px`));
+    if (pxMatch) {
+        return Number(pxMatch[1]);
+    }
+    return inlineStyle.includes(`${varName}:`) ? 0 : null;
+}
+const MIN_STAGE_SIZE = 160;
+
+/** Минимальная поверхность DOM-элемента стадии: настоящие элементы и фейки в тестах. */
+export interface StageElementLike {
+    parentElement: StageElementLike | null;
+    className?: unknown;
+    isConnected?: boolean;
+    getAttribute(name: string): string | null;
+    style: { setProperty(name: string, value: string): void };
+    getBoundingClientRect(): { x: number; y: number; width: number; height: number };
+}
+
+export interface StageTargetSize {
+    w: number;
+    h: number;
+}
+
+/** Читает px-значения переменных размера стадии из инлайн-стиля; %-значения и отсутствие - null. */
+export function readStageVarsPx(el: StageElementLike): { inline: number; block: number } | null {
+    const style = el.getAttribute('style') || '';
+    const inlineMatch = style.match(/--vkui_internal--inline-size:\s*(\d+)px/);
+    const blockMatch = style.match(/--vkui_internal--block-size:\s*(\d+)px/);
+    if (!inlineMatch || !blockMatch) {
+        return null;
+    }
+    return {inline: Number(inlineMatch[1]), block: Number(blockMatch[1])};
+}
+
+/**
+ * Цель для стадии: попаут минус колонка комментариев (по ширине) и весь попаут
+ * по высоте; модалка VK при этом следует за стадией через fit-content.
+ * Целые px, минимум MIN_STAGE_SIZE по каждой стороне, иначе null (откат без расширения).
+ */
+export function computeStageTarget(popoutW: number, popoutH: number, commentsW: number): StageTargetSize | null {
+    if (!Number.isFinite(popoutW) || !Number.isFinite(popoutH) || !Number.isFinite(commentsW) || commentsW <= 0) {
+        return null;
+    }
+    const w = Math.round(popoutW - commentsW);
+    const h = Math.round(popoutH);
+    if (w < MIN_STAGE_SIZE || h < MIN_STAGE_SIZE) {
+        return null;
+    }
+    return {w, h};
+}
+
+/** Стоят ли на элементе уже целевые px-переменные (сравнение строк, как их пишет setProperty). */
+export function stageVarsEqual(inline: unknown, block: unknown, target: StageTargetSize): boolean {
+    return inline === `${target.w}px` && block === `${target.h}px`;
+}
+
+function classNameIncludes(el: StageElementLike, needle: string): boolean {
+    return typeof el.className === 'string' && el.className.includes(needle);
+}
+
+/** Ближайший предок картинки с обеими px-переменными, rect которого совпадает с ними (±1px). Граница - модалка, не включая её. */
+export function findStageElement(mainImg: StageElementLike, boundary: StageElementLike | null): StageElementLike | null {
+    let el = mainImg.parentElement;
+    while (el && el !== boundary) {
+        const vars = readStageVarsPx(el);
+        if (vars) {
+            const rect = el.getBoundingClientRect();
+            if (Math.abs(rect.width - vars.inline) <= 1 && Math.abs(rect.height - vars.block) <= 1) {
+                return el;
+            }
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
+/** Предок с заданным подклассом класса (модалка/фрейм VK), подъём не выше fallback. */
+function findAncestorByClass(el: StageElementLike, needle: string, fallback: StageElementLike | null): StageElementLike | null {
+    let current: StageElementLike | null = el;
+    while (current && current !== fallback) {
+        if (classNameIncludes(current, needle)) {
+            return current;
+        }
+        current = current.parentElement;
+    }
+    return current && classNameIncludes(current, needle) ? current : null;
+}
+
+/** px-переменные с дробной частью (так VK пишет внутренний блок фото) - для поиска, не для сравнения с целью. */
+function readStageVarsPxLoose(el: StageElementLike): { inline: number; block: number } | null {
+    const style = el.getAttribute('style') || '';
+    const inlineMatch = style.match(/--vkui_internal--inline-size:\s*(\d+(?:\.\d+)?)px/);
+    const blockMatch = style.match(/--vkui_internal--block-size:\s*(\d+(?:\.\d+)?)px/);
+    if (!inlineMatch || !blockMatch) {
+        return null;
+    }
+    return {inline: Number(inlineMatch[1]), block: Number(blockMatch[1])};
+}
+
+/**
+ * Внутренний блок фото: ближайший предок картинки (ниже стадии) с px-переменными,
+ * rect которых совпадает с ними. VK задаёт его по пропорциям фото в доступной области.
+ */
+export function findInnerPhotoBox(mainImg: StageElementLike, stageEl: StageElementLike): StageElementLike | null {
+    let el = mainImg.parentElement;
+    while (el && el !== stageEl) {
+        const vars = readStageVarsPxLoose(el);
+        if (vars) {
+            const rect = el.getBoundingClientRect();
+            if (Math.abs(rect.width - vars.inline) <= 1.5 && Math.abs(rect.height - vars.block) <= 1.5) {
+                return el;
+            }
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
+/** Цель внутреннего блока: вписать пропорции фото в доступную область стадии (целые px). */
+export function computeInnerTarget(availW: number, availH: number, naturalW: number, naturalH: number): StageTargetSize | null {
+    if (!Number.isFinite(availW) || !Number.isFinite(availH) || !Number.isFinite(naturalW) || !Number.isFinite(naturalH)
+        || availW <= 0 || availH <= 0 || naturalW <= 0 || naturalH <= 0) {
+        return null;
+    }
+    const scale = Math.min(availW / naturalW, availH / naturalH);
+    return {w: Math.max(1, Math.round(naturalW * scale)), h: Math.max(1, Math.round(naturalH * scale))};
+}
+
+/** Ставит целевые px-переменные, только если они ещё не стоят. Возвращает, изменилось ли. */
+export function applyStageTarget(el: StageElementLike, target: StageTargetSize): boolean {
+    const vars = readStageVarsPx(el);
+    if (vars && vars.inline === target.w && vars.block === target.h) {
+        return false;
+    }
+    el.style.setProperty(STAGE_INLINE_VAR, `${target.w}px`);
+    el.style.setProperty(STAGE_BLOCK_VAR, `${target.h}px`);
+    return true;
+}
+
+/** Инлайн translate(px, px) элемента - VK так центрирует модалку в попауте. */
+export function readTranslatePx(el: StageElementLike): { x: number; y: number } | null {
+    const style = el.getAttribute('style') || '';
+    const match = style.match(/transform:\s*translate\((-?\d+(?:\.\d+)?)px,\s*(-?\d+(?:\.\d+)?)px\)/);
+    if (!match) {
+        return null;
+    }
+    return {x: Number(match[1]), y: Number(match[2])};
+}
+
+/** Новый translate для центрирования rect по попауту: текущий сдвиг плюс дельта к центру. */
+export function computeCenteredTranslate(
+    current: { x: number; y: number },
+    rectOrigin: { x: number; y: number },
+    rectSize: { w: number; h: number },
+    popoutRect: { x: number; y: number; w: number; h: number },
+): { x: number; y: number } {
+    const desiredX = popoutRect.x + (popoutRect.w - rectSize.w) / 2;
+    const desiredY = popoutRect.y + (popoutRect.h - rectSize.h) / 2;
+    return {
+        x: Math.round(current.x + (desiredX - rectOrigin.x)),
+        y: Math.round(current.y + (desiredY - rectOrigin.y)),
+    };
+}
+
+/** Обёртка центрирования VK: предок модалки до попаута с инлайн translate. */
+function findCenteringWrapper(modalBox: StageElementLike, popout: StageElementLike): StageElementLike | null {
+    let el = modalBox.parentElement;
+    while (el && el !== popout) {
+        if (readTranslatePx(el)) {
+            return el;
+        }
+        el = el.parentElement;
+    }
+    return null;
+}
+
+interface FullscreenStageState {
+    stageEl: StageElementLike;
+    ctxType: string;
+    commentsW: number;
+    targetW: number;
+    targetH: number;
+    wrapperEl: StageElementLike | null;
+    wrapperTransform: string | null;
+    innerEl: StageElementLike | null;
+    innerW: number;
+    innerH: number;
+    mainImgEl: StageElementLike | null;
+}
+
+/**
+ * Дешёвая проверка без layout: переменные стадии/внутреннего блока и центрирующий transform ещё наши.
+ * Внутренний блок: VK на повторном визите к фото восстанавливает его px-переменные из своего
+ * состояния, даже если на предыдущем фото блок был %-цепочкой (innerEl === null в кэше) -
+ * поэтому проверяем предков текущей картинки, а не только кэшированный элемент.
+ */
+function fullscreenStateStillValid(cached: FullscreenStageState, mainImg?: StageElementLike): boolean {
+    if (!cached.stageEl.isConnected) {
+        return false;
+    }
+    const vars = readStageVarsPx(cached.stageEl);
+    if (!vars || vars.inline !== cached.targetW || vars.block !== cached.targetH) {
+        return false;
+    }
+    if (cached.innerEl && !cached.innerEl.isConnected) {
+        return false;
+    }
+    if (mainImg) {
+        let el: StageElementLike | null = mainImg.parentElement;
+        while (el && el !== cached.stageEl) {
+            const loose = readStageVarsPxLoose(el);
+            if (loose) {
+                if (el !== cached.innerEl || loose.inline !== cached.innerW || loose.block !== cached.innerH) {
+                    return false;
+                }
+                break;
+            }
+            el = el.parentElement;
+        }
+    } else if (cached.innerEl) {
+        const innerVars = readStageVarsPx(cached.innerEl);
+        if (!innerVars || innerVars.inline !== cached.innerW || innerVars.block !== cached.innerH) {
+            return false;
+        }
+    }
+    if (cached.wrapperEl && cached.wrapperTransform) {
+        if (!(cached.wrapperEl.getAttribute('style') || '').includes(`transform: ${cached.wrapperTransform}`)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+const fullscreenStageCache = new WeakMap<object, FullscreenStageState>();
+let fullscreenResizeDirty = false;
+
+function isAncestorOf(maybeAncestor: StageElementLike, el: StageElementLike): boolean {
+    let current: StageElementLike | null = el.parentElement;
+    while (current) {
+        if (current === maybeAncestor) {
+            return true;
+        }
+        current = current.parentElement;
+    }
+    return false;
+}
+
+/**
+ * Раскрывает стадию вьюера на весь попаут (модалка следует через fit-content).
+ * Дешёвый выход: кэшированный элемент с уже стоящими переменными не требует замеров.
+ * Любая невалидность - тихий пропуск расширения.
+ */
+function applyFullscreenStage(backdrop: HTMLElement, mainImg: HTMLImageElement, ctxType: string): void {
+    if (window.location.pathname.startsWith('/im')) {
+        return;
+    }
+    const popout = backdrop.parentElement;
+    if (!popout) {
+        return;
+    }
+
+    const cached = fullscreenStageCache.get(backdrop);
+    if (cached && cached.ctxType === ctxType && !fullscreenResizeDirty && isAncestorOf(cached.stageEl, mainImg)
+        && fullscreenStateStillValid(cached, mainImg)) {
+        return;
+    }
+
+    let stageEl: StageElementLike | null = null;
+    let commentsW: number | undefined;
+    let modalBox: StageElementLike | null = null;
+    if (cached && cached.ctxType === ctxType && cached.stageEl.isConnected && isAncestorOf(cached.stageEl, mainImg)) {
+        const vars = readStageVarsPx(cached.stageEl);
+        if (vars && vars.inline === cached.targetW && vars.block === cached.targetH) {
+            stageEl = cached.stageEl;
+            commentsW = cached.commentsW;
+        }
+    }
+    if (!stageEl) {
+        modalBox = findAncestorByClass(mainImg, 'vkitInternalModalBox', popout);
+        const boundary = modalBox ?? popout;
+        stageEl = findStageElement(mainImg, boundary);
+        if (!stageEl) {
+            return;
+        }
+        const vars = readStageVarsPx(stageEl);
+        const ours = cached && cached.ctxType === ctxType && cached.stageEl === stageEl && vars
+            && vars.inline === cached.targetW && vars.block === cached.targetH;
+        if (ours) {
+            commentsW = cached.commentsW;
+        } else {
+            const frame = findAncestorByClass(stageEl, 'PhotoViewerModal__frame', boundary);
+            if (!frame) {
+                return;
+            }
+            commentsW = frame.getBoundingClientRect().width - stageEl.getBoundingClientRect().width;
+        }
+    }
+
+    if (!modalBox) {
+        modalBox = findAncestorByClass(mainImg, 'vkitInternalModalBox', popout);
+    }
+    const popoutRect = popout.getBoundingClientRect();
+    // Доступная область уже попаута на служебные отступы VK: margin обёртки центрирования
+    // и паддинги скролл-контейнера. Без этого контент шире контейнера - появляются скроллбары
+    // попаута, а правый край модалки (кнопки) перекрывается/обрезается.
+    const centeringWrapper = modalBox ? findCenteringWrapper(modalBox, popout) : null;
+    const scrollEl = (centeringWrapper?.parentElement ?? popout) as unknown as HTMLElement;
+    const scrollStyle = getComputedStyle(scrollEl);
+    const insets = {
+        padL: parseFloat(scrollStyle.paddingLeft) || 0,
+        padR: parseFloat(scrollStyle.paddingRight) || 0,
+        padT: parseFloat(scrollStyle.paddingTop) || 0,
+        padB: parseFloat(scrollStyle.paddingBottom) || 0,
+        marginEnd: 0,
+        marginBlockEnd: 0,
+    };
+    if (centeringWrapper) {
+        // Margin берём из инлайн-переменных VK, а не из computed style: auto-margin computed
+        // отдаёт уже поглощённое свободное место, и вычет его из доступной области ловит
+        // высоту на текущем размере VK (модалка «плавно» остаётся маленькой).
+        const wrapperInlineStyle = centeringWrapper.getAttribute('style') || '';
+        const wrapperStyle = getComputedStyle(centeringWrapper as unknown as HTMLElement);
+        insets.marginEnd = marginVarPx(wrapperInlineStyle, STAGE_MARGIN_INLINE_END_VAR)
+            ?? (parseFloat(wrapperStyle.marginInlineEnd || wrapperStyle.marginRight) || 0);
+        insets.marginBlockEnd = marginVarPx(wrapperInlineStyle, STAGE_MARGIN_BLOCK_END_VAR)
+            ?? (parseFloat(wrapperStyle.marginBlockEnd || wrapperStyle.marginBottom) || 0);
+    }
+    const availW = popoutRect.width - insets.padL - insets.padR - insets.marginEnd;
+    const availH = popoutRect.height - insets.padT - insets.padB - insets.marginBlockEnd;
+    const target = computeStageTarget(availW, availH, commentsW);
+    if (!target || commentsW === undefined) {
+        return;
+    }
+    fullscreenResizeDirty = false;
+    applyStageTarget(stageEl, target);
+
+    // Внутренний блок фото VK задаёт по пропорциям в доступной области стадии, но по своим
+    // замерам (часто до нашего расширения): расширяем его в ту же доступную область следом.
+    let innerEl: StageElementLike | null = null;
+    let innerW = 0;
+    let innerH = 0;
+    const foundInner = findInnerPhotoBox(mainImg, stageEl)
+        ?? (cached?.stageEl === stageEl && cached.innerEl && isAncestorOf(cached.innerEl, mainImg) ? cached.innerEl : null);
+    if (foundInner && foundInner.parentElement) {
+        const availRect = foundInner.parentElement.getBoundingClientRect();
+        const innerTarget = computeInnerTarget(availRect.width, availRect.height, mainImg.naturalWidth, mainImg.naturalHeight);
+        if (!innerTarget) {
+            return;
+        }
+        applyStageTarget(foundInner, innerTarget);
+        innerEl = foundInner;
+        innerW = innerTarget.w;
+        innerH = innerTarget.h;
+    }
+
+    // VK центрирует модалку инлайн translate обёртки, посчитанным под старый размер:
+    // после расширения модалку надо перецентрировать, иначе она уезжает вправо/вниз за экран.
+    // Центрируем не rect модалки, а обёртку целиком (с её margin) в контентной области
+    // скролл-контейнера - иначе margin справа снова вытолкнет контент за попаут (скроллбар).
+    let wrapperEl: StageElementLike | null = null;
+    let wrapperTransform: string | null = null;
+    if (modalBox) {
+        wrapperEl = findCenteringWrapper(modalBox, popout);
+        const currentTranslate = wrapperEl ? readTranslatePx(wrapperEl) : null;
+        if (wrapperEl && currentTranslate) {
+            const modalRect = modalBox.getBoundingClientRect();
+            const next = computeCenteredTranslate(
+                currentTranslate,
+                {x: modalRect.x, y: modalRect.y},
+                {w: modalRect.width + insets.marginEnd, h: modalRect.height + insets.marginBlockEnd},
+                {
+                    x: popoutRect.x + insets.padL,
+                    y: popoutRect.y + insets.padT,
+                    w: popoutRect.width - insets.padL - insets.padR,
+                    h: popoutRect.height - insets.padT - insets.padB,
+                },
+            );
+            wrapperTransform = `translate(${next.x}px, ${next.y}px)`;
+            wrapperEl.style.setProperty('transform', wrapperTransform);
+        }
+    }
+
+    fullscreenStageCache.set(backdrop, {stageEl, ctxType, commentsW, targetW: target.w, targetH: target.h, wrapperEl, wrapperTransform, innerEl, innerW, innerH, mainImgEl: mainImg});
+}
+
+/** Быстрое переприменение расширения после VK-пересчёта: при попадании в кэш - без layout-замеров. */
+function runFastFullscreenExpansion(): void {
+    if (!isLocalUpscaleEnabled()) {
+        return;
+    }
+    const backdrop = document.querySelector<HTMLElement>(BACKDROP_SELECTOR);
+    if (!backdrop) {
+        return;
+    }
+    if (!fullscreenResizeDirty) {
+        const cached = fullscreenStageCache.get(backdrop);
+        if (cached && cached.mainImgEl?.isConnected && fullscreenStateStillValid(cached, cached.mainImgEl)) {
+            return;
+        }
+    }
+    void runPhotoUpscalePass().catch((e) => {
+        Logger.warn('newPhotoViewer: проход апскейла упал', {e});
+    });
+}
+
+async function runPhotoUpscalePass(): Promise<void> {
+    const backdrop = document.querySelector<HTMLElement>(BACKDROP_SELECTOR);
+    if (!backdrop || !isLocalUpscaleEnabled()) {
+        return;
+    }
+
+    const services = findServices(backdrop);
+    const photo = services?.photoService.photo;
+    if (!services || !photo) {
+        return;
+    }
+
+    const key = photoKey(photo);
+    const mainImg = findMainStageImage(backdrop, photo, key);
+    if (!mainImg) {
+        return;
+    }
+
+    // Расширение - до ветки кэша и расчёта need: кэшированное фото тоже показывается крупным,
+    // а запрос уходит под уже расширенную геометрию.
+    applyFullscreenStage(backdrop, mainImg, services.listService.context.type);
+
+    const rect = mainImg.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const contentNeed = computeContentNeed(rect.width, rect.height, mainImg.naturalWidth, mainImg.naturalHeight, getComputedStyle(mainImg).objectFit, dpr);
+    // Пресет разрешения (2K/4K) заменяет display-need целевым боксом; дальше по effective работают кэш, гейт и лимиты.
+    const effectiveNeed = computeEffectiveNeed(contentNeed.needW, contentNeed.needH, GlobalConfig.Config.get('localUpscaleResolution'));
+    const needWidth = effectiveNeed.w;
+    const needHeight = effectiveNeed.h;
+    const needValid = contentNeed.valid && mainImg.complete;
+
+    const cached = viewerUpscaleCache.get(key);
+    if (cached && (!needValid || cachedUpscaleSufficient(cached, needWidth, needHeight))) {
+        applyUpscaledImage(mainImg, cached.image, key);
+        return;
+    }
+    const original = selectOriginalPhoto(photo);
+    if (!original?.url) {
+        return;
+    }
+
+    const now = Date.now();
+    const failedAt = viewerUpscaleFailedAt.get(key);
+    // Запрос в полёте под меньший need не покрывает выросшую стадию: абортим и стартуем заново.
+    const needGrewDuringFlight = viewerUpscaleInflight?.key === key
+        && (needWidth > viewerUpscaleInflight.needW || needHeight > viewerUpscaleInflight.needH);
+    const shouldStart = shouldStartViewerUpscale({
+        enabled: true,
+        needValid,
+        sufficient: isLargeEnoughForSize(original.width, original.height, needWidth, needHeight),
+        cached: false,
+        inflightSameKey: viewerUpscaleInflight?.key === key && !needGrewDuringFlight,
+        failedAgeMs: failedAt !== undefined ? now - failedAt : undefined,
+        globalCooldownLeftMs: Math.max(0, lastViewerUpscaleFailureAt + VIEWER_UPSCALE_FAILURE_COOLDOWN_MS - now),
+    });
+    if (!shouldStart) {
+        return;
+    }
+
+    if (viewerUpscaleInflight && (viewerUpscaleInflight.key !== key || needGrewDuringFlight)) {
+        viewerUpscaleInflight.controller.abort();
+    }
+    const controller = new AbortController();
+    viewerUpscaleInflight = {key, controller, needW: needWidth, needH: needHeight};
+
+    try {
+        const blob = await fetchOriginalBlob(original.url, controller.signal);
+        const dataUrl = await blobToDataUrl(blob, controller.signal);
+        const result = await requestUpscale(dataUrl, {
+            signal: controller.signal,
+            timeoutMs: UPSCALE_TIMEOUT_MS,
+            maxWidth: needWidth,
+            maxHeight: needHeight,
+            upscaler: GlobalConfig.Config.get('localUpscaleMode'),
+            url: normalizeUpscaleAddress(GlobalConfig.Config.get('localUpscaleAddress')),
+        });
+        const preloadOk = await preloadImage(result.image);
+        if (!shouldCacheViewerUpscale(preloadOk)) {
+            throw new Error('upscaled image failed to preload');
+        }
+
+        cacheViewerUpscale(key, {image: result.image, needW: needWidth, needH: needHeight});
+        viewerUpscaleFailedAt.delete(key);
+
+        if (controller.signal.aborted || !backdrop.isConnected) {
+            return;
+        }
+        const freshServices = findServices(backdrop);
+        const freshPhoto = freshServices?.photoService.photo;
+        if (!freshPhoto || photoKey(freshPhoto) !== key) {
+            return;
+        }
+        const freshImg = findMainStageImage(backdrop, freshPhoto, key);
+        if (freshImg) {
+            applyUpscaledImage(freshImg, result.image, key);
+        }
+    } catch (e) {
+        if (!controller.signal.aborted) {
+            markViewerUpscaleFailure(key);
+            Logger.warn('newPhotoViewer: апскейл фото не удался, остаёмся с оригиналом', {e, photoKey: key});
+        }
+    } finally {
+        if (viewerUpscaleInflight?.controller === controller) {
+            viewerUpscaleInflight = undefined;
+        }
+    }
+}
+
+let photoUpscaleWatcherStarted = false;
+
+/** Наблюдатель апскейла: синглтон, стартует при включённой настройке независимо от гейтов init ниже. */
+function watchPhotoUpscale(): void {
+    if (photoUpscaleWatcherStarted) {
+        return;
+    }
+    photoUpscaleWatcherStarted = true;
+
+    const runPass = throttle(() => {
+        void runPhotoUpscalePass().catch((e) => {
+            Logger.warn('newPhotoViewer: проход апскейла упал', {e});
+        });
+    }, 200);
+
+    useMutationObserver(document.body, runPass, {childList: true, subtree: true, attributes: true, characterData: true});
+
+    // Быстрый путь только для расширения: VK при листании пересчитывает px-переменные стадии,
+    // и без этого стадия откатывалась бы к размеру VK до троттленого прохода (мигание).
+    // Колбэк коалесцируется в rAF; при попадании в кэш - без layout-замеров.
+    let fastScheduled = false;
+    const scheduleFast = () => {
+        if (fastScheduled) {
+            return;
+        }
+        fastScheduled = true;
+        requestAnimationFrame(() => {
+            fastScheduled = false;
+            runFastFullscreenExpansion();
+        });
+    };
+    useMutationObserver(document.body, scheduleFast, {childList: true, subtree: true, attributes: true, attributeFilter: ['style']});
+    window.addEventListener('resize', () => {
+        fullscreenResizeDirty = true;
+        scheduleFast();
+    });
+
+    runPass();
+}
+
 /** Сервисы последнего открытого вьюера - нужны инжектору меню, который живёт отдельно. */
 let lastViewerServices: PhotoViewerServices | undefined;
 /** Подложка того же вьюера: по ней видно, что он ещё открыт, а меню на странице - его. */
@@ -1114,8 +1937,14 @@ export async function initNewPhotoViewer() {
     const albumForSinglePost = GlobalConfig.Config.get('pvPhotoAlbumForSinglePost') as boolean;
     const keeperActEnabled = GlobalConfig.Config.get('pvPhotoMoreActCommunityKeeper') as boolean;
     const albumAtPostEnd = GlobalConfig.Config.get('pvPhotoAlbumAtPostEnd') as boolean;
-    if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled && !albumAtPostEnd) {
+    const upscaleEnabled = isLocalUpscaleEnabled();
+    if (!wheelEnabled && !albumForSinglePost && !keeperActEnabled && !albumAtPostEnd && !upscaleEnabled) {
         return;
+    }
+
+    // наблюдатель апскейла не зависит от поиска подложки и маркера обработанности ниже
+    if (upscaleEnabled) {
+        watchPhotoUpscale();
     }
 
     // На прямой ссылке /photo-... вьюер может открываться дольше

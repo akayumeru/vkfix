@@ -8,6 +8,10 @@ const DEFAULT_VALUES: Record<string, boolean | string> = {
   pvPhotoAlbumAtPostEnd: false,
   pvPhotoMoreActCommunityKeeper: true,
   pvPhotoMoreActAlbum: true,
+  localUpscaleEnabled: false,
+  localUpscaleAddress: 'http://127.0.0.1:48123',
+  localUpscaleMode: '',
+  localUpscaleResolution: '',
   exportCommunityKeeperBtn: false,
   logging: false,
   'messenger.photo-stickers': false,
@@ -36,7 +40,7 @@ const DEFAULT_VALUES: Record<string, boolean | string> = {
  * Дефолт настройки - единственный источник правды для Config.get, кнопки
  * «Сбросить» в попапе и плейсхолдеров полей.
  */
-export function getDefaultValue(key: string, type: 'checkbox' | 'text' = 'checkbox'): boolean | string {
+export function getDefaultValue(key: string, type: 'checkbox' | 'text' | 'select' = 'checkbox'): boolean | string {
   return DEFAULT_VALUES[key] ?? (type === 'checkbox' ? false : '')
 }
 
