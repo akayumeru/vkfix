@@ -81,7 +81,7 @@ export interface UpscaleTransportHandle {
 export type UpscaleTransport = (details: UpscaleTransportDetails) => UpscaleTransportHandle;
 
 /** Режимы апскейла GMagpie, которые предлагаем в настройках ('' - авто: режим из настроек самого GMagpie). */
-export const LOCAL_UPSCALE_MODES = ['', 'vsr', 'vsr-deblur', 'acnet', 'pixelated'];
+export const LOCAL_UPSCALE_MODES = ['', 'vsr', 'vsr-deblur', 'acnet', 'anime', 'pixelated'];
 
 /**
  * Нормализует режим апскейла из хранилища/опции: trim + lowercase + allowlist.

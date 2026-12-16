@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.9.0
+// @version      2.10.0
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -28,7 +28,7 @@
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-DVVhSOvy.js"(exports$1, module) {
+    "index-B_Xhfenb.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -8785,7 +8785,7 @@ toValue(firstParamTargets.value ? args[3] : args[2])
           this.name = "UpscaleTimeoutError";
         }
       }
-      const LOCAL_UPSCALE_MODES = ["", "vsr", "vsr-deblur", "acnet", "pixelated"];
+      const LOCAL_UPSCALE_MODES = ["", "vsr", "vsr-deblur", "acnet", "anime", "pixelated"];
       function normalizeUpscaleMode(raw) {
         if (typeof raw !== "string") {
           return "";
@@ -43389,6 +43389,7 @@ as: {
             { value: "vsr", label: "RTX VSR" },
             { value: "vsr-deblur", label: "RTX VSR + Deblur" },
             { value: "acnet", label: "ACNet (аниме)" },
+            { value: "anime", label: "Anime4K GAN x3 L (аниме)" },
             { value: "pixelated", label: "Пиксельный (Nearest)" }
           ],
           description: "Применяется во вьюере фото и к картинкам для нейросети. Недоступный на вашем железе режим GMagpie отклонит - картинка останется обычной."

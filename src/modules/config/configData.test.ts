@@ -1,6 +1,7 @@
 import {describe, it, expect, vi, afterEach} from 'vitest'
 import {changedConfigValues, configFieldsMeta, configSections, getConfigValue, normalizeFieldValue, setConfigValue} from './configData'
 import {GlobalConfig} from '../../GlobalConfig'
+import {LOCAL_UPSCALE_MODES} from '../upscaleApi'
 import {Icon28MagicWandOutline} from 'vue-vkontakte-icons'
 
 describe('configData', () => {
@@ -59,6 +60,12 @@ describe('configData', () => {
     const upscaleGroup = photoViewer?.groups?.find(group => group.id === 'local-upscale')
     expect(upscaleGroup?.title).toBe('Локальный апскейл (GMagpie)')
     expect(upscaleGroup?.fieldKeys).toEqual(['localUpscaleEnabled', 'localUpscaleMode', 'localUpscaleResolution', 'localUpscaleAddress'])
+  })
+
+  it('опции режима апскейла и allowlist совпадают множествами в обе стороны', () => {
+    const optionValues = (configFieldsMeta['localUpscaleMode'].options ?? []).map(option => option.value).filter(value => value !== '')
+    const allowlist = LOCAL_UPSCALE_MODES.filter(value => value !== '')
+    expect(new Set(optionValues)).toEqual(new Set(allowlist))
   })
 
   it('у каждого поля есть метаданные, лишних метаданных нет', () => {

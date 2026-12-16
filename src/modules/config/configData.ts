@@ -257,6 +257,7 @@ export const configFieldsMeta: Record<string, ConfigFieldInfo> = {
       {value: 'vsr', label: 'RTX VSR'},
       {value: 'vsr-deblur', label: 'RTX VSR + Deblur'},
       {value: 'acnet', label: 'ACNet (аниме)'},
+      {value: 'anime', label: 'Anime4K GAN x3 L (аниме)'},
       {value: 'pixelated', label: 'Пиксельный (Nearest)'},
     ],
     description: 'Применяется во вьюере фото и к картинкам для нейросети. Недоступный на вашем железе режим GMagpie отклонит - картинка останется обычной.'
