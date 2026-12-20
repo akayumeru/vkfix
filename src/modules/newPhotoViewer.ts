@@ -1,10 +1,10 @@
 import {throttle} from "es-toolkit";
-import {useMutationObserver} from "@vueuse/core";
+import {useEventListener, useMutationObserver} from "@vueuse/core";
 import {Logger} from "../classes/Logger";
 import {GlobalConfig} from "../GlobalConfig";
 import {querySelectorWithTimeout} from "../common/helpers/querySelectorWithTimeout";
 import {sleep} from "../common/helpers/sleep";
-import {blobToDataUrl, computeContentNeed, computeEffectiveNeed, isLargeEnoughForSize, normalizeUpscaleAddress, requestUpscale, UPSCALE_TIMEOUT_MS} from "./upscaleApi";
+import {blobToDataUrl, computeContentNeed, computeEffectiveNeed, isLargeEnoughForSize, isLocalUpscaleEnabled, normalizeUpscaleAddress, requestUpscale, UPSCALE_TIMEOUT_MS} from "./upscaleApi";
 
 /**
  * VK переписал фотопросмотрщик на vkit - старого `#pv_box` и глобального
@@ -1272,17 +1272,6 @@ async function fetchOriginalBlob(url: string, signal: AbortSignal): Promise<Blob
     return response.blob();
 }
 
-/**
- * Один проход апскейла: текущее фото первой подложки -> фоновая загрузка ->
- * предзагрузка -> кэш -> подмена, если фото за время запроса не сменилось.
- * Смена фото отменяет предыдущий запрос и неудачей не считается.
- */
-/** Единый тумблер локального апскейла: boolean или строка "true" из старого хранилища. */
-function isLocalUpscaleEnabled(): boolean {
-    const value = GlobalConfig.Config.get('localUpscaleEnabled');
-    return value === true || value === 'true';
-}
-
 const STAGE_INLINE_VAR = '--vkui_internal--inline-size';
 const STAGE_BLOCK_VAR = '--vkui_internal--block-size';
 const STAGE_MARGIN_INLINE_END_VAR = '--vkui_internal--margin-inline-end';
@@ -1699,6 +1688,11 @@ function runFastFullscreenExpansion(): void {
     });
 }
 
+/**
+ * Один проход апскейла: текущее фото первой подложки -> фоновая загрузка ->
+ * предзагрузка -> кэш -> подмена, если фото за время запроса не сменилось.
+ * Смена фото отменяет предыдущий запрос и неудачей не считается.
+ */
 async function runPhotoUpscalePass(): Promise<void> {
     const backdrop = document.querySelector<HTMLElement>(BACKDROP_SELECTOR);
     if (!backdrop || !isLocalUpscaleEnabled()) {
@@ -1839,7 +1833,7 @@ function watchPhotoUpscale(): void {
         });
     };
     useMutationObserver(document.body, scheduleFast, {childList: true, subtree: true, attributes: true, attributeFilter: ['style']});
-    window.addEventListener('resize', () => {
+    useEventListener(window, 'resize', () => {
         fullscreenResizeDirty = true;
         scheduleFast();
     });

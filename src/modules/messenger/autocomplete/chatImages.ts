@@ -2,7 +2,7 @@ import {ChatMessage} from './chatHistory';
 import {OpenAiContentPart} from './openaiClient';
 import {isAbortError} from './errors';
 import {Logger} from '../../../classes/Logger';
-import {blobToDataUrl, CHAT_UPSCALE_TIMEOUT_MS, isLargeEnoughForSize, normalizeUpscaleAddress, normalizeUpscaleMode, requestUpscale} from '../../upscaleApi';
+import {blobToDataUrl, CHAT_UPSCALE_TIMEOUT_MS, isLargeEnoughForSize, isLocalUpscaleEnabled, normalizeUpscaleAddress, normalizeUpscaleMode, requestUpscale} from '../../upscaleApi';
 import {GlobalConfig} from '../../../GlobalConfig';
 
 /** Последние уникальные URL фото-вложений (не больше maxImages) */
@@ -86,12 +86,6 @@ export interface ImageLoaderDeps {
     upscaleMode?: () => string;
 }
 
-/** Семантика boolSetting: boolean true или строка "true" из старого хранилища. */
-function defaultUpscaleEnabled(): boolean {
-    const value = GlobalConfig.Config.get('localUpscaleEnabled');
-    return value === true || value === 'true';
-}
-
 function defaultUpscaleMode(): string {
     return normalizeUpscaleMode(GlobalConfig.Config.get('localUpscaleMode'));
 }
@@ -99,7 +93,7 @@ function defaultUpscaleMode(): string {
 const defaultDeps: ImageLoaderDeps = {
     fetch: (input, init) => fetch(input, init),
     decode: blob => createImageBitmap(blob),
-    upscaleEnabled: defaultUpscaleEnabled,
+    upscaleEnabled: isLocalUpscaleEnabled,
     upscaleMode: defaultUpscaleMode,
     blobToDataUrl: (blob, signal) => blobToDataUrl(blob, signal),
     upscale: (dataUrl, signal, mode) => requestUpscale(dataUrl, {
@@ -151,7 +145,7 @@ export async function loadImageDataUrl(
         const blob = await response.blob();
         const bitmap = await deps.decode(blob);
 
-        const upscaleEnabled = deps.upscaleEnabled ? deps.upscaleEnabled() : defaultUpscaleEnabled();
+        const upscaleEnabled = (deps.upscaleEnabled ?? isLocalUpscaleEnabled)();
         if (upscaleEnabled
             && !isLargeEnoughForSize(bitmap.width, bitmap.height, MAX_IMAGE_SIDE, MAX_IMAGE_SIDE)) {
             try {

@@ -1,4 +1,5 @@
 import {abortError} from './messenger/autocomplete/errors';
+import {GlobalConfig} from '../GlobalConfig';
 
 /** Локальный API апскейла GMagpie: слушает только loopback при включённой галочке в его настройках. */
 export const DEFAULT_UPSCALE_BASE_URL = 'http://127.0.0.1:48123';
@@ -38,6 +39,12 @@ export function normalizeUpscaleAddress(raw: unknown): string {
 
     return `http://127.0.0.1:${url.port || '48123'}/upscale`;
 }
+/** Единый тумблер локального апскейла (вьюер и чат): boolean или строка "true" из старого хранилища. */
+export function isLocalUpscaleEnabled(): boolean {
+    const value = GlobalConfig.Config.get('localUpscaleEnabled');
+    return value === true || value === 'true';
+}
+
 export const UPSCALE_TIMEOUT_MS = 60000;
 /** Таймаут апскейла в пути чата: меньше бюджета фазы контекста (15 с), чтобы откат успел в draw. */
 export const CHAT_UPSCALE_TIMEOUT_MS = 10000;
