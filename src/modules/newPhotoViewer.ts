@@ -750,6 +750,12 @@ function getViewerAlbumState(backdrop: Element): ViewerAlbumState {
     return state;
 }
 
+/** Зафиксированные строки ключей цели переключения: запись не зависит от живой ссылки на фото. */
+interface AlbumTargetKeys {
+    photoKey: string;
+    albumKey: string;
+}
+
 /**
  * Общий враппер переключения на альбом: один single-flight на вьюер для
  * первичного, postEnd и restore путей. Идущее переключение присоединяется
@@ -758,12 +764,6 @@ function getViewerAlbumState(backdrop: Element): ViewerAlbumState {
  * для того же альбома сохраняет его замысел). Ключи альбома записываем от
  * явной цели, а не от фото в момент успеха.
  */
-/** Зафиксированные строки ключей цели переключения: запись не зависит от живой ссылки на фото. */
-interface AlbumTargetKeys {
-    photoKey: string;
-    albumKey: string;
-}
-
 async function switchToPhotoAlbumAndLoad(
     services: PhotoViewerServices,
     viewerElement: Element,
