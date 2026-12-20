@@ -100,7 +100,7 @@ export function resolveKeyAction(
     return 'none';
 }
 
-/** Ручной запрос вариантов - Ctrl+Shift+Space; Ctrl+Shift+Space отдан галерее фото-стикеров */
+/** Ручной запрос вариантов - Ctrl+Shift+Space; Ctrl+Space отдан галерее фото-стикеров */
 export function isRequestHotkey(event: KeyLike): boolean {
     return Boolean(event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey)
         && (event.code === 'Space' || event.key === ' ');

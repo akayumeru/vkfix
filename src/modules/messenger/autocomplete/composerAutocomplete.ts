@@ -88,7 +88,6 @@ export interface AutocompleteCatalog {
     allStickers(): PhotoSticker[];
     /** Версия каталога: меняется после перезагрузки альбомов */
     getCatalogVersion?(): number;
-    /** Частые слова подписей каталога: словарь для поисковых запросов модели */
     onSuggestedImages?(stickers: PhotoSticker[]): void;
     /** Видимость панели текстовых подсказок: пока она на экране, попап фото-стикеров скрыт */
     onSuggestionPanelVisibility?(visible: boolean): void;
@@ -575,6 +574,13 @@ function onPageHide(): void {
 
 async function runRequest(editor: HTMLElement, manual: boolean): Promise<void> {
     if (!settings) {
+        return;
+    }
+
+    // Только фото-стикеры: авто-запрос показать нечего (pickStickers отбрасывает его стикеры),
+    // а каждый такой запрос гонял бы модель с каталогом в промпте впустую
+    if (!manual && !settings.textVariants) {
+        Logger.info('composerAutocomplete: авто-запрос пропущен - текстовые варианты выключены');
         return;
     }
 
