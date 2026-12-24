@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         vkfix
-// @version      2.10.1
+// @version      2.10.2
 // @author       Ivan Petrov
 // @description  VKFix Userscript for fixing VK social network
 // @license      MIT
@@ -21,14 +21,14 @@
 
   const d=new Set;const e = async e=>{d.has(e)||(d.add(e),(t=>{typeof GM_addStyle=="function"?GM_addStyle(t):(document.head||document.documentElement).appendChild(document.createElement("style")).append(t);})(e));};
 
-  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;bottom:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6dee992a);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--77f286e8)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006}.v-photo-stickers-gallery{width:min(680px,92vw);max-height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item:hover{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item:hover .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-bea77e97]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-bea77e97]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-bea77e97]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-bea77e97]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-bea77e97]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-bea77e97]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-bea77e97]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-bea77e97]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-bea77e97]{flex-shrink:0}.v-config-field__input[data-v-bea77e97] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-bea77e97],.v-config-field--select .v-config-field__container[data-v-bea77e97]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-bea77e97],.v-config-field--select .v-config-field__control[data-v-bea77e97]{width:100%}.v-config-field--checkbox[data-v-bea77e97]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__group{display:flex;flex-direction:column;gap:12px}.v-config-popup__group-title{font-size:15px}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-2966f435]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-2966f435]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-2966f435]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-2966f435]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-2966f435]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-2966f435]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-2966f435]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-2966f435]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-2966f435]{flex-shrink:0} ");
+  e(" .v-photo-sticker{position:relative;display:flex;flex-shrink:0;flex-direction:column;justify-content:flex-end;transition:all .2s ease}.v-photo-sticker .v-photo-sticker__ai{position:absolute;bottom:4px;left:4px;z-index:2;padding:1px 4px;border-radius:4px;background:#000000a6;color:#fff;font-size:10px;line-height:1.4;font-weight:600;letter-spacing:.3px;pointer-events:none}.v-photo-sticker .v-photo-sticker__text{color:#fff;background-color:#000;white-space:normal;word-break:auto-phrase;padding:4px;margin-bottom:-1px;text-align:left;font-size:14px;line-height:1.3;width:var(--6dee992a);max-height:calc(5.2em + 8px);box-sizing:border-box;overflow:auto;outline:1px solid rgba(255,255,255,.67);border-radius:8px 8px 0 0;outline-offset:-1px}.v-photo-sticker .v-photo-sticker__img{position:relative;height:99px;outline:1px solid rgba(255,255,255,.67);outline-offset:-1px;border-radius:0 0 8px 8px;object-fit:cover;cursor:pointer;background-color:#000;font-size:0}.v-photo-sticker .v-photo-sticker__img--placeholder{width:var(--77f286e8)}.v-photo-sticker .v-photo-sticker__img:focus{outline:var(--vkui_internal--outline);outline-offset:-2px}.v-photo-stickers-popup{position:absolute;bottom:100%;left:0;height:max-content;width:100%;display:flex;gap:8px;overflow-x:auto;padding:1px;z-index:2;pointer-events:none;align-content:flex-end}.v-photo-stickers-popup>*{pointer-events:all}.v-photo-stickers-popup.v-enter-active,.v-photo-stickers-popup.v-leave-active{transition:opacity .5s ease}.v-photo-stickers-popup.v-enter-from,.v-photo-stickers-popup.v-leave-to{opacity:0}.ConvoMain:has(.v-photo-stickers-popup) .ConvoComposer__stickersPanel{display:none!important}.v-photo-stickers-gallery-overlay{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#0006;transition:opacity .15s ease}.v-photo-stickers-gallery-overlay--faded{opacity:.05}.v-photo-stickers-gallery{width:min(680px,92vw);height:min(75vh,600px);background:#232323;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 8px 32px #00000080}.v-photo-stickers-gallery__header{display:flex;align-items:center;padding:12px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}.v-photo-stickers-gallery__search{flex:1;background:#ffffff14;border:none;border-radius:8px;padding:8px 12px;color:#fff;font-size:14px;outline:none}.v-photo-stickers-gallery__search::placeholder{color:#fff6}.v-photo-stickers-gallery__count{color:#fff6;font-size:13px;white-space:nowrap}.v-photo-stickers-gallery__emoji-panel{display:flex;gap:2px;padding:8px 12px 0;overflow-x:auto;flex-shrink:0;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar{height:6px}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__emoji-panel::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__emoji{flex-shrink:0;display:flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 4px;border:none;border-radius:8px;background:#ffffff14;font-size:18px;line-height:1;cursor:pointer;transition:background .15s ease}.v-photo-stickers-gallery__emoji:hover{background:#ffffff29}.v-photo-stickers-gallery__emoji--active{background:#ffffff3d}.v-photo-stickers-gallery__grid{flex:1;min-height:0;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));grid-auto-rows:130px;gap:10px;align-content:start;color-scheme:dark;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar{width:6px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-track{background:transparent}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb{background:#fff3;border-radius:3px}.v-photo-stickers-gallery__grid::-webkit-scrollbar-thumb:hover{background:#ffffff59}.v-photo-stickers-gallery__item{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s ease;background:#ffffff0a;display:flex;flex-direction:column;height:100%}.v-photo-stickers-gallery__item--active{transform:scale(var(--v-gallery-hover-scale, 1.04));overflow:visible;z-index:5}.v-photo-stickers-gallery__img-wrap{flex:1;min-height:0;overflow:hidden;border-radius:8px 8px 0 0}.v-photo-stickers-gallery__img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s ease}.v-photo-stickers-gallery__item--active .v-photo-stickers-gallery__img{transform:scale(2)}.v-photo-stickers-gallery__label{padding:6px 8px;color:#ffffffd9;font-size:12px;line-height:1.35;word-break:break-word;text-align:left}.v-photo-stickers-gallery__label--tooltip{position:absolute;z-index:10;width:max-content;max-width:240px;padding:6px 10px;border-radius:8px;background:#000000eb;box-shadow:0 4px 16px #0006;color:#fff;pointer-events:none}.v-photo-stickers-gallery__empty{grid-column:1/-1;text-align:center;color:#fff6;padding:40px 0;font-size:14px}.v-config-field[data-v-bea77e97]{padding:16px 20px;border-radius:var(--n-border-radius);background:#ffffff08;border:1px solid rgba(255,255,255,.06);transition:all .25s ease}.v-config-field[data-v-bea77e97]:hover{background:#ffffff0d;border-color:#ffffff1a}.v-config-field__container[data-v-bea77e97]{display:flex;align-items:center;justify-content:space-between;gap:20px}.v-config-field__info[data-v-bea77e97]{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.v-config-field__header-row[data-v-bea77e97]{display:flex;align-items:center;gap:12px}.v-config-field__icon[data-v-bea77e97]{font-size:20px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex-shrink:0}.v-config-field__label[data-v-bea77e97]{font-size:15px;line-height:1.3;color:var(--n-text-color);word-break:break-word}.v-config-field__description[data-v-bea77e97]{padding-left:36px;font-size:13px;line-height:1.4;display:block}.v-config-field__control[data-v-bea77e97]{flex-shrink:0}.v-config-field__input[data-v-bea77e97] .n-input{background:#0003}.v-config-field--text .v-config-field__container[data-v-bea77e97],.v-config-field--select .v-config-field__container[data-v-bea77e97]{flex-direction:column;align-items:stretch;gap:12px}.v-config-field--text .v-config-field__control[data-v-bea77e97],.v-config-field--select .v-config-field__control[data-v-bea77e97]{width:100%}.v-config-field--checkbox[data-v-bea77e97]{cursor:pointer}.v-config-popup__layout{height:65vh;max-height:560px}.v-config-popup__menu{padding:12px 0}.v-config-popup__menu :deep(.n-menu-item-content):before{display:none!important}.v-config-popup__group{display:flex;flex-direction:column;gap:12px}.v-config-popup__group-title{font-size:15px}.v-config-popup__footer{display:flex;align-items:center;justify-content:space-between;width:100%;gap:16px}.v-config-popup__save-btn{background:linear-gradient(135deg,#42d392,#328f65);border:none;box-shadow:0 4px 14px #2b946533;transition:all .3s cubic-bezier(.4,0,.2,1)}.v-config-popup__save-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #2b946566}.fade-slide-enter-active,.fade-slide-leave-active{transition:all .2s ease}.fade-slide-enter-from{opacity:0;transform:translate(12px)}.fade-slide-leave-to{opacity:0;transform:translate(-12px)}.v-config-button[data-v-2966f435]{display:flex!important;align-items:center;padding:0 12px;height:34px;border-radius:0;text-decoration:none;transition:background-color .15s ease;cursor:pointer;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;box-sizing:border-box;width:100%}.v-config-button[data-v-2966f435]:hover{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .05))}.v-config-button[data-v-2966f435]:active{background-color:var(--vkui--color_background_secondary_alpha, rgba(0, 0, 0, .08))}.v-config-button__before[data-v-2966f435]{display:flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:12px;flex-shrink:0}.v-config-button__icon[data-v-2966f435]{display:block;width:20px;height:20px;color:var(--vkui--color_icon_accent, #2688eb)}.v-config-button__middle[data-v-2966f435]{flex:1;min-width:0;display:flex;align-items:center}.v-config-button__content[data-v-2966f435]{display:flex;flex-direction:column;justify-content:center}.v-config-button__text[data-v-2966f435]{font-family:var(--vkui--font_text--font_family--compact, var(--vkui--font_text--font_family--regular));font-size:var(--vkui--font_headline1--font_size--compact, var(--vkui--font_headline1--font_size--regular));line-height:var(--vkui--font_headline1--line_height--compact, var(--vkui--font_headline1--line_height--regular));font-weight:var(--vkui--font_weight_base3);color:var(--vkui--color_text_primary, #000);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-config-button__indicator[data-v-2966f435]{flex-shrink:0} ");
 
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __commonJS = (cb, mod) => function __require() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
   var require_index_001 = __commonJS({
-    "index-DlwBs-jC.js"(exports$1, module) {
+    "index-B0cSGkiz.js"(exports$1, module) {
       const DEFAULT_VALUES = {
         fixImagesZooming: false,
         pvExpand: false,
@@ -1400,6 +1400,25 @@ next() {
       };
       function proxyRefs(objectWithRefs) {
         return isReactive(objectWithRefs) ? objectWithRefs : new Proxy(objectWithRefs, shallowUnwrapHandlers);
+      }
+      class CustomRefImpl {
+        constructor(factory) {
+          this["__v_isRef"] = true;
+          this._value = void 0;
+          const dep = this.dep = new Dep();
+          const { get: get2, set } = factory(dep.track.bind(dep), dep.trigger.bind(dep));
+          this._get = get2;
+          this._set = set;
+        }
+        get value() {
+          return this._value = this._get();
+        }
+        set value(newVal) {
+          this._set(newVal);
+        }
+      }
+      function customRef(factory) {
+        return new CustomRefImpl(factory);
       }
       class ObjectRefImpl {
         constructor(_object, _key, _defaultValue) {
@@ -7584,6 +7603,31 @@ el._isVueCE && (/[A-Z]/.test(key) || !isString(nextValue))
       const isObject$1 = (val) => toString$1.call(val) === "[object Object]";
       const noop = () => {
       };
+      function refAutoReset(defaultValue, afterMs = 1e4) {
+        return customRef((track2, trigger2) => {
+          let value = toValue(defaultValue);
+          let timer;
+          const resetAfter = () => setTimeout(() => {
+            value = toValue(defaultValue);
+            trigger2();
+          }, toValue(afterMs));
+          tryOnScopeDispose(() => {
+            clearTimeout(timer);
+          });
+          return {
+            get() {
+              track2();
+              return value;
+            },
+            set(newValue) {
+              value = newValue;
+              trigger2();
+              clearTimeout(timer);
+              timer = resetAfter();
+            }
+          };
+        });
+      }
       function createFilterWrapper(filter, fn) {
         function wrapper(...args) {
           return new Promise((resolve, reject) => {
@@ -12166,6 +12210,7 @@ sortAndLimitResults(results, limit) {
       const HOVER_SCALE = 1.04;
       const EDGE_GAIN = 0.6;
       const EDGE_INSET = 6;
+      const SCROLL_IDLE_MS = 400;
       const _sfc_main$3 = defineComponent({
         __name: "VPhotoStickersGallery",
         props: {
@@ -12180,6 +12225,9 @@ sortAndLimitResults(results, limit) {
           const visibleLimit = ref(PAGE_SIZE);
           const searchInputEl = useTemplateRef("searchInputEl");
           const gridEl = useTemplateRef("gridEl");
+          const isMouseOut = ref(false);
+          const isScrolling = refAutoReset(false, SCROLL_IDLE_MS);
+          let activeItem;
           const filteredStickers = computed(() => {
             const query = searchQuery.value.trim();
             if (!query) {
@@ -12206,6 +12254,7 @@ sortAndLimitResults(results, limit) {
             if (v) {
               searchQuery.value = "";
               visibleLimit.value = PAGE_SIZE;
+              isMouseOut.value = false;
               await nextTick();
               searchInputEl.value?.focus();
             }
@@ -12217,8 +12266,13 @@ sortAndLimitResults(results, limit) {
             emit2("sendSticker", sticker);
             emit2("close");
           }
-          function onItemMouseEnter(e) {
-            const item = e.currentTarget;
+          function onGridScroll() {
+            isScrolling.value = true;
+            deactivateItem();
+          }
+          function activateItem(item) {
+            deactivateItem();
+            activeItem = item;
             const label = item.querySelector(".v-photo-stickers-gallery__label");
             if (!label) {
               return;
@@ -12258,9 +12312,12 @@ sortAndLimitResults(results, limit) {
               }
             }
             label.style.top = `${top}px`;
+            item.classList.add("v-photo-stickers-gallery__item--active");
           }
-          function onItemMouseLeave(e) {
-            const label = e.currentTarget.querySelector(".v-photo-stickers-gallery__label");
+          function deactivateItem() {
+            activeItem?.classList.remove("v-photo-stickers-gallery__item--active");
+            const label = activeItem?.querySelector(".v-photo-stickers-gallery__label");
+            activeItem = void 0;
             if (!label) {
               return;
             }
@@ -12275,7 +12332,13 @@ sortAndLimitResults(results, limit) {
             return clamp(0.5 + d * gain, 0, 1);
           }
           function onItemMouseMove(e) {
+            if (isScrolling.value) {
+              return;
+            }
             const item = e.currentTarget;
+            if (item !== activeItem) {
+              activateItem(item);
+            }
             const img = item.querySelector(".v-photo-stickers-gallery__img");
             const wrap = img?.parentElement;
             if (!img || !wrap) {
@@ -12292,13 +12355,15 @@ sortAndLimitResults(results, limit) {
             return openBlock(), createBlock(Teleport, { to: "body" }, [
               _ctx.visible ? (openBlock(), createElementBlock("div", {
                 key: 0,
-                class: "v-photo-stickers-gallery-overlay",
-                onMousedown: _cache[6] || (_cache[6] = withModifiers(($event) => emit2("close"), ["self"]))
+                class: normalizeClass(["v-photo-stickers-gallery-overlay", { "v-photo-stickers-gallery-overlay--faded": isMouseOut.value }]),
+                onMousedown: _cache[8] || (_cache[8] = withModifiers(($event) => emit2("close"), ["self"]))
               }, [
                 createBaseVNode("div", {
                   class: "v-photo-stickers-gallery",
                   style: normalizeStyle({ "--v-gallery-hover-scale": String(HOVER_SCALE) }),
-                  onKeydown: _cache[5] || (_cache[5] = withKeys(($event) => emit2("close"), ["escape"]))
+                  onKeydown: _cache[5] || (_cache[5] = withKeys(($event) => emit2("close"), ["escape"])),
+                  onMouseenter: _cache[6] || (_cache[6] = ($event) => isMouseOut.value = false),
+                  onMouseleave: _cache[7] || (_cache[7] = ($event) => isMouseOut.value = true)
                 }, [
                   createBaseVNode("div", _hoisted_1$3, [
                     createBaseVNode("input", {
@@ -12334,7 +12399,8 @@ sortAndLimitResults(results, limit) {
                   createBaseVNode("div", {
                     ref_key: "gridEl",
                     ref: gridEl,
-                    class: "v-photo-stickers-gallery__grid"
+                    class: "v-photo-stickers-gallery__grid",
+                    onScroll: onGridScroll
                   }, [
                     (openBlock(true), createElementBlock(Fragment, null, renderList(filteredStickers.value, (sticker) => {
                       return openBlock(), createElementBlock("a", {
@@ -12342,9 +12408,8 @@ sortAndLimitResults(results, limit) {
                         class: "v-photo-stickers-gallery__item",
                         href: unref(getPhotoStickerHref)(sticker),
                         onClick: withModifiers(($event) => onSend(sticker), ["prevent", "stop"]),
-                        onMouseenter: onItemMouseEnter,
                         onMousemove: onItemMouseMove,
-                        onMouseleave: onItemMouseLeave
+                        onMouseleave: deactivateItem
                       }, [
                         createBaseVNode("div", _hoisted_7, [
                           createBaseVNode("img", {
@@ -12360,9 +12425,9 @@ sortAndLimitResults(results, limit) {
                       ], 40, _hoisted_6);
                     }), 128)),
                     !filteredStickers.value.length ? (openBlock(), createElementBlock("div", _hoisted_10, " Нет стикеров ")) : createCommentVNode("", true)
-                  ], 512)
+                  ], 544)
                 ], 36)
-              ], 32)) : createCommentVNode("", true)
+              ], 34)) : createCommentVNode("", true)
             ]);
           };
         }
