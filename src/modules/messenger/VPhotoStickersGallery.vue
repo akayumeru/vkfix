@@ -1,10 +1,17 @@
 <template>
   <teleport to="body">
-    <div v-if="visible" class="v-photo-stickers-gallery-overlay" @mousedown.self="emit('close')">
+    <div
+      v-if="visible"
+      class="v-photo-stickers-gallery-overlay"
+      :class="{'v-photo-stickers-gallery-overlay--faded': isMouseOut}"
+      @mousedown.self="emit('close')"
+    >
       <div
         class="v-photo-stickers-gallery"
         :style="{'--v-gallery-hover-scale': String(HOVER_SCALE)}"
         @keydown.escape="emit('close')"
+        @mouseenter="isMouseOut = false"
+        @mouseleave="isMouseOut = true"
       >
         <div class="v-photo-stickers-gallery__header">
           <input
@@ -32,16 +39,15 @@
             @click="selectEmoji(emoji)"
           >{{ emoji }}</button>
         </div>
-        <div ref="gridEl" class="v-photo-stickers-gallery__grid">
+        <div ref="gridEl" class="v-photo-stickers-gallery__grid" @scroll="onGridScroll">
           <a
             v-for="sticker in filteredStickers"
             :key="sticker.photo.id"
             class="v-photo-stickers-gallery__item"
             :href="getPhotoStickerHref(sticker)"
             @click.prevent.stop="onSend(sticker)"
-            @mouseenter="onItemMouseEnter"
             @mousemove="onItemMouseMove"
-            @mouseleave="onItemMouseLeave"
+            @mouseleave="deactivateItem"
           >
             <div class="v-photo-stickers-gallery__img-wrap">
               <img
@@ -64,7 +70,7 @@
 </template>
 <script lang="ts" setup>
 import {computed, nextTick, ref, useTemplateRef, watch} from "vue";
-import {useInfiniteScroll} from "@vueuse/core";
+import {refAutoReset, useInfiniteScroll} from "@vueuse/core";
 import {clamp} from "es-toolkit";
 import {PhotoSticker} from "./types";
 import {smartStickerSearch} from "../../classes/AdvancedStickerFilter";
@@ -78,7 +84,7 @@ const PAGE_SIZE = 60;
 const EMOJI_PANEL_LIMIT = 30;
 
 /**
- * Масштаб карточки на hover: тултип клэмпится по границам сетки с учётом
+ * Масштаб активной карточки: тултип клэмпится по границам сетки с учётом
  * финального визуального размера. Значение отдаётся в CSS-переменную и
  * используется в scss, чтобы масштаб и клэмп не разъезжались.
  */
@@ -96,6 +102,9 @@ const EDGE_GAIN = 0.6;
  */
 const EDGE_INSET = 6;
 
+/** Пауза после прокрутки, пока мышь не увеличивает фото: рука на колесе дрожит между щелчками. */
+const SCROLL_IDLE_MS = 400;
+
 const props = defineProps<{
   visible: boolean;
   photos: PhotoSticker[];
@@ -110,6 +119,14 @@ const searchQuery = ref("");
 const visibleLimit = ref(PAGE_SIZE);
 const searchInputEl = useTemplateRef("searchInputEl");
 const gridEl = useTemplateRef("gridEl");
+
+/** Мышь побывала в окне и вышла: галерея почти прозрачна, чтобы читать переписку за ней. */
+const isMouseOut = ref(false);
+
+const isScrolling = refAutoReset(false, SCROLL_IDLE_MS);
+
+/** Карточка, над которой двигали мышь: увеличена и показывает тултип. */
+let activeItem: HTMLElement | undefined;
 
 // Ранжирование всегда полное, лениво только отрисовываем: иначе на тысячах
 // стикеров создаётся столько же узлов DOM и запросов за картинками
@@ -155,6 +172,7 @@ watch(() => props.visible, async (v) => {
   if (v) {
     searchQuery.value = "";
     visibleLimit.value = PAGE_SIZE;
+    isMouseOut.value = false;
     await nextTick();
     searchInputEl.value?.focus();
   }
@@ -169,13 +187,20 @@ function onSend(sticker: PhotoSticker) {
   emit("close");
 }
 
+function onGridScroll() {
+  isScrolling.value = true;
+  deactivateItem();
+}
+
 /**
  * При наведении текст уходит из карточки в тултип: фото перестаёт жаться
  * длинной подписью и занимает всю карточку, а сам текст всплывает сбоку -
  * в сторону, где в модалке больше свободного места.
  */
-function onItemMouseEnter(e: MouseEvent) {
-  const item = e.currentTarget as HTMLElement;
+function activateItem(item: HTMLElement) {
+  deactivateItem();
+  activeItem = item;
+
   const label = item.querySelector<HTMLElement>('.v-photo-stickers-gallery__label');
   if (!label) {
     return;
@@ -200,7 +225,7 @@ function onItemMouseEnter(e: MouseEvent) {
   // по вертикали центрируем относительно карточки, но не выпускаем за видимую
   // область сетки: сетка со своим скроллом обрезала бы тултип у крайних рядов.
   // По горизонтали она клиппит так же (overflow-y: auto вычисляет overflow-x в
-  // auto), поэтому тултип держим в видимой области и там: на момент входа
+  // auto), поэтому тултип держим в видимой области и там: на момент замера
   // карточка ещё не масштабирована, rect'ы в layout-координатах, а границы
   // сетки делим на HOVER_SCALE - финальный визуальный масштаб карточки
   const gridRect = gridEl.value?.getBoundingClientRect();
@@ -230,10 +255,13 @@ function onItemMouseEnter(e: MouseEvent) {
   }
 
   label.style.top = `${top}px`;
+  item.classList.add('v-photo-stickers-gallery__item--active');
 }
 
-function onItemMouseLeave(e: MouseEvent) {
-  const label = (e.currentTarget as HTMLElement).querySelector<HTMLElement>('.v-photo-stickers-gallery__label');
+function deactivateItem() {
+  activeItem?.classList.remove('v-photo-stickers-gallery__item--active');
+  const label = activeItem?.querySelector<HTMLElement>('.v-photo-stickers-gallery__label');
+  activeItem = undefined;
   if (!label) {
     return;
   }
@@ -262,9 +290,20 @@ function edgeWeight(t: number): number {
  * У краёв чувствительность усилена: чем ближе курсор к краю карточки, тем
  * сильнее origin смещается к нему, и у самого края прилипает к 0% или 100%
  * раньше курсора - углы фото не требуют парковать мышь ровно в углу.
+ *
+ * Карточку включает именно mousemove: при прокрутке под неподвижным курсором
+ * браузер выставляет :hover и шлёт mouseenter, а mousemove - нет.
  */
 function onItemMouseMove(e: MouseEvent) {
+  if (isScrolling.value) {
+    return;
+  }
+
   const item = e.currentTarget as HTMLElement;
+  if (item !== activeItem) {
+    activateItem(item);
+  }
+
   const img = item.querySelector<HTMLImageElement>('.v-photo-stickers-gallery__img');
   const wrap = img?.parentElement;
   if (!img || !wrap) {
@@ -289,11 +328,17 @@ function onItemMouseMove(e: MouseEvent) {
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.4);
+  transition: opacity 0.15s ease;
+
+  &--faded {
+    opacity: 0.05;
+  }
 }
 
 .v-photo-stickers-gallery {
   width: min(680px, 92vw);
-  max-height: min(75vh, 600px);
+  // высота постоянная: сжавшись под короткую выдачу, окно ушло бы из-под неподвижного курсора и стало прозрачным
+  height: min(75vh, 600px);
   background: #232323;
   border-radius: 12px;
   display: flex;
@@ -422,7 +467,8 @@ function onItemMouseMove(e: MouseEvent) {
     flex-direction: column;
     height: 100%;
 
-    &:hover {
+    // класс вместо :hover, см. onItemMouseMove
+    &--active {
       transform: scale(var(--v-gallery-hover-scale, 1.04));
       // тултип должен выйти за пределы карточки: без клиппинга и поверх соседних карточек
       overflow: visible;
@@ -448,7 +494,7 @@ function onItemMouseMove(e: MouseEvent) {
   }
 
   // зум вокруг точки под курсором: transform-origin задаёт onItemMouseMove
-  &__item:hover &__img {
+  &__item--active &__img {
     transform: scale(2);
   }
   &__label {
