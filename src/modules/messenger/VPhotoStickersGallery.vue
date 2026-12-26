@@ -46,6 +46,7 @@
             class="v-photo-stickers-gallery__item"
             :href="getPhotoStickerHref(sticker)"
             @click.prevent.stop="onSend(sticker)"
+            @mouseenter="onItemMouseEnter"
             @mousemove="onItemMouseMove"
             @mouseleave="deactivateItem"
           >
@@ -70,7 +71,7 @@
 </template>
 <script lang="ts" setup>
 import {computed, nextTick, ref, useTemplateRef, watch} from "vue";
-import {refAutoReset, useInfiniteScroll} from "@vueuse/core";
+import {refAutoReset, useInfiniteScroll, useMouse} from "@vueuse/core";
 import {clamp} from "es-toolkit";
 import {PhotoSticker} from "./types";
 import {smartStickerSearch} from "../../classes/AdvancedStickerFilter";
@@ -102,8 +103,11 @@ const EDGE_GAIN = 0.6;
  */
 const EDGE_INSET = 6;
 
-/** Пауза после прокрутки, пока мышь не увеличивает фото: рука на колесе дрожит между щелчками. */
-const SCROLL_IDLE_MS = 400;
+/**
+ * Пауза после прокрутки, пока вход мыши в карточку не увеличивает фото: сетка ещё едет,
+ * и не отличить, мышь перешла на карточку или карточка приехала под неё.
+ */
+const SCROLL_IDLE_MS = 150;
 
 const props = defineProps<{
   visible: boolean;
@@ -125,7 +129,10 @@ const isMouseOut = ref(false);
 
 const isScrolling = refAutoReset(false, SCROLL_IDLE_MS);
 
-/** Карточка, над которой двигали мышь: увеличена и показывает тултип. */
+/** Последняя точка мыши: по ней видно, что карточка сменилась под неподвижным курсором. */
+const {x: mouseX, y: mouseY} = useMouse({type: "client", touch: false, scroll: false});
+
+/** Карточка, на которую навели мышь: увеличена и показывает тултип. */
 let activeItem: HTMLElement | undefined;
 
 // Ранжирование всегда полное, лениво только отрисовываем: иначе на тысячах
@@ -283,6 +290,21 @@ function edgeWeight(t: number): number {
 }
 
 /**
+ * Увеличиваем только при переходе мыши на карточку. Когда содержимое сменилось под
+ * неподвижным курсором (прокрутка, поиск, открытие окна), браузер тоже шлёт mouseenter,
+ * но с координатами последнего mousemove. У настоящего перехода координаты новые:
+ * его mousemove дойдёт до window уже после mouseenter.
+ */
+function onItemMouseEnter(e: MouseEvent) {
+  const isMouseStill = e.clientX === mouseX.value && e.clientY === mouseY.value;
+  if (isScrolling.value || isMouseStill) {
+    return;
+  }
+
+  activateItem(e.currentTarget as HTMLElement);
+}
+
+/**
  * Зумfollow'ит курсор: точка фото под мышью остаётся под мышью, поэтому
  * показывается именно та часть фото, где находится курсор - в процентах
  * его позиции внутри блока фото.
@@ -290,18 +312,11 @@ function edgeWeight(t: number): number {
  * У краёв чувствительность усилена: чем ближе курсор к краю карточки, тем
  * сильнее origin смещается к нему, и у самого края прилипает к 0% или 100%
  * раньше курсора - углы фото не требуют парковать мышь ровно в углу.
- *
- * Карточку включает именно mousemove: при прокрутке под неподвижным курсором
- * браузер выставляет :hover и шлёт mouseenter, а mousemove - нет.
  */
 function onItemMouseMove(e: MouseEvent) {
-  if (isScrolling.value) {
-    return;
-  }
-
   const item = e.currentTarget as HTMLElement;
   if (item !== activeItem) {
-    activateItem(item);
+    return;
   }
 
   const img = item.querySelector<HTMLImageElement>('.v-photo-stickers-gallery__img');
